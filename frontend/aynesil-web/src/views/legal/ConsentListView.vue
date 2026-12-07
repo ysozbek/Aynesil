@@ -9,6 +9,7 @@ import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { templateRefLabel } from '@/utils/legalTemplate'
 import type { ConsentListQuery, StudentConsentListItemDto } from '@/types/legal.types'
 
 const { t } = useI18n()
@@ -95,7 +96,7 @@ onMounted(() => consentStore.fetchConsents(filters))
       </template>
       <template #cell-templateCode="{ row }">
         <span class="text-muted-foreground">
-          {{ row.templateCode ? `${row.templateCode} v${row.templateVersion}` : '—' }}
+          {{ templateRefLabel(row) ?? '—' }}
         </span>
       </template>
       <template #cell-grantedAt="{ value }">{{ formatDate(value) }}</template>

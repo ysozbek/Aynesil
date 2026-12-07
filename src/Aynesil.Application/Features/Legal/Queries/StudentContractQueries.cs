@@ -52,9 +52,6 @@ public sealed class GetStudentContractsQueryHandler
             .ToListAsync(ct);
 
         var studentIds = items.Select(c => c.StudentId).Distinct().ToList();
-        var templateIds = items.Where(c => c.TemplateId.HasValue)
-            .Select(c => c.TemplateId!.Value).Distinct().ToList();
-
         var studentNames = studentIds.Count > 0
             ? await _db.Students.AsNoTracking()
                 .Where(s => studentIds.Contains(s.Id))
@@ -62,18 +59,12 @@ public sealed class GetStudentContractsQueryHandler
                 .ToDictionaryAsync(s => s.Id, s => s.Name, ct)
             : new Dictionary<Guid, string>();
 
-        var templateCodes = templateIds.Count > 0
-            ? await _db.ContractTemplates.AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(t => templateIds.Contains(t.Id))
-                .Select(t => new { t.Id, t.Code })
-                .ToDictionaryAsync(t => t.Id, t => t.Code, ct)
-            : new Dictionary<Guid, string>();
+        var templateNames = await LegalTemplateNames.ContractAsync(_db, items.Select(c => c.TemplateId), ct);
 
         var results = items.Select(c => new StudentContractListItemDto(
             c.Id, c.CorporationId, c.StudentId,
             studentNames.GetValueOrDefault(c.StudentId),
-            c.TemplateId, c.TemplateId.HasValue ? templateCodes.GetValueOrDefault(c.TemplateId.Value) : null,
+            c.TemplateId, templateNames.For(c.TemplateId).Code, templateNames.For(c.TemplateId).Title,
             c.TemplateVersion, c.GuardianId, c.Status,
             c.SignedAt, c.SignatureMethod, c.StartsOn, c.EndsOn, c.CreatedAt)).ToList();
 
@@ -103,17 +94,12 @@ public sealed class GetStudentContractQueryHandler
             .Select(s => s.FirstName + " " + s.LastName)
             .FirstOrDefaultAsync(ct);
 
-        string? templateCode = null;
-        if (c.TemplateId.HasValue)
-            templateCode = await _db.ContractTemplates.AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(t => t.Id == c.TemplateId.Value)
-                .Select(t => t.Code)
-                .FirstOrDefaultAsync(ct);
+        var (templateCode, templateTitle) =
+            (await LegalTemplateNames.ContractAsync(_db, [c.TemplateId], ct)).For(c.TemplateId);
 
         return new StudentContractDto(
             c.Id, c.CorporationId, c.StudentId, studentName,
-            c.TemplateId, templateCode, c.TemplateVersion,
+            c.TemplateId, templateCode, templateTitle, c.TemplateVersion,
             c.GuardianId, c.Status,
             c.SignedAt, c.SignedByName, c.SignatureMethod, c.SignatureRef, c.SignedFileId,
             c.StartsOn, c.EndsOn, c.CreatedAt, c.CreatedBy, c.UpdatedAt, c.RowVersion);

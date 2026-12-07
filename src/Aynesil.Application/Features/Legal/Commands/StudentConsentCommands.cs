@@ -103,18 +103,13 @@ public sealed class GrantConsentCommandHandler
                 .Select(r => r.Code)
                 .FirstOrDefaultAsync(ct);
 
-        string? templateCode = null;
-        if (c.TemplateId.HasValue)
-            templateCode = await _db.ConsentTemplates.AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(t => t.Id == c.TemplateId.Value)
-                .Select(t => t.Code)
-                .FirstOrDefaultAsync(ct);
+        var (templateCode, templateTitle) =
+            (await LegalTemplateNames.ConsentAsync(_db, [c.TemplateId], ct)).For(c.TemplateId);
 
         return new StudentConsentDto(
             c.Id, c.CorporationId, c.StudentId, studentName,
             c.ConsentTypeId, typeCode,
-            c.TemplateId, templateCode, c.TemplateVersion,
+            c.TemplateId, templateCode, templateTitle, c.TemplateVersion,
             c.GuardianId, c.State,
             c.GrantedAt, c.WithdrawnAt, c.ValidUntil, c.EvidenceFileId,
             c.CreatedAt, c.CreatedBy, c.UpdatedAt, c.RowVersion);

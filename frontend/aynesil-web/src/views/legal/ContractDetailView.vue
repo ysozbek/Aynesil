@@ -13,6 +13,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { templateRefLabel } from '@/utils/legalTemplate'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -221,7 +222,7 @@ onMounted(() => {
             <div>
               <dt class="text-muted-foreground mb-0.5">{{ t('legal.contract.fields.template') }}</dt>
               <dd class="font-medium text-foreground">
-                {{ contract.templateCode ? `${contract.templateCode} v${contract.templateVersion}` : '—' }}
+                {{ templateRefLabel(contract) ?? '—' }}
               </dd>
             </div>
             <div>

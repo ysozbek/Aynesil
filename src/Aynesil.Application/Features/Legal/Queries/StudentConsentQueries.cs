@@ -56,9 +56,6 @@ public sealed class GetStudentConsentsQueryHandler
         var studentIds = items.Select(c => c.StudentId).Distinct().ToList();
         var typeIds    = items.Where(c => c.ConsentTypeId.HasValue)
             .Select(c => c.ConsentTypeId!.Value).Distinct().ToList();
-        var templateIds = items.Where(c => c.TemplateId.HasValue)
-            .Select(c => c.TemplateId!.Value).Distinct().ToList();
-
         var studentNames = studentIds.Count > 0
             ? await _db.Students.AsNoTracking()
                 .Where(s => studentIds.Contains(s.Id))
@@ -73,13 +70,7 @@ public sealed class GetStudentConsentsQueryHandler
                 .ToDictionaryAsync(r => r.Id, r => r.Code, ct)
             : new Dictionary<Guid, string>();
 
-        var templateCodes = templateIds.Count > 0
-            ? await _db.ConsentTemplates.AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(t => templateIds.Contains(t.Id))
-                .Select(t => new { t.Id, t.Code })
-                .ToDictionaryAsync(t => t.Id, t => t.Code, ct)
-            : new Dictionary<Guid, string>();
+        var templateNames = await LegalTemplateNames.ConsentAsync(_db, items.Select(c => c.TemplateId), ct);
 
         var results = items.Select(c => new StudentConsentListItemDto(
             c.Id, c.CorporationId, c.StudentId,
@@ -87,7 +78,7 @@ public sealed class GetStudentConsentsQueryHandler
             c.ConsentTypeId,
             c.ConsentTypeId.HasValue ? typeCodes.GetValueOrDefault(c.ConsentTypeId.Value) : null,
             c.TemplateId,
-            c.TemplateId.HasValue ? templateCodes.GetValueOrDefault(c.TemplateId.Value) : null,
+            templateNames.For(c.TemplateId).Code, templateNames.For(c.TemplateId).Title,
             c.TemplateVersion, c.GuardianId, c.State,
             c.GrantedAt, c.WithdrawnAt, c.ValidUntil,
             c.EvidenceFileId.HasValue, c.CreatedAt)).ToList();
@@ -126,18 +117,13 @@ public sealed class GetStudentConsentQueryHandler
                 .Select(r => r.Code)
                 .FirstOrDefaultAsync(ct);
 
-        string? templateCode = null;
-        if (c.TemplateId.HasValue)
-            templateCode = await _db.ConsentTemplates.AsNoTracking()
-                .IgnoreQueryFilters()
-                .Where(t => t.Id == c.TemplateId.Value)
-                .Select(t => t.Code)
-                .FirstOrDefaultAsync(ct);
+        var (templateCode, templateTitle) =
+            (await LegalTemplateNames.ConsentAsync(_db, [c.TemplateId], ct)).For(c.TemplateId);
 
         return new StudentConsentDto(
             c.Id, c.CorporationId, c.StudentId, studentName,
             c.ConsentTypeId, typeCode,
-            c.TemplateId, templateCode, c.TemplateVersion,
+            c.TemplateId, templateCode, templateTitle, c.TemplateVersion,
             c.GuardianId, c.State,
             c.GrantedAt, c.WithdrawnAt, c.ValidUntil, c.EvidenceFileId,
             c.CreatedAt, c.CreatedBy, c.UpdatedAt, c.RowVersion);

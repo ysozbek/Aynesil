@@ -21,3 +21,10 @@ export function templateTitle(tpl: TemplateLike, locale = 'tr'): string {
 export function templateOptionLabel(tpl: TemplateLike, locale = 'tr'): string {
   return `${templateTitle(tpl, locale)} (v${tpl.version})`
 }
+
+/** Sözleşme/rıza kaydının bağlı olduğu şablon: "Başlık v2", başlık yoksa kod; şablon yoksa null. */
+export function templateRefLabel(rec: { templateCode?: string | null; templateTitle?: string | null; templateVersion?: number | null }): string | null {
+  const name = rec.templateTitle?.trim() || rec.templateCode
+  if (!name) return null
+  return rec.templateVersion ? `${name} v${rec.templateVersion}` : name
+}

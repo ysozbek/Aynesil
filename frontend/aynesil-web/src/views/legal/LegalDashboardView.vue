@@ -9,6 +9,7 @@ import { usePermission } from '@/composables/usePermission'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { templateRefLabel } from '@/utils/legalTemplate'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -102,7 +103,7 @@ onMounted(async () => {
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-foreground truncate">{{ c.studentFullName ?? '—' }}</p>
               <p class="text-xs text-muted-foreground">
-                {{ c.templateCode ?? '—' }}<template v-if="c.templateVersion"> v{{ c.templateVersion }}</template>
+                {{ templateRefLabel(c) ?? '—' }}
               </p>
             </div>
             <StatusBadge entity="contract" :status="c.status" class="shrink-0" />

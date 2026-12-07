@@ -17,7 +17,7 @@ import { useRefDataStore } from '@/stores/refdata.store'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { usePermission } from '@/composables/usePermission'
 import { Permissions } from '@/constants/permissions'
-import { templateOptionLabel } from '@/utils/legalTemplate'
+import { templateOptionLabel, templateRefLabel } from '@/utils/legalTemplate'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
@@ -157,7 +157,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
             {{ t('student.consent.guardian') }}: {{ guardianName(c.guardianId) }}
             · {{ t('legal.consent.fields.grantedAt') }}: {{ formatDate(c.grantedAt) }}
             <span v-if="c.validUntil"> · {{ t('legal.consent.fields.validUntil') }}: {{ formatDate(c.validUntil) }}</span>
-            <span v-if="c.templateCode"> · {{ c.templateCode }} v{{ c.templateVersion }}</span>
+            <span v-if="c.templateCode"> · {{ templateRefLabel(c) }}</span>
             <span v-if="c.withdrawnAt"> · {{ t('student.consent.withdrawnAt') }}: {{ formatDate(c.withdrawnAt) }}</span>
           </p>
           <p v-if="c.consentTypeCode === CAMERA_CONSENT && c.state === 'granted'" class="text-xs text-indigo-600 mt-1">

@@ -17,7 +17,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { ContractListQuery, ContractTemplateListItemDto, StudentContractListItemDto } from '@/types/legal.types'
 import type { StudentGuardianDto } from '@/types/student.types'
 import { Permissions } from '@/constants/permissions'
-import { templateOptionLabel } from '@/utils/legalTemplate'
+import { templateOptionLabel, templateRefLabel } from '@/utils/legalTemplate'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -179,7 +179,7 @@ onMounted(() => {
       </template>
       <template #cell-templateCode="{ row }">
         <span class="text-muted-foreground">
-          {{ row.templateCode ? `${row.templateCode} v${row.templateVersion}` : '—' }}
+          {{ templateRefLabel(row) ?? '—' }}
         </span>
       </template>
       <template #cell-startsOn="{ value }">{{ value ?? '—' }}</template>

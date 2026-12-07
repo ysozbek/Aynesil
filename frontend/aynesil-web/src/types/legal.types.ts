@@ -91,6 +91,8 @@ export interface StudentContractListItemDto {
   studentFullName?: string
   templateId?: string
   templateCode?: string
+  /** Şablon başlığı (tr çevirisi, yoksa ilk çeviri). */
+  templateTitle?: string | null
   templateVersion?: number
   guardianId?: string
   status: string
@@ -108,6 +110,8 @@ export interface StudentContractDto {
   studentFullName?: string
   templateId?: string
   templateCode?: string
+  /** Şablon başlığı (tr çevirisi, yoksa ilk çeviri). */
+  templateTitle?: string | null
   templateVersion?: number
   guardianId?: string
   status: string
@@ -135,6 +139,8 @@ export interface StudentConsentListItemDto {
   consentTypeCode?: string
   templateId?: string
   templateCode?: string
+  /** Şablon başlığı (tr çevirisi, yoksa ilk çeviri). */
+  templateTitle?: string | null
   templateVersion?: number
   guardianId?: string
   state: string
@@ -154,6 +160,8 @@ export interface StudentConsentDto {
   consentTypeCode?: string
   templateId?: string
   templateCode?: string
+  /** Şablon başlığı (tr çevirisi, yoksa ilk çeviri). */
+  templateTitle?: string | null
   templateVersion?: number
   guardianId?: string
   state: string

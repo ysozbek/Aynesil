@@ -92,16 +92,12 @@ public sealed class GenerateStudentContractCommandHandler
             .Select(s => s.FirstName + " " + s.LastName)
             .FirstOrDefaultAsync(ct);
 
-        string? templateCode = null;
-        if (c.TemplateId.HasValue)
-            templateCode = await _db.ContractTemplates.AsNoTracking()
-                .Where(t => t.Id == c.TemplateId.Value)
-                .Select(t => t.Code)
-                .FirstOrDefaultAsync(ct);
+        var (templateCode, templateTitle) =
+            (await LegalTemplateNames.ContractAsync(_db, [c.TemplateId], ct)).For(c.TemplateId);
 
         return new StudentContractDto(
             c.Id, c.CorporationId, c.StudentId, studentName,
-            c.TemplateId, templateCode, c.TemplateVersion,
+            c.TemplateId, templateCode, templateTitle, c.TemplateVersion,
             c.GuardianId, c.Status,
             c.SignedAt, c.SignedByName, c.SignatureMethod, c.SignatureRef, c.SignedFileId,
             c.StartsOn, c.EndsOn,
