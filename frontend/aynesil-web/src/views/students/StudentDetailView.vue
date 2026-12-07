@@ -62,6 +62,13 @@ const relationships = ref<RefValueItem[]>([])
 const diagnosisCategories = ref<RefValueItem[]>([])
 const developmentAreas = ref<RefValueItem[]>([])
 const institutionTypes = ref<RefValueItem[]>([])
+const genders = ref<RefValueItem[]>([])
+
+/** Cinsiyet referans kodu olarak saklanır (male/female); etiketi gösterilir, bulunamazsa kod. */
+function genderLabel(code: string | null | undefined): string {
+  if (!code) return '—'
+  return genders.value.find(g => g.code === code)?.label ?? code
+}
 
 // ── Status change ─────────────────────────────────────────────────────────────
 const showStatusModal = ref(false)
@@ -662,6 +669,7 @@ onMounted(async () => {
     refData.getValues('DIAGNOSIS_CATEGORY').then(v => { diagnosisCategories.value = v }),
     refData.getValues('DEVELOPMENT_AREA').then(v => { developmentAreas.value = v }),
     refData.getValues('INSTITUTION_TYPE').then(v => { institutionTypes.value = v }),
+    refData.getValues('GENDER', false).then(v => { genders.value = v }),
   ])
 })
 
@@ -799,7 +807,7 @@ function formatDateTime(val: string | null): string {
               </div>
               <div class="flex justify-between">
                 <dt class="text-muted-foreground">{{ t('student.gender') }}</dt>
-                <dd class="text-foreground">{{ student.gender ?? '—' }}</dd>
+                <dd class="text-foreground">{{ genderLabel(student.gender) }}</dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-muted-foreground">{{ t('student.primaryCampus') }}</dt>
