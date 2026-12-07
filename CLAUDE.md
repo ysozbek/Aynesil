@@ -13,7 +13,7 @@ AyNesil is a multi-tenant SaaS platform for special-education / therapy centers.
 
 ## Build / run / verify
 
-**Build ve testleri iş sonunda kendin çalıştır:** `dotnet build Aynesil.sln`, `dotnet test` (entegrasyon dahil, Docker açık), `npm run type-check`, `npm run build`; şema değiştiyse `db/validation/smoke_test.sh`; veri/akış değiştiyse `scripts/demo-seed/run.sh --reset` ve `scripts/smoke-api/run.sh`. Kırmızı bir adımla işi bitmiş sayma. Kullanıcı bir build hatası bildirirse tam mesajı esas al.
+**Build ve testleri iş sonunda kendin çalıştır:** `dotnet build Aynesil.sln`, `dotnet test` (entegrasyon dahil, Docker açık), `npm run type-check`, `npm run build`; şema değiştiyse `db/validation/smoke_test.sh`; veri/akış değiştiyse `scripts/demo-seed/run.sh --reset` ve `scripts/smoke-api/run.sh`; bir DTO'ya referans değeri eklendiyse `scripts/smoke-labels/run.sh` (etiket alanına ref kodu sızmasın; *Label alanını backend `RefLabelLoader` ile, *Code alanını ön yüz `useRefLabels` ile çevirir). Kırmızı bir adımla işi bitmiş sayma. Kullanıcı bir build hatası bildirirse tam mesajı esas al.
 
 Commands the user runs:
 
