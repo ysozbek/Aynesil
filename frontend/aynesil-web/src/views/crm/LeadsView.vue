@@ -122,7 +122,7 @@ async function doDelete() {
   }
 }
 
-// Convert badge color
+// Pipeline stage badge color
 function stageColor(code: string | null): string {
   if (!code) return 'bg-gray-100 text-gray-700'
   const map: Record<string, string> = {
@@ -188,6 +188,13 @@ function stageColor(code: string | null): string {
         <option v-for="s in sources" :key="s.id" :value="s.id">{{ s.label }}</option>
       </select>
 
+      <select v-model="query.isConverted" @change="query.page = 1"
+        class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
+        <option :value="undefined">{{ t('crm.lead.allConversion') }}</option>
+        <option :value="true">{{ t('crm.lead.onlyConverted') }}</option>
+        <option :value="false">{{ t('crm.lead.onlyNotConverted') }}</option>
+      </select>
+
       <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
         <input type="checkbox" v-model="query.hasPendingFollowUp" @change="query.page = 1"
           class="rounded border-border" />
@@ -222,10 +229,17 @@ function stageColor(code: string | null): string {
         <span v-else class="text-muted-foreground">—</span>
       </template>
       <template #cell-statusCode="{ row }">
-        <span
-          v-if="row.statusCode"
-          :class="['px-2 py-0.5 rounded-full text-xs font-medium', row.isConverted ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-700']"
-        >{{ row.statusName }}</span>
+        <div class="flex flex-wrap items-center gap-1">
+          <span
+            v-if="row.statusCode"
+            class="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700"
+          >{{ row.statusName }}</span>
+          <span
+            v-if="row.isConverted"
+            class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700"
+          >{{ t('crm.lead.converted') }}</span>
+          <span v-if="!row.statusCode && !row.isConverted" class="text-muted-foreground">—</span>
+        </div>
       </template>
       <template #cell-score="{ value }">
         <span v-if="value !== null && value !== undefined" class="font-mono text-xs">{{ value }}</span>
@@ -247,7 +261,7 @@ function stageColor(code: string | null): string {
             </svg>
           </button>
           <button
-            v-if="can(Permissions.Leads.Update)"
+            v-if="can(Permissions.Leads.Update) && !row.isConverted"
             @click.stop="router.push({ name: 'lead-edit', params: { id: row.id } })"
             class="p-1.5 rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
             :title="t('common.edit')"
