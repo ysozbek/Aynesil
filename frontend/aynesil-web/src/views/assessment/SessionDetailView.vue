@@ -15,8 +15,10 @@ import FormModal from '@/components/shared/FormModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { AssessmentItemDto, ResponseItemPayload, ProgramRecommendationDto } from '@/types/assessment.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
 
 const { t } = useI18n()
+const { refLabel } = useRefLabels(['DEVELOPMENT_AREA'])
 const route = useRoute()
 const router = useRouter()
 const store = useAssessmentStore()
@@ -372,7 +374,7 @@ function getChoices(item: AssessmentItemDto): string[] {
           <div v-for="section in [...template.sections].sort((a, b) => a.sortOrder - b.sortOrder)" :key="section.id">
             <div class="mb-2 px-1 flex items-center gap-2">
               <span class="text-sm font-semibold text-foreground font-mono">{{ section.code }}</span>
-              <span v-if="section.developmentAreaCode" class="text-xs text-muted-foreground">· {{ section.developmentAreaCode }}</span>
+              <span v-if="section.developmentAreaCode" class="text-xs text-muted-foreground">· {{ refLabel('DEVELOPMENT_AREA', section.developmentAreaCode) }}</span>
             </div>
             <div class="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
               <div v-for="(item, idx) in [...section.items].sort((a, b) => a.sortOrder - b.sortOrder)" :key="item.id"

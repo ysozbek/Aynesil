@@ -6,6 +6,9 @@ import { useLeaveStore } from '@/stores/leave.store'
 import { usePermission } from '@/composables/usePermission'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -101,7 +104,7 @@ onMounted(async () => {
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-foreground truncate">{{ item.educatorFullName ?? '—' }}</p>
               <p class="text-xs text-muted-foreground">
-                {{ item.leaveTypeCode ?? '—' }} · {{ formatDate(item.startsAt) }} – {{ formatDate(item.endsAt) }}
+                {{ refLabel('LEAVE_TYPE', item.leaveTypeCode) }} · {{ formatDate(item.startsAt) }} – {{ formatDate(item.endsAt) }}
               </p>
             </div>
             <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
@@ -129,7 +132,7 @@ onMounted(async () => {
           >
             <div class="min-w-0">
               <p class="text-sm font-medium text-foreground truncate">{{ bal.educatorFullName }}</p>
-              <p class="text-xs text-muted-foreground">{{ bal.leaveTypeCode }} · {{ bal.periodYear }}</p>
+              <p class="text-xs text-muted-foreground">{{ refLabel('LEAVE_TYPE', bal.leaveTypeCode) }} · {{ bal.periodYear }}</p>
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-semibold text-foreground">{{ bal.remaining }} / {{ bal.entitled }}</p>

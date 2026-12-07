@@ -62,7 +62,7 @@
             </div>
             <div class="flex flex-col items-end gap-1 flex-shrink-0">
               <span v-if="!n.isRead" class="badge badge-primary badge-sm">{{ $t('notification.unread') }}</span>
-              <span v-if="n.categoryCode" class="badge badge-ghost badge-xs">{{ n.categoryCode }}</span>
+              <span v-if="n.categoryCode" class="badge badge-ghost badge-xs">{{ refLabel('NOTIFICATION_CATEGORY', n.categoryCode) }}</span>
               <button
                 v-if="!n.isRead"
                 class="btn btn-ghost btn-xs"
@@ -90,6 +90,9 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notification.store'
 import { dateRangeToIso } from '@/utils/datetime'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 
 const store = useNotificationStore()
 const router = useRouter()

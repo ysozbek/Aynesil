@@ -12,6 +12,9 @@ import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { LeaveBalanceDto } from '@/types/leave.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
 const { t } = useI18n()
 const leaveStore = useLeaveStore()
@@ -152,6 +155,7 @@ onMounted(async () => {
       :loading="leaveStore.loading"
       :empty-text="t('leave.balance.noData')"
     >
+      <template #cell-leaveTypeCode="{ value }">{{ refLabel('LEAVE_TYPE', value as string | null) }}</template>
       <template #cell-educatorFullName="{ value }">
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>

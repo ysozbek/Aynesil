@@ -15,6 +15,9 @@ import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import FormModal from '@/components/shared/FormModal.vue'
 import type { CampPeriodListItemDto, CampEducatorDto } from '@/types/camp.types'
 import type { EducatorListItemDto } from '@/types/educator.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CAMP_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -172,7 +175,7 @@ onMounted(async () => {
         <div class="rounded-xl border border-border bg-card p-5">
           <h3 class="font-semibold mb-3">{{ t('camp.detail.info') }}</h3>
           <dl class="space-y-2 text-sm">
-            <div><dt class="inline text-muted-foreground">{{ t('camp.fields.type') }}:</dt> <dd class="inline font-medium ml-1">{{ camp.campTypeCode ?? '—' }}</dd></div>
+            <div><dt class="inline text-muted-foreground">{{ t('camp.fields.type') }}:</dt> <dd class="inline font-medium ml-1">{{ refLabel('CAMP_TYPE', camp.campTypeCode) }}</dd></div>
             <div><dt class="inline text-muted-foreground">{{ t('camp.fields.capacity') }}:</dt> <dd class="inline font-medium ml-1">{{ camp.capacity ?? '—' }}</dd></div>
             <div><dt class="inline text-muted-foreground">{{ t('camp.fields.location') }}:</dt> <dd class="inline font-medium ml-1">{{ camp.location ?? '—' }}</dd></div>
             <div v-if="camp.description" class="pt-2">

@@ -11,6 +11,9 @@ import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { MeetingParticipantDto, MeetingOutcomeDto } from '@/types/meeting.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['MEETING_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -182,7 +185,7 @@ onMounted(async () => {
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('meeting.fields.type') }}</dt>
-                <dd class="font-medium text-foreground">{{ meeting.meetingTypeCode ?? '—' }}</dd>
+                <dd class="font-medium text-foreground">{{ refLabel('MEETING_TYPE', meeting.meetingTypeCode) }}</dd>
               </div>
               <div v-if="meeting.scheduledAt">
                 <dt class="text-muted-foreground mb-0.5">{{ t('meeting.fields.scheduledAt') }}</dt>

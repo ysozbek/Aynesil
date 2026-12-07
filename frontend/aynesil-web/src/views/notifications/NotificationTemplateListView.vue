@@ -50,8 +50,8 @@
             </tr>
             <tr v-for="tpl in store.templateList.items" :key="tpl.id">
               <td class="font-mono text-sm">{{ tpl.code }}</td>
-              <td>{{ tpl.categoryCode ?? '-' }}</td>
-              <td>{{ tpl.typeCode ?? '-' }}</td>
+              <td>{{ refLabel('NOTIFICATION_CATEGORY', tpl.categoryCode) }}</td>
+              <td>{{ refLabel('NOTIFICATION_TYPE', tpl.typeCode) }}</td>
               <td>
                 <StatusBadge :value="tpl.isActive" />
               </td>
@@ -97,6 +97,9 @@
 import { ref, onMounted } from 'vue'
 import { useNotificationTemplateStore } from '@/stores/notificationTemplate.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY', 'NOTIFICATION_TYPE'])
 
 const store = useNotificationTemplateStore()
 const deleteModal = ref<HTMLDialogElement | null>(null)

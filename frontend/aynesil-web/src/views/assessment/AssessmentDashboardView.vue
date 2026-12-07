@@ -7,8 +7,10 @@ import { useAssessmentTemplateStore } from '@/stores/assessmentTemplate.store'
 import { usePermission } from '@/composables/usePermission'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
 
 const { t } = useI18n()
+const { refLabel } = useRefLabels(['ASSESSMENT_TYPE'])
 const router = useRouter()
 const sessionStore = useAssessmentStore()
 const templateStore = useAssessmentTemplateStore()
@@ -130,7 +132,7 @@ const pendingCount = computed(() => sessionStore.list.items.filter(s => s.status
               <div>
                 <p class="text-sm font-medium text-foreground">{{ tpl.name }}</p>
                 <p class="text-xs text-muted-foreground">
-                  {{ tpl.typeCode ?? '—' }} · v{{ tpl.version }}
+                  {{ refLabel('ASSESSMENT_TYPE', tpl.typeCode) }} · v{{ tpl.version }}
                 </p>
               </div>
               <span class="text-xs text-muted-foreground">{{ tpl.sectionCount }} {{ t('assessment.template.sections') }}</span>

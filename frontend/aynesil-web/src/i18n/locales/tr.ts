@@ -650,10 +650,10 @@ const tr = {
       createVersion: 'Yeni Sürüm Oluştur',
       translationsCount: 'çeviri',
       scoring: {
-        sum: 'Toplam (sum)',
-        average: 'Ortalama (average)',
-        rubric: 'Rubrik (rubric)',
-        none: 'Yok (none)',
+        sum: 'Toplam',
+        average: 'Ortalama',
+        rubric: 'Rubrik',
+        none: 'Yok',
       },
       tab: {
         info: 'Bilgiler',

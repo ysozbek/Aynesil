@@ -56,7 +56,7 @@
               <p class="font-medium truncate">{{ n.subject ?? n.body.slice(0, 60) }}</p>
               <p class="text-xs text-gray-500 mt-0.5">{{ formatDateTime(n.createdAt) }}</p>
             </div>
-            <span v-if="n.categoryCode" class="badge badge-ghost badge-xs flex-shrink-0">{{ n.categoryCode }}</span>
+            <span v-if="n.categoryCode" class="badge badge-ghost badge-xs flex-shrink-0">{{ refLabel('NOTIFICATION_CATEGORY', n.categoryCode) }}</span>
           </div>
           <div v-if="!store.notificationList.items.length" class="px-6 py-8 text-center text-gray-400">
             {{ $t('common.noData') }}
@@ -81,6 +81,9 @@
 import { computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notification.store'
 import { useNotificationTemplateStore } from '@/stores/notificationTemplate.store'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 
 const store = useNotificationStore()
 const templateStore = useNotificationTemplateStore()

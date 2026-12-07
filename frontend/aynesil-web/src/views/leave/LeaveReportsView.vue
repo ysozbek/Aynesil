@@ -7,6 +7,9 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import DataTable from '@/components/shared/DataTable.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { LeaveUsageReportItemDto, LeaveTrendItemDto } from '@/types/leave.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
 const { t } = useI18n()
 const leaveStore = useLeaveStore()
@@ -115,6 +118,7 @@ onMounted(async () => {
       :empty-text="t('leave.reports.noData')"
       row-key="educatorId"
     >
+      <template #cell-leaveTypeCode="{ value }">{{ refLabel('LEAVE_TYPE', value as string | null) }}</template>
       <template #cell-educatorFullName="{ value }">
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>

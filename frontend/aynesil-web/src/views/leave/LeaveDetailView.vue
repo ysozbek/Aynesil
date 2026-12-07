@@ -9,6 +9,9 @@ import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -113,7 +116,7 @@ onMounted(async () => {
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('leave.fields.leaveType') }}</dt>
-                <dd class="font-medium text-foreground">{{ leave.leaveTypeCode ?? '—' }}</dd>
+                <dd class="font-medium text-foreground">{{ refLabel('LEAVE_TYPE', leave.leaveTypeCode) }}</dd>
               </div>
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('leave.fields.unit') }}</dt>

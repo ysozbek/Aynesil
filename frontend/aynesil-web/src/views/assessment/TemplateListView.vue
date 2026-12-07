@@ -14,8 +14,10 @@ import type { AssessmentTemplateListItemDto } from '@/types/assessment.types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
 
 const { t } = useI18n()
+const { refLabel } = useRefLabels(['ASSESSMENT_TYPE', 'ASSESSMENT_CATEGORY'])
 const router = useRouter()
 const store = useAssessmentTemplateStore()
 const refData = useRefDataStore()
@@ -70,8 +72,6 @@ function onSort(key: string, dir: 'asc' | 'desc') {
 const columns: Column<AssessmentTemplateListItemDto>[] = [
   { key: 'name', label: t('assessment.template.name'), sortable: true },
   { key: 'code', label: t('assessment.template.code'), width: '120px' },
-  // Backend `AssessmentTemplateListItemDto` returns typeCode/categoryCode,
-  // not localized names.
   { key: 'typeCode', label: t('assessment.template.type'), width: '120px' },
   { key: 'categoryCode', label: t('assessment.template.category'), width: '130px' },
   { key: 'scoringModel', label: t('assessment.template.scoringModel'), width: '120px' },
@@ -144,8 +144,10 @@ function goDetail(row: AssessmentTemplateListItemDto) {
       <template #cell-isActive="{ value }">
         <StatusBadge :value="Boolean(value)" />
       </template>
+      <template #cell-typeCode="{ value }">{{ refLabel('ASSESSMENT_TYPE', value as string | null) }}</template>
+      <template #cell-categoryCode="{ value }">{{ refLabel('ASSESSMENT_CATEGORY', value as string | null) }}</template>
       <template #cell-scoringModel="{ value }">
-        <span class="text-xs font-mono text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-xs text-muted-foreground">{{ value ? t(`assessment.template.scoring.${value}`) : '—' }}</span>
       </template>
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-1" @click.stop>

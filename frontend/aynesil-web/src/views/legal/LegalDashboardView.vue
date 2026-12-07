@@ -10,6 +10,9 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { templateRefLabel } from '@/utils/legalTemplate'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CONSENT_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -137,7 +140,7 @@ onMounted(async () => {
           >
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-foreground truncate">{{ c.studentFullName ?? '—' }}</p>
-              <p class="text-xs text-muted-foreground">{{ c.consentTypeCode ?? '—' }}</p>
+              <p class="text-xs text-muted-foreground">{{ refLabel('CONSENT_TYPE', c.consentTypeCode) }}</p>
             </div>
             <StatusBadge entity="consent" :status="c.state" class="shrink-0" />
           </div>

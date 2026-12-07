@@ -10,6 +10,9 @@ import { meetingService } from '@/services/meeting.service'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['MEETING_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -164,7 +167,7 @@ onMounted(async () => {
               </p>
             </div>
             <span :class="['px-2 py-0.5 rounded-full text-xs font-medium shrink-0', meetingTypeClass(m.meetingTypeCode)]">
-              {{ m.meetingTypeCode ?? '—' }}
+              {{ refLabel('MEETING_TYPE', m.meetingTypeCode) }}
             </span>
           </div>
         </div>

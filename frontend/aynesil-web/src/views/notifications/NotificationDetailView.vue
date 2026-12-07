@@ -17,7 +17,7 @@
           <div>
             <h1 class="text-xl font-bold">{{ notification.subject ?? $t('notification.noSubject') }}</h1>
             <div class="flex gap-2 mt-2 flex-wrap">
-              <span v-if="notification.categoryCode" class="badge badge-outline badge-sm">{{ notification.categoryCode }}</span>
+              <span v-if="notification.categoryCode" class="badge badge-outline badge-sm">{{ refLabel('NOTIFICATION_CATEGORY', notification.categoryCode) }}</span>
               <span :class="['badge badge-sm', notification.isRead ? 'badge-ghost' : 'badge-primary']">
                 {{ notification.isRead ? $t('notification.read') : $t('notification.unread') }}
               </span>
@@ -73,6 +73,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useNotificationStore } from '@/stores/notification.store'
 import type { NotificationListItemDto } from '@/types/notification.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 
 const route = useRoute()
 const store = useNotificationStore()

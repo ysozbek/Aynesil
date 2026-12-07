@@ -10,6 +10,9 @@ import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['AGREEMENT_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -157,7 +160,7 @@ onMounted(() => {
               </div>
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('consultancyContract.fields.type') }}</dt>
-                <dd class="font-medium text-foreground">{{ agreement.agreementTypeCode ?? '—' }}</dd>
+                <dd class="font-medium text-foreground">{{ refLabel('AGREEMENT_TYPE', agreement.agreementTypeCode) }}</dd>
               </div>
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('consultancyContract.fields.startDate') }}</dt>

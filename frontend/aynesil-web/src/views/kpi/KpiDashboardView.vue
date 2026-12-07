@@ -7,6 +7,9 @@ import DataTable from '@/components/shared/DataTable.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { EducatorSummaryDto, RankingItemDto } from '@/types/kpi.types'
 import { periodRange, shiftPeriod, isFuturePeriod, periodLabel, type KpiPeriodType } from '@/utils/datetime'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['EDUCATOR_TITLE'])
 
 const { t } = useI18n()
 const kpiStore = useKpiStore()
@@ -213,7 +216,7 @@ onMounted(async () => {
           >
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-foreground truncate">{{ e.fullName }}</p>
-              <p class="text-xs text-muted-foreground">{{ e.titleCode ?? '—' }}</p>
+              <p class="text-xs text-muted-foreground">{{ refLabel('EDUCATOR_TITLE', e.titleCode) }}</p>
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-semibold text-green-600">{{ pct(e.attendanceRate) }}</p>

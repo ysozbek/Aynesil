@@ -9,6 +9,9 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CONSULTANCY_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -112,7 +115,7 @@ async function runAction() {
       <div class="flex items-center gap-2">
         <StatusBadge entity="consultancyPlan" :status="plan.status" />
         <span v-if="plan.consultancyTypeCode" class="text-sm text-muted-foreground">
-          {{ plan.consultancyTypeCode }}
+          {{ refLabel('CONSULTANCY_TYPE', plan.consultancyTypeCode) }}
         </span>
       </div>
 

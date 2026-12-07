@@ -33,7 +33,7 @@
             </div>
             <div class="flex flex-col items-end gap-1">
               <span v-if="!n.isRead" class="badge badge-primary badge-sm">{{ $t('portal.notifications.unread') }}</span>
-              <span v-if="n.categoryCode" class="badge badge-ghost badge-xs">{{ n.categoryCode }}</span>
+              <span v-if="n.categoryCode" class="badge badge-ghost badge-xs">{{ refLabel('NOTIFICATION_CATEGORY', n.categoryCode) }}</span>
             </div>
           </div>
         </div>
@@ -52,6 +52,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 
 const store = useParentPortalStore()
 

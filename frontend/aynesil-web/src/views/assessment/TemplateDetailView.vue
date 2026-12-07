@@ -10,6 +10,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -23,6 +24,7 @@ const tpl = computed(() => store.current)
 const activeTab = ref<'sections' | 'translations' | 'info'>('info')
 
 const devAreas = ref<RefValueItem[]>([])
+const { refLabel } = useRefLabels(['ASSESSMENT_TYPE', 'ASSESSMENT_CATEGORY', 'DEVELOPMENT_AREA'])
 
 onMounted(async () => {
   await store.fetchOne(id.value)
@@ -232,16 +234,15 @@ const responseTypeLabel = (type: string): string => {
         <dl class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <dt class="text-muted-foreground">{{ t('assessment.template.type') }}</dt>
-            <!-- Backend returns typeCode / categoryCode (ref_value codes), not localized names. -->
-            <dd class="font-medium text-foreground mt-0.5">{{ tpl.typeCode ?? '—' }}</dd>
+            <dd class="font-medium text-foreground mt-0.5">{{ refLabel('ASSESSMENT_TYPE', tpl.typeCode) }}</dd>
           </div>
           <div>
             <dt class="text-muted-foreground">{{ t('assessment.template.category') }}</dt>
-            <dd class="font-medium text-foreground mt-0.5">{{ tpl.categoryCode ?? '—' }}</dd>
+            <dd class="font-medium text-foreground mt-0.5">{{ refLabel('ASSESSMENT_CATEGORY', tpl.categoryCode) }}</dd>
           </div>
           <div>
             <dt class="text-muted-foreground">{{ t('assessment.template.scoringModel') }}</dt>
-            <dd class="font-mono text-foreground mt-0.5">{{ tpl.scoringModel ?? '—' }}</dd>
+            <dd class="text-foreground mt-0.5">{{ tpl.scoringModel ? t(`assessment.template.scoring.${tpl.scoringModel}`) : '—' }}</dd>
           </div>
           <div>
             <dt class="text-muted-foreground">{{ t('assessment.template.version') }}</dt>
@@ -277,7 +278,7 @@ const responseTypeLabel = (type: string): string => {
             <div class="flex items-center justify-between px-4 py-3 bg-accent/30 border-b border-border">
               <div>
                 <span class="text-sm font-semibold text-foreground font-mono">{{ section.code }}</span>
-                <span v-if="section.developmentAreaCode" class="ml-2 text-xs text-muted-foreground">· {{ section.developmentAreaCode }}</span>
+                <span v-if="section.developmentAreaCode" class="ml-2 text-xs text-muted-foreground">· {{ refLabel('DEVELOPMENT_AREA', section.developmentAreaCode) }}</span>
               </div>
               <div class="flex items-center gap-2">
                 <button v-if="can(Permissions.AssessmentTemplates.Update)" @click="openAddItem(section.id, section.items.length + 1)"

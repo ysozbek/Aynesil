@@ -34,7 +34,7 @@
                 class="flex items-center justify-between py-2"
               >
                 <div>
-                  <p class="text-sm font-medium">{{ pref.channelCode ?? $t('notification.preferences.allChannels') }}</p>
+                  <p class="text-sm font-medium">{{ pref.channelCode ? refLabel('NOTIFICATION_CHANNEL', pref.channelCode) : $t('notification.preferences.allChannels') }}</p>
                 </div>
                 <label class="cursor-pointer">
                   <input
@@ -66,6 +66,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useNotificationPreferenceStore } from '@/stores/notificationPreference.store'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['NOTIFICATION_CHANNEL'])
 
 const prefStore = useNotificationPreferenceStore()
 const localPrefs = ref<Record<string, boolean>>({})

@@ -10,6 +10,9 @@ import FormModal from '@/components/shared/FormModal.vue'
 import RoomPicker from '@/components/pickers/RoomPicker.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CAMERA_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -77,7 +80,7 @@ onMounted(() => {
             </div>
             <div>
               <dt class="text-xs text-muted-foreground mb-1">{{ t('camera.fields.type') }}</dt>
-              <dd class="font-medium text-foreground">{{ cam.cameraTypeCode ?? '—' }}</dd>
+              <dd class="font-medium text-foreground">{{ refLabel('CAMERA_TYPE', cam.cameraTypeCode) }}</dd>
             </div>
             <div>
               <dt class="text-xs text-muted-foreground mb-1">{{ t('camera.fields.campus') }}</dt>
