@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { StatusEntities } from '@/constants/statuses'
 import type { StatusEntity, StatusOf } from '@/constants/statuses'
+import { statusBadgeMode } from './statusBadgeMode'
 
 type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
 
@@ -69,7 +70,7 @@ const tones: { [E in StatusEntity]: Record<StatusOf<E>, Tone> } = {
 const warned = new Set<string>()
 
 const resolved = computed<{ label: string; classes: string }>(() => {
-  if (typeof props.value === 'boolean') {
+  if (statusBadgeMode(props) === 'boolean') {
     return props.value
       ? { label: props.trueLabel ?? t('common.active'), classes: toneClasses.success }
       : { label: props.falseLabel ?? t('common.passive'), classes: toneClasses.neutral }
