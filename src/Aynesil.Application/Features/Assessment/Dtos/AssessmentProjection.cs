@@ -99,7 +99,20 @@ internal static class AssessmentProjection
             ? await db.Campuses.Where(c => c.Id == session.CampusId).Select(c => c.Name).FirstOrDefaultAsync(ct)
             : null;
 
-        return ToSessionDto(session, templateName, campusName);
+        var subjectName = session.StudentId.HasValue
+            ? await db.Students.Where(x => x.Id == session.StudentId)
+                .Select(x => x.FirstName + " " + x.LastName).FirstOrDefaultAsync(ct)
+            : session.LeadId.HasValue
+                ? await db.Leads.Where(x => x.Id == session.LeadId)
+                    .Select(x => x.ChildName ?? x.ContactName).FirstOrDefaultAsync(ct)
+                : null;
+
+        var assessorName = session.AssessorId.HasValue
+            ? await db.Educators.Where(e => e.Id == session.AssessorId)
+                .Select(e => e.FirstName + " " + e.LastName).FirstOrDefaultAsync(ct)
+            : null;
+
+        return ToSessionDto(session, templateName, campusName, subjectName, assessorName);
     }
 
     /// <summary>
@@ -111,12 +124,17 @@ internal static class AssessmentProjection
         => from s in sessions
            join t    in db.AssessmentTemplates on s.TemplateId equals t.Id  into tG   from t    in tG.DefaultIfEmpty()
            join camp in db.Campuses            on s.CampusId   equals camp.Id into campG from camp in campG.DefaultIfEmpty()
+           join st   in db.Students            on s.StudentId  equals st.Id   into stG   from st   in stG.DefaultIfEmpty()
+           join ld   in db.Leads               on s.LeadId     equals ld.Id   into ldG   from ld   in ldG.DefaultIfEmpty()
+           join ed   in db.Educators           on s.AssessorId equals ed.Id   into edG   from ed   in edG.DefaultIfEmpty()
            select new AssessmentSessionListItemDto(
                s.Id, s.CorporationId,
                s.TemplateId, t == null ? null : t.Name, s.TemplateVersion,
                s.LeadId, s.StudentId,
+               st != null ? st.FirstName + " " + st.LastName : ld != null ? (ld.ChildName ?? ld.ContactName) : null,
                s.CampusId, camp == null ? null : camp.Name,
-               s.AssessorId, s.ScheduledAt,
+               s.AssessorId, ed == null ? null : ed.FirstName + " " + ed.LastName,
+               s.ScheduledAt,
                s.Status, s.TotalScore,
                s.CreatedAt);
 
@@ -169,12 +187,12 @@ internal static class AssessmentProjection
                i.ResponseType, i.Choices, i.Weight, i.SortOrder);
 
     private static AssessmentSessionDto ToSessionDto(
-        AssessmentSession s, string? templateName, string? campusName)
+        AssessmentSession s, string? templateName, string? campusName, string? subjectName, string? assessorName)
         => new(s.Id, s.CorporationId,
                s.TemplateId, templateName, s.TemplateVersion,
-               s.LeadId, s.StudentId,
+               s.LeadId, s.StudentId, subjectName,
                s.CampusId, campusName,
-               s.AssessorId, s.ScheduledAt, s.PerformedAt,
+               s.AssessorId, assessorName, s.ScheduledAt, s.PerformedAt,
                s.Status, s.TotalScore,
                s.Responses.Select(ToResponseDto).ToList().AsReadOnly(),
                s.CreatedAt, s.UpdatedAt, s.RowVersion);

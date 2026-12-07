@@ -62,6 +62,11 @@ public sealed class CreateAssessmentSessionCommandHandler
                                    && (t.CorporationId == null || t.CorporationId == corporationId), ct)
             ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "ActiveAssessmentTemplate"));
 
+        // Değerlendiren bir eğitmen kaydı olmalı (assessor_id → educators.educator); kullanıcı kimliği
+        // gelirse veritabanı yabancı anahtar hatası yerine anlaşılır bir hata verilir.
+        if (req.AssessorId.HasValue && !await _db.Educators.AnyAsync(e => e.Id == req.AssessorId.Value, ct))
+            throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Educator"));
+
         var session = AssessmentSession.Create(
             corporationId, req.TemplateId, template.Version,
             req.LeadId, req.StudentId,

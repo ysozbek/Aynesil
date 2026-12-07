@@ -50,6 +50,11 @@ public sealed class UpdateAssessmentSessionCommandHandler
         if (session.RowVersion != req.RowVersion)
             throw new ValidationException([ValidationFailures.For(nameof(req.RowVersion), MsgKeys.Error.Concurrency)]);
 
+        // Değerlendiren bir eğitmen kaydı olmalı (assessor_id → educators.educator); kullanıcı kimliği
+        // gelirse veritabanı yabancı anahtar hatası yerine anlaşılır bir hata verilir.
+        if (req.AssessorId.HasValue && !await _db.Educators.AnyAsync(e => e.Id == req.AssessorId.Value, ct))
+            throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Educator"));
+
         session.UpdateSchedule(req.ScheduledAt, req.AssessorId, req.CampusId, _currentUser.UserId);
         await _db.SaveChangesAsync(ct);
 

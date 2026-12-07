@@ -57,10 +57,8 @@ function onSort(key: string, dir: 'asc' | 'desc') {
 
 const columns: Column<AssessmentSessionListItemDto>[] = [
   { key: 'templateName', label: t('assessment.session.template'), sortable: false },
-  // Backend session list DTO returns IDs (no joined names) — see
-  // `AssessmentSessionListItemDto` in `src/Aynesil.Application/Features/Assessment/Dtos`.
-  { key: 'templateName', label: t('assessment.session.subject') },
-  { key: 'assessorId', label: t('assessment.session.assessor'), width: '140px' },
+  { key: 'subjectName', label: t('assessment.session.subject') },
+  { key: 'assessorName', label: t('assessment.session.assessor'), width: '160px' },
   { key: 'status', label: t('common.status'), width: '120px' },
   { key: 'scheduledAt', label: t('assessment.session.scheduledAt'), sortable: true, width: '140px' },
   { key: 'totalScore', label: t('assessment.session.score'), width: '80px', align: 'center' },
@@ -137,6 +135,8 @@ async function doDelete() {
       <template #cell-templateName="{ row }">
         {{ row.templateName ?? '—' }}<span v-if="row.templateVersion" class="text-xs text-muted-foreground"> · v{{ row.templateVersion }}</span>
       </template>
+      <template #cell-subjectName="{ value }">{{ value ?? '—' }}</template>
+      <template #cell-assessorName="{ value }">{{ value ?? '—' }}</template>
       <template #cell-status="{ row }">
         <StatusBadge entity="assessmentSession" :status="row.status" />
       </template>

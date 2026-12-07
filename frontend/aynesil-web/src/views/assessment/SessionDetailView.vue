@@ -270,9 +270,8 @@ function getChoices(item: AssessmentItemDto): string[] {
           <h1 class="text-2xl font-bold text-foreground">{{ session.templateName }}</h1>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <StatusBadge entity="assessmentSession" :status="session.status" />
-            <!-- Backend session DTO exposes IDs only; show a kind badge until a projection enriches names. -->
-            <span v-if="session.leadId" class="text-sm text-muted-foreground">{{ t('assessment.session.leadSubject') }}</span>
-            <span v-else-if="session.studentId" class="text-sm text-muted-foreground">{{ t('assessment.session.studentSubject') }}</span>
+            <span v-if="session.leadId" class="text-sm text-muted-foreground">{{ t('assessment.session.leadSubject') }}<template v-if="session.subjectName">: {{ session.subjectName }}</template></span>
+            <span v-else-if="session.studentId" class="text-sm text-muted-foreground">{{ t('assessment.session.studentSubject') }}<template v-if="session.subjectName">: {{ session.subjectName }}</template></span>
             <span v-if="session.totalScore !== null && session.totalScore !== undefined" class="text-sm font-mono font-bold text-primary">
               {{ t('assessment.session.score') }}: {{ session.totalScore }}
             </span>
@@ -329,7 +328,7 @@ function getChoices(item: AssessmentItemDto): string[] {
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">{{ t('assessment.session.assessor') }}</dt>
-              <dd class="font-medium text-foreground">{{ session.assessorId ? '—' : '—' }}</dd>
+              <dd class="font-medium text-foreground">{{ session.assessorName ?? '—' }}</dd>
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">{{ t('campus.title') }}</dt>

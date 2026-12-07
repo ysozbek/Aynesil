@@ -1,9 +1,8 @@
 // Assessment & Evaluation types — mirrors
 // `src/Aynesil.Application/Features/Assessment/Dtos/*.cs`.
 //
-// NOTE: Backend does NOT return human-readable names for type/category/assessor
-// /student/lead. UI must enrich from refdata/student/lead stores (see
-// `AssessmentProjection.cs`).
+// NOTE: Şablon tür/kategori/gelişim alanı kod olarak gelir; ekranda useRefLabels ile çevrilir.
+// Oturumlarda değerlendirilen (subjectName) ve değerlendiren (assessorName) adları hazır gelir.
 
 export interface AssessmentTemplateListItemDto {
   id: string
@@ -72,9 +71,13 @@ export interface AssessmentSessionListItemDto {
   templateVersion: number
   leadId: string | null
   studentId: string | null
+  /** Öğrencinin adı ya da adayın çocuk adı (yoksa iletişim kişisi). */
+  subjectName: string | null
   campusId: string | null
   campusName: string | null
+  /** Eğitmen kaydı (educators.educator), kullanıcı hesabı değil. */
   assessorId: string | null
+  assessorName: string | null
   scheduledAt: string | null
   status: AssessmentSessionStatus | string
   totalScore: number | null

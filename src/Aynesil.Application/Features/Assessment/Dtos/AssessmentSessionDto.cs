@@ -9,9 +9,13 @@ public record AssessmentSessionDto(
     int TemplateVersion,
     Guid? LeadId,
     Guid? StudentId,
+    /// <summary>Değerlendirilen: öğrencinin adı ya da adayın çocuk adı (yoksa iletişim kişisi).</summary>
+    string? SubjectName,
     Guid? CampusId,
     string? CampusName,
     Guid? AssessorId,
+    /// <summary>Değerlendiren eğitmenin adı.</summary>
+    string? AssessorName,
     DateTimeOffset? ScheduledAt,
     DateTimeOffset? PerformedAt,
     string Status,
@@ -31,9 +35,13 @@ public record AssessmentSessionListItemDto(
     int TemplateVersion,
     Guid? LeadId,
     Guid? StudentId,
+    /// <summary>Değerlendirilen: öğrencinin adı ya da adayın çocuk adı (yoksa iletişim kişisi).</summary>
+    string? SubjectName,
     Guid? CampusId,
     string? CampusName,
     Guid? AssessorId,
+    /// <summary>Değerlendiren eğitmenin adı.</summary>
+    string? AssessorName,
     DateTimeOffset? ScheduledAt,
     string Status,
     decimal? TotalScore,

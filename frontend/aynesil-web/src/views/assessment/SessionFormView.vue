@@ -8,10 +8,10 @@ import { useI18n } from 'vue-i18n'
 import { useAssessmentStore } from '@/stores/assessment.store'
 import { useAssessmentTemplateStore } from '@/stores/assessmentTemplate.store'
 import { useBranchStore } from '@/stores/branch.store'
-import { useUserStore } from '@/stores/user.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import LeadPicker from '@/components/pickers/LeadPicker.vue'
 import StudentPicker from '@/components/pickers/StudentPicker.vue'
+import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -19,7 +19,6 @@ const router = useRouter()
 const store = useAssessmentStore()
 const templateStore = useAssessmentTemplateStore()
 const branchStore = useBranchStore()
-const userStore = useUserStore()
 
 const isEdit = computed(() => !!route.params.id)
 const id = computed(() => route.params.id as string | undefined)
@@ -42,7 +41,6 @@ onMounted(async () => {
   await Promise.all([
     templateStore.fetchList({ isActive: true, pageSize: 200 }),
     branchStore.list.items.length === 0 ? branchStore.fetchList({ pageSize: 200 }) : Promise.resolve(),
-    userStore.list.items.length === 0 ? userStore.fetchList({ pageSize: 200 }) : Promise.resolve(),
   ])
 
   if (isEdit.value && id.value) {
@@ -160,10 +158,8 @@ async function submit() {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('assessment.session.assessor') }}</label>
-            <select v-model="form.assessorId" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
-              <option value="">{{ t('common.select') }}</option>
-              <option v-for="u in userStore.list.items" :key="u.id" :value="u.id">{{ u.fullName }}</option>
-            </select>
+            <!-- Değerlendiren bir eğitmen kaydıdır (assessor_id → educators.educator), kullanıcı hesabı değil. -->
+            <EducatorPicker v-model="form.assessorId" />
           </div>
         </div>
 
