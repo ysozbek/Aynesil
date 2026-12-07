@@ -12,6 +12,9 @@ import Pagination from '@/components/shared/Pagination.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { CameraListItemDto, CameraListQuery } from '@/types/camera.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CAMERA_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -118,7 +121,7 @@ onMounted(() => cameraStore.fetchCameras(filters))
         <span class="font-medium text-foreground">{{ value }}</span>
       </template>
       <template #cell-cameraTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('CAMERA_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-campusName="{ value }">
         <span class="text-muted-foreground">{{ value ?? '—' }}</span>

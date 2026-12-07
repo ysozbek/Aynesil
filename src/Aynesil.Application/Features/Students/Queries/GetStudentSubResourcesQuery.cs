@@ -112,7 +112,7 @@ public sealed class GetDiagnosesQueryHandler
             !await CareTeamFilter.CanAccessStudentAsync(_db, _currentUser, req.StudentId, ct))
             return [];
 
-        return await (
+        var items = await (
             from d in _db.Diagnoses.AsNoTracking()
             join cat in _db.RefValues.AsNoTracking()
                 on d.CategoryId equals cat.Id into catGrp
@@ -125,6 +125,8 @@ public sealed class GetDiagnosesQueryHandler
                 d.IcdCode, d.Description, d.DiagnosedOn, d.DiagnosedBy,
                 d.SourceFileId, d.CreatedAt, d.RowVersion)
         ).ToListAsync(ct);
+        return await RefLabelLoader.RelabelAsync(_db, items, null, ct,
+            (x => x.CategoryId, (x, l) => x with { CategoryLabel = l }));
     }
 }
 
@@ -152,7 +154,7 @@ public sealed class GetDevelopmentalProfilesQueryHandler
             !await CareTeamFilter.CanAccessStudentAsync(_db, _currentUser, req.StudentId, ct))
             return [];
 
-        return await (
+        var items = await (
             from p in _db.DevelopmentalProfiles.AsNoTracking()
             join area in _db.RefValues.AsNoTracking()
                 on p.DevelopmentAreaId equals area.Id into areaGrp
@@ -164,6 +166,8 @@ public sealed class GetDevelopmentalProfilesQueryHandler
                 p.Summary, p.Strengths, p.Needs, p.AssessedOn,
                 p.CreatedAt, p.UpdatedAt, p.RowVersion)
         ).ToListAsync(ct);
+        return await RefLabelLoader.RelabelAsync(_db, items, null, ct,
+            (x => x.DevelopmentAreaId, (x, l) => x with { DevelopmentAreaLabel = l }));
     }
 }
 
@@ -314,7 +318,7 @@ public sealed class GetExternalInstitutionReportsQueryHandler
             !await CareTeamFilter.CanAccessStudentAsync(_db, _currentUser, req.StudentId, ct))
             return [];
 
-        return await (
+        var items = await (
             from r in _db.ExternalInstitutionReports.AsNoTracking()
             join it in _db.RefValues.AsNoTracking()
                 on r.InstitutionTypeId equals it.Id into itGrp
@@ -326,5 +330,7 @@ public sealed class GetExternalInstitutionReportsQueryHandler
                 it != null ? it.Code : null,
                 r.ReportDate, r.Summary, r.FileId, r.CreatedAt, r.RowVersion)
         ).ToListAsync(ct);
+        return await RefLabelLoader.RelabelAsync(_db, items, null, ct,
+            (x => x.InstitutionTypeId, (x, l) => x with { InstitutionTypeLabel = l }));
     }
 }

@@ -228,7 +228,7 @@ onMounted(async () => {
     <FormModal
       :open="showEntitlementModal"
       :title="t('leave.balance.setEntitlement')"
-      :subtitle="selectedBalance ? `${selectedBalance.educatorFullName} · ${selectedBalance.leaveTypeCode}` : undefined"
+      :subtitle="selectedBalance ? `${selectedBalance.educatorFullName} · ${refLabel('LEAVE_TYPE', selectedBalance.leaveTypeCode)}` : undefined"
       :saving="leaveStore.saving"
       @submit="doSetEntitlement"
       @close="showEntitlementModal = false"

@@ -95,6 +95,9 @@ public sealed class GetEducatorsQueryHandler
                 x.e.CreatedAt))
             .ToListAsync(ct);
 
+        items = await RefLabelLoader.RelabelAsync(_db, items, _tenant.Locale, ct,
+            (x => x.TitleId, (x, l) => x with { TitleLabel = l }));
+
         return PaginatedResult<EducatorListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
 }
@@ -218,6 +221,7 @@ public sealed class GetEducatorUtilizationQueryHandler
             select new EducatorUtilizationDto(
                 e.Id,
                 e.FirstName + " " + e.LastName,
+                e.TitleId,
                 title != null ? title.Code : null,
                 campus != null ? campus.Name : null,
                 0,
@@ -226,6 +230,7 @@ public sealed class GetEducatorUtilizationQueryHandler
                 e.Certifications.Count(c => c.DeletedAt == null))
         ).ToListAsync(ct);
 
-        return results;
+        return await RefLabelLoader.RelabelAsync(_db, results, _tenant.Locale, ct,
+            (x => x.TitleId, (x, l) => x with { TitleLabel = l }));
     }
 }

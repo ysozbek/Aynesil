@@ -15,6 +15,9 @@ import type { EducatorListItemDto } from '@/types/educator.types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['EMPLOYMENT_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -209,7 +212,7 @@ async function doDelete() {
         {{ value ?? '—' }}
       </template>
       <template #cell-employmentType="{ value }">
-        {{ value ?? '—' }}
+        {{ refLabel('EMPLOYMENT_TYPE', value as string | null) }}
       </template>
       <template #cell-isActive="{ value }">
         <StatusBadge :value="Boolean(value)" :false-label="t('common.inactive')" />

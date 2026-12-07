@@ -12,6 +12,9 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { MeetingListItemDto, MeetingListQuery } from '@/types/meeting.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['MEETING_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -134,7 +137,7 @@ onMounted(() => store.fetchMeetings(filters))
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>
       <template #cell-meetingTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('MEETING_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-scheduledAt="{ value }">{{ formatDateTime(value) }}</template>
       <template #cell-location="{ value }">

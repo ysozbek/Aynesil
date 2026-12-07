@@ -12,6 +12,9 @@ import type {
   ConsentReportItemDto,
   SignatureReportItemDto,
 } from '@/types/legal.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CONSENT_TYPE'])
 
 const { t } = useI18n()
 const contractStore = useContractStore()
@@ -142,7 +145,7 @@ onMounted(async () => {
       <template #cell-studentFullName="{ value }">
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>
-      <template #cell-consentTypeCode="{ value }">{{ value ?? '—' }}</template>
+      <template #cell-consentTypeCode="{ value }">{{ refLabel('CONSENT_TYPE', value as string | null) }}</template>
       <template #cell-isMandatory="{ value }">
         <span
           v-if="value"

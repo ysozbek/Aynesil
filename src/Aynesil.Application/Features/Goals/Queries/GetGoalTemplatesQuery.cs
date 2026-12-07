@@ -87,6 +87,8 @@ public sealed class GetGoalTemplatesQueryHandler
                 x.t.DevelopmentAreaId, x.dev != null ? x.dev.Code : null,
                 x.t.Code, x.t.Statement, x.t.CreatedAt))
             .ToListAsync(ct);
+        items = await RefLabelLoader.RelabelAsync(_db, items, _tenant.Locale, ct, (x => x.CategoryId, (x, l) => x with { CategoryLabel = l }),
+            (x => x.DevelopmentAreaId, (x, l) => x with { DevelopmentAreaLabel = l }));
         return PaginatedResult<GoalTemplateListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
 }

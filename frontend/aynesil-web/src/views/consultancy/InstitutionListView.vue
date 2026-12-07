@@ -12,6 +12,9 @@ import Pagination from '@/components/shared/Pagination.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { InstitutionListItemDto, InstitutionListQuery } from '@/types/consultancy.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['INSTITUTION_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -127,7 +130,7 @@ onMounted(doFetch)
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>
       <template #cell-institutionTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('INSTITUTION_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-city="{ value }">
         <span class="text-muted-foreground">{{ value ?? '—' }}</span>

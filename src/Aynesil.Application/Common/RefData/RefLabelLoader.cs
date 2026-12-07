@@ -37,6 +37,25 @@ public static class RefLabelLoader
         return codes.ToDictionary(c => c.Key, c => translations.GetValueOrDefault(c.Key) ?? c.Value);
     }
 
+    /// <summary>
+    /// Liste DTO'larındaki *Label alanlarını tek sorguda etiketler. Her alan için (kimlik okuyucu, etiket yazıcı)
+    /// verilir; yazıcı genellikle <c>(x, l) => x with { CategoryLabel = l }</c> biçimindedir. Kimliği olmayan ya da
+    /// çözülemeyen alan olduğu gibi kalır.
+    /// </summary>
+    public static async Task<List<T>> RelabelAsync<T>(
+        IAppDbContext db, IEnumerable<T> items, string? locale, CancellationToken ct,
+        params (Func<T, Guid?> Id, Func<T, string, T> Set)[] fields)
+    {
+        var list = items.ToList();
+        var ids = list.SelectMany(i => fields.Select(f => f.Id(i)))
+            .Where(x => x.HasValue).Select(x => x!.Value).Distinct().ToList();
+        if (ids.Count == 0) return list;
+
+        var labels = await LoadAsync(db, ids, locale, ct);
+        return list.Select(i => fields.Aggregate(i, (acc, f) =>
+            f.Id(acc) is Guid id && labels.TryGetValue(id, out var l) ? f.Set(acc, l) : acc)).ToList();
+    }
+
     /// <summary>Tek bir ref_value'nun adı (aynı sıra: kullanıcı dili → 'tr' → herhangi → kod); bulunamazsa null.</summary>
     public static async Task<string?> LabelAsync(
         IAppDbContext db, Guid id, CancellationToken ct, string? locale = null)

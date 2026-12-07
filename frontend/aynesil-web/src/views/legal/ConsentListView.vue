@@ -11,6 +11,9 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { templateRefLabel } from '@/utils/legalTemplate'
 import type { ConsentListQuery, StudentConsentListItemDto } from '@/types/legal.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CONSENT_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -92,7 +95,7 @@ onMounted(() => consentStore.fetchConsents(filters))
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>
       <template #cell-consentTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('CONSENT_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-templateCode="{ row }">
         <span class="text-muted-foreground">

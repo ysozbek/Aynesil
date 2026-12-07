@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.CareTeam;
@@ -106,6 +107,8 @@ public sealed class GetStudentGoalsQueryHandler
                     .FirstOrDefault(),
                 x.g.CreatedAt))
             .ToListAsync(ct);
+        items = await RefLabelLoader.RelabelAsync(_db, items, _tenant.Locale, ct, (x => x.CategoryId, (x, l) => x with { CategoryLabel = l }),
+            (x => x.DevelopmentAreaId, (x, l) => x with { DevelopmentAreaLabel = l }));
         return PaginatedResult<StudentGoalListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
 }

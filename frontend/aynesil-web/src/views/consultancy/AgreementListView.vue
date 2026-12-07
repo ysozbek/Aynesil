@@ -13,6 +13,9 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { ConsultancyAgreementListItemDto, AgreementListQuery } from '@/types/consultancy.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['AGREEMENT_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -118,7 +121,7 @@ onMounted(async () => {
       <template #cell-planName="{ value }">
         <span class="text-muted-foreground text-xs">{{ value ?? '—' }}</span>
       </template>
-      <template #cell-agreementTypeCode="{ value }">{{ value ?? '—' }}</template>
+      <template #cell-agreementTypeCode="{ value }">{{ refLabel('AGREEMENT_TYPE', value as string | null) }}</template>
       <template #cell-startDate="{ value }">
         <span class="text-muted-foreground text-xs">{{ value ?? '—' }}</span>
       </template>

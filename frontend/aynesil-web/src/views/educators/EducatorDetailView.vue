@@ -22,6 +22,9 @@ import type {
 import { toLocalDateString } from '@/utils/datetime'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['EMPLOYMENT_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -418,7 +421,7 @@ async function doUnlinkHierarchy() {
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">{{ t('educator.employmentType') }}</dt>
-              <dd class="font-medium text-foreground">{{ educator.employmentType ?? '—' }}</dd>
+              <dd class="font-medium text-foreground">{{ refLabel('EMPLOYMENT_TYPE', educator.employmentType) }}</dd>
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">{{ t('educator.hireDate') }}</dt>

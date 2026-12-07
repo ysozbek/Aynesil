@@ -14,6 +14,9 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import type { KpiDefinitionListItemDto, KpiDefinitionListQuery } from '@/types/kpi.types'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['KPI_CATEGORY'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -183,7 +186,7 @@ onMounted(async () => {
         <span class="text-foreground">{{ value }}</span>
       </template>
       <template #cell-categoryCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('KPI_CATEGORY', value as string | null) }}</span>
       </template>
       <template #cell-unit="{ value }">
         <span class="text-muted-foreground">{{ value ?? '—' }}</span>

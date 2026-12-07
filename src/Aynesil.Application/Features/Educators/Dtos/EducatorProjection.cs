@@ -121,6 +121,7 @@ public record EducatorAvailabilityDto(
 public record EducatorUtilizationDto(
     Guid Id,
     string FullName,
+    Guid? TitleId,
     string? TitleLabel,
     string? PrimaryCampusName,
     int ActiveStudentProgramCount,

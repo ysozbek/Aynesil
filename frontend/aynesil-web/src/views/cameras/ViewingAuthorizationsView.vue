@@ -15,6 +15,9 @@ import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { ViewingAuthorizationDto } from '@/types/camera.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['ACCESS_TYPE'])
 
 const { t } = useI18n()
 const cameraStore = useCameraStore()
@@ -133,7 +136,7 @@ onMounted(doFetch)
         <span class="text-muted-foreground text-xs">{{ formatDate(row.validTo) }}</span>
       </template>
       <template #cell-accessTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('ACCESS_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-status="{ row }">
         <StatusBadge entity="viewingAuthorization" :status="authState(row)" />

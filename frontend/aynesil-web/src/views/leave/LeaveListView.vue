@@ -12,6 +12,9 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { LeaveRequestListItemDto, LeaveRequestListQuery } from '@/types/leave.types'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
 const { t } = useI18n()
 const route = useRoute()
@@ -146,7 +149,7 @@ onMounted(() => leaveStore.fetchLeaves(filters))
         <span class="font-medium text-foreground">{{ value ?? '—' }}</span>
       </template>
       <template #cell-leaveTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('LEAVE_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-unit="{ value }">
         {{ value === LeaveUnit.Day ? t('leave.unit.day') : t('leave.unit.hour') }}

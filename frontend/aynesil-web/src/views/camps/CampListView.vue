@@ -13,6 +13,9 @@ import Pagination from '@/components/shared/Pagination.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { CampListItemDto, CampListQuery } from '@/types/camp.types'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CAMP_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -118,7 +121,7 @@ async function confirmAction() {
       :empty-text="t('camp.list.noData')"
       @row-click="(row) => router.push({ name: 'camp-detail', params: { id: row.id } })"
     >
-      <template #cell-campTypeCode="{ value }">{{ value ?? '—' }}</template>
+      <template #cell-campTypeCode="{ value }">{{ refLabel('CAMP_TYPE', value as string | null) }}</template>
       <template #cell-location="{ value }">{{ value ?? '—' }}</template>
       <template #cell-isActive="{ value }">
         <StatusBadge :value="Boolean(value)" :true-label="t('common.active')" :false-label="t('common.passive')" />

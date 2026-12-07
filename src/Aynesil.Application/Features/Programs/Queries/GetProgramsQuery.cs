@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -75,6 +76,9 @@ public sealed class GetProgramsQueryHandler
                 x.p.Services.Count(),
                 x.p.CreatedAt))
             .ToListAsync(ct);
+
+        items = await RefLabelLoader.RelabelAsync(_db, items, _tenant.Locale, ct,
+            (x => x.ProgramTypeId, (x, l) => x with { ProgramTypeLabel = l }));
 
         return PaginatedResult<ProgramListItemDto>.Create(items, total, req.Page, req.PageSize);
     }

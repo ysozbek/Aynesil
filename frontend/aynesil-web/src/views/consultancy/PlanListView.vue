@@ -15,6 +15,9 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { ConsultancyPlanListItemDto, PlanListQuery, InstitutionListItemDto } from '@/types/consultancy.types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
+import { useRefLabels } from '@/composables/useRefLabels'
+
+const { refLabel } = useRefLabels(['CONSULTANCY_TYPE'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -158,7 +161,7 @@ async function submitCreate() {
       @row-click="(row) => router.push({ name: 'consultancy-plan-detail', params: { id: row.id } })"
     >
       <template #cell-consultancyTypeCode="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground">{{ refLabel('CONSULTANCY_TYPE', value as string | null) }}</span>
       </template>
       <template #cell-status="{ value }">
         <StatusBadge entity="consultancyPlan" :status="String(value)" />
