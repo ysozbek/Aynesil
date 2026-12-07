@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Domain.Modules.Students.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -259,7 +260,7 @@ internal static class StudentProjection
     // ── Student ───────────────────────────────────────────────────────────────
 
     public static async Task<StudentDto?> LoadStudentAsync(
-        IAppDbContext db, Guid studentId, CancellationToken ct)
+        IAppDbContext db, Guid studentId, CancellationToken ct, string? locale = null)
     {
         var student = await db.Students
             .AsNoTracking()
@@ -281,14 +282,11 @@ internal static class StudentProjection
             : null;
 
         var statusLabel = student.StatusId.HasValue
-            ? await db.RefValues
-                .AsNoTracking()
-                .Where(r => r.Id == student.StatusId.Value)
-                .Select(r => r.Code)
-                .FirstOrDefaultAsync(ct)
+            ? (await RefLabelLoader.LoadAsync(db, [student.StatusId.Value], locale, ct))
+                .GetValueOrDefault(student.StatusId.Value)
             : null;
 
-        var guardianDtos = await BuildGuardianLinkDtosAsync(db, student.Guardians, ct);
+        var guardianDtos = await BuildGuardianLinkDtosAsync(db, student.Guardians, ct, locale);
 
         return new StudentDto(
             student.Id, student.CorporationId, student.StudentNo,
@@ -309,7 +307,7 @@ internal static class StudentProjection
     // ── Guardian ──────────────────────────────────────────────────────────────
 
     public static async Task<GuardianDto?> LoadGuardianAsync(
-        IAppDbContext db, Guid guardianId, CancellationToken ct)
+        IAppDbContext db, Guid guardianId, CancellationToken ct, string? locale = null)
     {
         var guardian = await db.Guardians
             .AsNoTracking()
@@ -318,7 +316,7 @@ internal static class StudentProjection
 
         if (guardian is null) return null;
 
-        var studentLinks = await BuildGuardianStudentLinkDtosAsync(db, guardian.Students, ct);
+        var studentLinks = await BuildGuardianStudentLinkDtosAsync(db, guardian.Students, ct, locale);
 
         return new GuardianDto(
             guardian.Id, guardian.CorporationId, guardian.UserId,
@@ -334,10 +332,14 @@ internal static class StudentProjection
     // ── Link helpers ──────────────────────────────────────────────────────────
 
     private static async Task<IReadOnlyList<StudentGuardianDto>> BuildGuardianLinkDtosAsync(
-        IAppDbContext db, IEnumerable<StudentGuardian> links, CancellationToken ct)
+        IAppDbContext db, IEnumerable<StudentGuardian> links, CancellationToken ct, string? locale = null)
     {
+        var linkList = links.ToList();
+        var relLabels = await RefLabelLoader.LoadAsync(db,
+            linkList.Where(l => l.RelationshipId.HasValue).Select(l => l.RelationshipId!.Value).Distinct().ToList(),
+            locale, ct);
         var result = new List<StudentGuardianDto>();
-        foreach (var link in links)
+        foreach (var link in linkList)
         {
             var guardian = await db.Guardians.AsNoTracking()
                 .FirstOrDefaultAsync(g => g.Id == link.GuardianId, ct);
@@ -346,12 +348,7 @@ internal static class StudentProjection
             var student = await db.Students.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == link.StudentId, ct);
 
-            var relLabel = link.RelationshipId.HasValue
-                ? await db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == link.RelationshipId.Value)
-                    .Select(r => r.Code)
-                    .FirstOrDefaultAsync(ct)
-                : null;
+            var relLabel = link.RelationshipId.HasValue ? relLabels.GetValueOrDefault(link.RelationshipId.Value) : null;
 
             result.Add(new StudentGuardianDto(
                 link.Id, link.GuardianId,
@@ -367,10 +364,14 @@ internal static class StudentProjection
     }
 
     private static async Task<IReadOnlyList<StudentGuardianDto>> BuildGuardianStudentLinkDtosAsync(
-        IAppDbContext db, IEnumerable<StudentGuardian> links, CancellationToken ct)
+        IAppDbContext db, IEnumerable<StudentGuardian> links, CancellationToken ct, string? locale = null)
     {
+        var linkList = links.ToList();
+        var relLabels = await RefLabelLoader.LoadAsync(db,
+            linkList.Where(l => l.RelationshipId.HasValue).Select(l => l.RelationshipId!.Value).Distinct().ToList(),
+            locale, ct);
         var result = new List<StudentGuardianDto>();
-        foreach (var link in links)
+        foreach (var link in linkList)
         {
             var guardian = await db.Guardians.AsNoTracking()
                 .FirstOrDefaultAsync(g => g.Id == link.GuardianId, ct);
@@ -379,12 +380,7 @@ internal static class StudentProjection
             var student = await db.Students.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == link.StudentId, ct);
 
-            var relLabel = link.RelationshipId.HasValue
-                ? await db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == link.RelationshipId.Value)
-                    .Select(r => r.Code)
-                    .FirstOrDefaultAsync(ct)
-                : null;
+            var relLabel = link.RelationshipId.HasValue ? relLabels.GetValueOrDefault(link.RelationshipId.Value) : null;
 
             result.Add(new StudentGuardianDto(
                 link.Id, link.GuardianId,

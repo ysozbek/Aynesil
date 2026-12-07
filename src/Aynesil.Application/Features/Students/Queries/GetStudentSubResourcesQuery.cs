@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.CareTeam;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Application.Features.Students.Dtos;
@@ -15,8 +16,13 @@ public sealed class GetStudentStatusHistoryQueryHandler
     : IRequestHandler<GetStudentStatusHistoryQuery, IReadOnlyList<StudentStatusHistoryDto>>
 {
     private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
 
-    public GetStudentStatusHistoryQueryHandler(IAppDbContext db) => _db = db;
+    public GetStudentStatusHistoryQueryHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
 
     public async Task<IReadOnlyList<StudentStatusHistoryDto>> Handle(
         GetStudentStatusHistoryQuery req, CancellationToken ct)
@@ -34,7 +40,9 @@ public sealed class GetStudentStatusHistoryQueryHandler
                 h.Reason, h.ChangedAt, h.ChangedBy)
         ).ToListAsync(ct);
 
-        return items;
+        var labels = await RefLabelLoader.LoadAsync(_db,
+            items.Select(i => i.StatusId).Distinct().ToList(), _tenant.Locale, ct);
+        return items.Select(i => labels.TryGetValue(i.StatusId, out var l) ? i with { StatusLabel = l } : i).ToList();
     }
 }
 

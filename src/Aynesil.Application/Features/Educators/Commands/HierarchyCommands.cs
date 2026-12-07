@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Localization;
@@ -89,9 +90,7 @@ public sealed class LinkHierarchyCommandHandler
             : string.Empty;
 
         var relLabel = edge.RelationshipId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == edge.RelationshipId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, edge.RelationshipId.Value, ct)
             : null;
 
         var campusName = edge.CampusId.HasValue

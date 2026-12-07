@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Localization;
@@ -72,8 +73,7 @@ public sealed class CreateAcademicPeriodCommandHandler
     private async Task<AcademicPeriodDto> ToDto(AcademicPeriod p, CancellationToken ct)
     {
         var termLabel = p.TermId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == p.TermId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, p.TermId.Value, ct)
             : null;
 
         return new AcademicPeriodDto(
@@ -123,8 +123,7 @@ public sealed class UpdateAcademicPeriodCommandHandler
         await _db.SaveChangesAsync(ct);
 
         var termLabel = req.TermId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == req.TermId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, req.TermId.Value, ct)
             : null;
 
         return new AcademicPeriodDto(
@@ -162,8 +161,7 @@ public sealed class SetCurrentAcademicPeriodCommandHandler
         await _db.SaveChangesAsync(ct);
 
         var termLabel = period.TermId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == period.TermId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, period.TermId.Value, ct)
             : null;
 
         return new AcademicPeriodDto(

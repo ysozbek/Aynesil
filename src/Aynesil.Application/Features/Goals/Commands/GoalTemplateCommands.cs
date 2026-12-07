@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -92,13 +93,11 @@ public sealed class CreateGoalTemplateCommandHandler
             .FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "GoalTemplate"));
 
         var catLabel = t.CategoryId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == t.CategoryId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, t.CategoryId.Value, ct)
             : null;
 
         var devAreaLabel = t.DevelopmentAreaId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == t.DevelopmentAreaId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, t.DevelopmentAreaId.Value, ct)
             : null;
 
         var libraryName = t.LibraryId.HasValue
@@ -160,13 +159,11 @@ public sealed class UpdateGoalTemplateCommandHandler
         await _db.SaveChangesAsync(ct);
 
         var catLabel = req.CategoryId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == req.CategoryId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, req.CategoryId.Value, ct)
             : null;
 
         var devAreaLabel = req.DevelopmentAreaId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == req.DevelopmentAreaId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, req.DevelopmentAreaId.Value, ct)
             : null;
 
         var libraryName = req.LibraryId.HasValue

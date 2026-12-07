@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -80,6 +81,13 @@ public sealed class GetAcademicPeriodsQueryHandler
 
         var total = await projected.CountAsync(ct);
         var items = await projected.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);
+
+        // Dönem türü referans kodu yerine etiket.
+        var labels = await RefLabelLoader.LoadAsync(_db,
+            items.Where(i => i.TermId.HasValue).Select(i => i.TermId!.Value).Distinct().ToList(), _tenant.Locale, ct);
+        items = items.Select(i => i.TermId is Guid tid && labels.TryGetValue(tid, out var l)
+            ? i with { TermLabel = l } : i).ToList();
+
         return PaginatedResult<AcademicPeriodListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
 }
@@ -102,8 +110,7 @@ public sealed class GetAcademicPeriodQueryHandler
             ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "AcademicPeriod"));
 
         var termLabel = p.TermId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == p.TermId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, p.TermId.Value, ct)
             : null;
 
         return new AcademicPeriodDto(

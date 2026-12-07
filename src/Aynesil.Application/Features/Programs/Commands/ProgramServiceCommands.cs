@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -65,9 +66,7 @@ public sealed class AddProgramServiceCommandHandler
         await _db.SaveChangesAsync(ct);
 
         var stLabel = req.ServiceTypeId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == req.ServiceTypeId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, req.ServiceTypeId.Value, ct)
             : null;
 
         return new ProgramServiceDto(
@@ -117,9 +116,7 @@ public sealed class UpdateProgramServiceCommandHandler
         await _db.SaveChangesAsync(ct);
 
         var stLabel = req.ServiceTypeId.HasValue
-            ? await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == req.ServiceTypeId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(_db, req.ServiceTypeId.Value, ct)
             : null;
 
         return new ProgramServiceDto(

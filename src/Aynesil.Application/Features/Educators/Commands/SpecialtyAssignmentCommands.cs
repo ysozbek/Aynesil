@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -64,9 +65,7 @@ public sealed class AssignSpecialtyCommandHandler : IRequestHandler<AssignSpecia
 
         await _db.SaveChangesAsync(ct);
 
-        var label = await _db.RefValues.AsNoTracking()
-            .Where(r => r.Id == req.SpecialtyId)
-            .Select(r => r.Code).FirstOrDefaultAsync(ct);
+        var label = await RefLabelLoader.LabelAsync(_db, req.SpecialtyId, ct);
 
         return new EducatorSpecialtyDto(specialty.Id, specialty.SpecialtyId, label);
     }

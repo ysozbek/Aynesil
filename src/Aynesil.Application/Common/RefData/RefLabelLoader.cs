@@ -36,4 +36,9 @@ public static class RefLabelLoader
 
         return codes.ToDictionary(c => c.Key, c => translations.GetValueOrDefault(c.Key) ?? c.Value);
     }
+
+    /// <summary>Tek bir ref_value'nun adı (aynı sıra: kullanıcı dili → 'tr' → herhangi → kod); bulunamazsa null.</summary>
+    public static async Task<string?> LabelAsync(
+        IAppDbContext db, Guid id, CancellationToken ct, string? locale = null)
+        => (await LoadAsync(db, [id], locale, ct)).GetValueOrDefault(id);
 }

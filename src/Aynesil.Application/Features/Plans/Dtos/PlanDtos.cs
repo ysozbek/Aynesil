@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Application.Features.Goals.Dtos;
 using Aynesil.Domain.Modules.Education.Entities;
@@ -214,8 +215,7 @@ internal static class PlanProjection
             if (goal is null) continue;
 
             var catLabel = goal.CategoryId.HasValue
-                ? await db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == goal.CategoryId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+                ? await RefLabelLoader.LabelAsync(db, goal.CategoryId.Value, ct)
                 : null;
 
             var latestProgress = goal.ProgressRecords

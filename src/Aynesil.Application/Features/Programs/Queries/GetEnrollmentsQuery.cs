@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -94,6 +95,13 @@ public sealed class GetStudentEnrollmentsQueryHandler
 
         var total = await projected.CountAsync(ct);
         var items = await projected.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);
+
+        // Durum referans kodu yerine kullanıcı dilindeki etiket.
+        var labels = await RefLabelLoader.LoadAsync(_db,
+            items.Where(i => i.StatusId.HasValue).Select(i => i.StatusId!.Value).Distinct().ToList(),
+            _tenant.Locale, ct);
+        items = items.Select(i => i.StatusId is Guid sid && labels.TryGetValue(sid, out var l)
+            ? i with { StatusLabel = l } : i).ToList();
 
         return PaginatedResult<EnrollmentListItemDto>.Create(items, total, req.Page, req.PageSize);
     }

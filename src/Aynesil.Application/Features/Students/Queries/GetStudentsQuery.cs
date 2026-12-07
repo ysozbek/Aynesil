@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -94,6 +95,13 @@ public sealed class GetStudentsQueryHandler
                 x.s.CreatedAt))
             .ToListAsync(ct);
 
+        // Durum referans kodu yerine kullanıcı dilindeki etiket (STUDENT_STATUS: active → Aktif).
+        var labels = await RefLabelLoader.LoadAsync(_db,
+            items.Where(i => i.StatusId.HasValue).Select(i => i.StatusId!.Value).Distinct().ToList(),
+            _tenant.Locale, ct);
+        items = items.Select(i => i.StatusId is Guid sid && labels.TryGetValue(sid, out var l)
+            ? i with { StatusLabel = l } : i).ToList();
+
         return PaginatedResult<StudentListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
 }
@@ -105,11 +113,16 @@ public record GetStudentQuery(Guid Id) : IRequest<StudentDto>;
 public sealed class GetStudentQueryHandler : IRequestHandler<GetStudentQuery, StudentDto>
 {
     private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
 
-    public GetStudentQueryHandler(IAppDbContext db) => _db = db;
+    public GetStudentQueryHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
 
     public async Task<StudentDto> Handle(GetStudentQuery req, CancellationToken ct)
-        => await StudentProjection.LoadStudentAsync(_db, req.Id, ct)
+        => await StudentProjection.LoadStudentAsync(_db, req.Id, ct, _tenant.Locale)
            ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Student"));
 }
 
@@ -121,8 +134,13 @@ public sealed class GetStudentSummaryQueryHandler
     : IRequestHandler<GetStudentSummaryQuery, StudentSummaryDto>
 {
     private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
 
-    public GetStudentSummaryQueryHandler(IAppDbContext db) => _db = db;
+    public GetStudentSummaryQueryHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
 
     public async Task<StudentSummaryDto> Handle(GetStudentSummaryQuery req, CancellationToken ct)
     {
@@ -143,6 +161,10 @@ public sealed class GetStudentSummaryQueryHandler
                 campus != null ? campus.Name : null)
         ).FirstOrDefaultAsync(ct)
          ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Student"));
+
+        if (dto.StatusId is Guid sid
+            && (await RefLabelLoader.LoadAsync(_db, [sid], _tenant.Locale, ct)).TryGetValue(sid, out var label))
+            dto = dto with { StatusLabel = label };
 
         return dto;
     }

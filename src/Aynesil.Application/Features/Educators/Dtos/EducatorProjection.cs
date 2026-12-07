@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Domain.Modules.Educators.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -146,9 +147,7 @@ internal static class EducatorProjection
         if (educator is null) return null;
 
         var titleLabel = educator.TitleId.HasValue
-            ? await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == educator.TitleId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(db, educator.TitleId.Value, ct)
             : null;
 
         var campusName = educator.PrimaryCampusId.HasValue
@@ -200,9 +199,7 @@ internal static class EducatorProjection
         var result = new List<EducatorSpecialtyDto>();
         foreach (var s in specialties)
         {
-            var label = await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == s.SpecialtyId)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct);
+            var label = await RefLabelLoader.LabelAsync(db, s.SpecialtyId, ct);
             result.Add(new EducatorSpecialtyDto(s.Id, s.SpecialtyId, label));
         }
         return result;
@@ -221,9 +218,7 @@ internal static class EducatorProjection
                 .Where(x => x.Id == e.SupervisorId)
                 .Select(x => x.FirstName + " " + x.LastName).FirstOrDefaultAsync(ct) ?? string.Empty;
             var relLabel = e.RelationshipId.HasValue
-                ? await db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == e.RelationshipId.Value)
-                    .Select(r => r.Code).FirstOrDefaultAsync(ct)
+                ? await RefLabelLoader.LabelAsync(db, e.RelationshipId.Value, ct)
                 : null;
             var campusName = e.CampusId.HasValue
                 ? await db.Campuses.AsNoTracking()

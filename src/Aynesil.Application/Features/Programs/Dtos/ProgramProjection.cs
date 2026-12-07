@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Domain.Modules.Education.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -129,18 +130,14 @@ internal static class ProgramProjection
         if (program is null) return null;
 
         var typeLabel = program.ProgramTypeId.HasValue
-            ? await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == program.ProgramTypeId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(db, program.ProgramTypeId.Value, ct)
             : null;
 
         var serviceDtos = new List<ProgramServiceDto>();
         foreach (var s in program.Services)
         {
             var stLabel = s.ServiceTypeId.HasValue
-                ? await db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == s.ServiceTypeId.Value)
-                    .Select(r => r.Code).FirstOrDefaultAsync(ct)
+                ? await RefLabelLoader.LabelAsync(db, s.ServiceTypeId.Value, ct)
                 : null;
             serviceDtos.Add(new ProgramServiceDto(
                 s.Id, s.ServiceTypeId, stLabel, s.Name,
@@ -179,9 +176,8 @@ internal static class ProgramProjection
             : null;
 
         var statusLabel = enrollment.StatusId.HasValue
-            ? await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == enrollment.StatusId.Value)
-                .Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? (await RefLabelLoader.LoadAsync(db, [enrollment.StatusId.Value], null, ct))
+                .GetValueOrDefault(enrollment.StatusId.Value)
             : null;
 
         var spDtos = new List<StudentProgramDto>();

@@ -40,12 +40,15 @@ public sealed class CreateStudentCommandHandler
     private readonly IAppDbContext _db;
     private readonly ITenantContext _tenant;
     private readonly ICurrentUserService _currentUser;
+    private readonly IRefDataService _refData;
 
-    public CreateStudentCommandHandler(IAppDbContext db, ICurrentUserService currentUser, ITenantContext tenant)
+    public CreateStudentCommandHandler(
+        IAppDbContext db, ICurrentUserService currentUser, ITenantContext tenant, IRefDataService refData)
     {
         _tenant = tenant;
         _db = db;
         _currentUser = currentUser;
+        _refData = refData;
     }
 
     public async Task<StudentDto> Handle(CreateStudentCommand req, CancellationToken ct)
@@ -68,10 +71,14 @@ public sealed class CreateStudentCommandHandler
                 throw new NotFoundException(MsgKeys.Rule.InvalidRefValue, new EnumValue("RefType", "student_status"), req.StatusId);
         }
 
+        // Durum verilmezse (ör. adaydan dönüşüm) student_status'un varsayılan değeri ("Aday") atanır;
+        // yoksa öğrenci durumsuz kalır, listede durum boş görünür ve durum filtresine takılmaz.
+        var statusId = req.StatusId ?? (await _refData.GetDefaultAsync("student_status", ct))?.Id;
+
         var student = Student.Create(
             corporationId, req.FirstName, req.LastName,
             req.StudentNo, req.NationalId, req.BirthDate, req.Gender,
-            req.PrimaryCampusId, req.StatusId, req.LeadId, req.Notes,
+            req.PrimaryCampusId, statusId, req.LeadId, req.Notes,
             _currentUser.UserId);
 
         _db.Students.Add(student);

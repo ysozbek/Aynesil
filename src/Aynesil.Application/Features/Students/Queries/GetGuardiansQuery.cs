@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -76,11 +77,16 @@ public record GetGuardianQuery(Guid Id) : IRequest<GuardianDto>;
 public sealed class GetGuardianQueryHandler : IRequestHandler<GetGuardianQuery, GuardianDto>
 {
     private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
 
-    public GetGuardianQueryHandler(IAppDbContext db) => _db = db;
+    public GetGuardianQueryHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
 
     public async Task<GuardianDto> Handle(GetGuardianQuery req, CancellationToken ct)
-        => await StudentProjection.LoadGuardianAsync(_db, req.Id, ct)
+        => await StudentProjection.LoadGuardianAsync(_db, req.Id, ct, _tenant.Locale)
            ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Guardian"));
 }
 
@@ -93,8 +99,13 @@ public sealed class GetStudentGuardiansQueryHandler
     : IRequestHandler<GetStudentGuardiansQuery, IReadOnlyList<StudentGuardianDto>>
 {
     private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
 
-    public GetStudentGuardiansQueryHandler(IAppDbContext db) => _db = db;
+    public GetStudentGuardiansQueryHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
 
     public async Task<IReadOnlyList<StudentGuardianDto>> Handle(
         GetStudentGuardiansQuery req, CancellationToken ct)
@@ -110,6 +121,10 @@ public sealed class GetStudentGuardiansQueryHandler
             .Select(s => s.FirstName + " " + s.LastName)
             .FirstOrDefaultAsync(ct) ?? string.Empty;
 
+        var relLabels = await RefLabelLoader.LoadAsync(_db,
+            links.Where(l => l.RelationshipId.HasValue).Select(l => l.RelationshipId!.Value).Distinct().ToList(),
+            _tenant.Locale, ct);
+
         var result = new List<StudentGuardianDto>();
 
         foreach (var link in links)
@@ -118,12 +133,7 @@ public sealed class GetStudentGuardiansQueryHandler
                 .AsNoTracking()
                 .FirstOrDefaultAsync(g => g.Id == link.GuardianId, ct);
 
-            var relLabel = link.RelationshipId.HasValue
-                ? await _db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == link.RelationshipId.Value)
-                    .Select(r => r.Code)
-                    .FirstOrDefaultAsync(ct)
-                : null;
+            var relLabel = link.RelationshipId.HasValue ? relLabels.GetValueOrDefault(link.RelationshipId.Value) : null;
 
             result.Add(new StudentGuardianDto(
                 link.Id, link.GuardianId,

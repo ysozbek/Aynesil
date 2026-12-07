@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -66,6 +67,7 @@ public sealed class GetStudentProgramsQueryHandler
                 sp.ProgramId,
                 ProgramName = prog.Name,
                 ProgramCode = prog.Code,
+                ProgramTypeId = pt != null ? (Guid?)pt.Id : null,
                 ProgramTypeLabel = pt != null ? pt.Code : null,
                 sp.CampusId,
                 CampusName = campus != null ? campus.Name : null,
@@ -97,7 +99,17 @@ public sealed class GetStudentProgramsQueryHandler
                     r.CreatedAt));
 
         var total = await projected.CountAsync(ct);
-        var items = await projected.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);
+        var page = await query.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);
+
+        // Program türü referans kodu yerine etiket.
+        var labels = await RefLabelLoader.LoadAsync(_db,
+            page.Where(r => r.ProgramTypeId.HasValue).Select(r => r.ProgramTypeId!.Value).Distinct().ToList(),
+            _tenant.Locale, ct);
+        var items = page.Select(r => new StudentProgramListItemDto(
+                r.Id, r.StudentId, r.ProgramId, r.ProgramName, r.ProgramCode,
+                r.ProgramTypeId is Guid tid && labels.TryGetValue(tid, out var l) ? l : r.ProgramTypeLabel,
+                r.CampusId, r.CampusName, r.StartDate, r.Status, r.CreatedAt))
+            .ToList();
 
         return PaginatedResult<StudentProgramListItemDto>.Create(items, total, req.Page, req.PageSize);
     }

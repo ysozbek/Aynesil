@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -151,8 +152,7 @@ public sealed class GetEducatorAvailabilityQueryHandler
         var specialties = new List<EducatorSpecialtyDto>();
         foreach (var s in educator.Specialties)
         {
-            var label = await _db.RefValues.AsNoTracking()
-                .Where(r => r.Id == s.SpecialtyId).Select(r => r.Code).FirstOrDefaultAsync(ct);
+            var label = await RefLabelLoader.LabelAsync(_db, s.SpecialtyId, ct);
             specialties.Add(new EducatorSpecialtyDto(s.Id, s.SpecialtyId, label));
         }
 

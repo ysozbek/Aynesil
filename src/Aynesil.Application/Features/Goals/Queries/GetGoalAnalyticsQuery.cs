@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Application.Features.Goals.Dtos;
 using MediatR;
@@ -57,9 +58,7 @@ public sealed class GetStudentGoalSummaryQueryHandler
         foreach (var grp in devAreaGroups)
         {
             var devAreaLabel = grp.DevelopmentAreaId.HasValue
-                ? await _db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == grp.DevelopmentAreaId.Value)
-                    .Select(r => r.Code).FirstOrDefaultAsync(ct)
+                ? await RefLabelLoader.LabelAsync(_db, grp.DevelopmentAreaId.Value, ct)
                 : null;
 
             var achievedInArea = grp.Goals.Count(g => g.Status == "achieved");
@@ -129,9 +128,7 @@ public sealed class GetGoalSuccessRatesQueryHandler
         foreach (var grp in grouped)
         {
             var catLabel = grp.CategoryId.HasValue
-                ? await _db.RefValues.AsNoTracking()
-                    .Where(r => r.Id == grp.CategoryId.Value)
-                    .Select(r => r.Code).FirstOrDefaultAsync(ct)
+                ? await RefLabelLoader.LabelAsync(_db, grp.CategoryId.Value, ct)
                 : null;
 
             var successRate = grp.Total > 0

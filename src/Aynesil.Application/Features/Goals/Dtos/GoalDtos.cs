@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Interfaces;
 using Aynesil.Domain.Modules.Education.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -169,13 +170,11 @@ internal static class GoalProjection
         if (goal is null) return null;
 
         var categoryLabel = goal.CategoryId.HasValue
-            ? await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == goal.CategoryId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(db, goal.CategoryId.Value, ct)
             : null;
 
         var devAreaLabel = goal.DevelopmentAreaId.HasValue
-            ? await db.RefValues.AsNoTracking()
-                .Where(r => r.Id == goal.DevelopmentAreaId.Value).Select(r => r.Code).FirstOrDefaultAsync(ct)
+            ? await RefLabelLoader.LabelAsync(db, goal.DevelopmentAreaId.Value, ct)
             : null;
 
         var recentProgress = goal.ProgressRecords
