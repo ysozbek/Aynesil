@@ -16,6 +16,8 @@ public class GetSessionsQuery : PagedQuery, IRequest<PaginatedResult<SessionList
     public Guid? RoomId { get; set; }
     public Guid? SessionTypeId { get; set; }
     public Guid? RecurringScheduleId { get; set; }
+    /// <summary>Yalnızca bu öğrencinin katılımcı olduğu seanslar (session_participant).</summary>
+    public Guid? StudentId { get; set; }
     public string? Status { get; set; }
     public bool? IsMakeup { get; set; }
     public DateTimeOffset? From { get; set; }
@@ -46,6 +48,8 @@ public sealed class GetSessionsQueryHandler
         if (req.RoomId.HasValue)              q = q.Where(s => s.RoomId == req.RoomId.Value);
         if (req.SessionTypeId.HasValue)       q = q.Where(s => s.SessionTypeId == req.SessionTypeId.Value);
         if (req.RecurringScheduleId.HasValue) q = q.Where(s => s.RecurringScheduleId == req.RecurringScheduleId.Value);
+        if (req.StudentId.HasValue)
+            q = q.Where(s => _db.SessionParticipants.Any(p => p.SessionId == s.Id && p.StudentId == req.StudentId.Value));
         if (req.Status is not null)           q = q.Where(s => s.Status == req.Status);
         if (req.IsMakeup.HasValue)            q = q.Where(s => s.IsMakeup == req.IsMakeup.Value);
         if (req.From.HasValue)                q = q.Where(s => s.StartsAt >= req.From.Value);

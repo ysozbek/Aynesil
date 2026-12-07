@@ -65,7 +65,9 @@ public record CampEnrollmentListItemDto(
     Guid? StudentPackageId,
     string Status,
     DateTimeOffset EnrolledAt,
-    string? StudentName = null);
+    string? StudentName = null,
+    string? CampName = null,
+    string? PeriodName = null);
 
 public record CampEnrollmentDto(
     Guid Id,

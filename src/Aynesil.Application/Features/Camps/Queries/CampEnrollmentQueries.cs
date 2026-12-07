@@ -53,7 +53,10 @@ public sealed class GetCampEnrollmentsQueryHandler
             e.Status,
             e.EnrolledAt,
             _db.Students.Where(s => s.Id == e.StudentId)
-                .Select(s => s.FirstName + " " + s.LastName).FirstOrDefault()));
+                .Select(s => s.FirstName + " " + s.LastName).FirstOrDefault(),
+            _db.CampPeriods.Where(p => p.Id == e.CampPeriodId)
+                .SelectMany(p => _db.Camps.Where(c => c.Id == p.CampId).Select(c => c.Name)).FirstOrDefault(),
+            _db.CampPeriods.Where(p => p.Id == e.CampPeriodId).Select(p => p.Name).FirstOrDefault()));
 
         var total = await query.CountAsync(ct);
         var items = await query.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);
