@@ -43,7 +43,7 @@ scripts/demo-seed/run.sh --reset    # demo kurumlarını silip baştan kur (sean
 - [ ] **Yeni aday:** **CRM → Adaylar**'da "Yeni" aşamasında bir aday olduğunu görün (canlı dönüşüm için). Yoksa **Aday Ekle** ile bir tane açın.
 - [ ] **Bekleyen telafi:** **Seans Planlama → Telafi Seansları**'nda "Bekliyor" durumunda bir talep olduğunu görün.
 - [ ] **İncelemede bir BEP:** **BEP / IEP → Plan Listesi**'nde "İnceleme Bekliyor" durumunda bir plan olduğunu görün.
-- [ ] **Taslak gelişim raporu:** veli1'in çocuklarından birinin kartında (**Gelişim Raporları**) taslak bir rapor olsun; yoksa **Rapor Ekle** ile açın. Canlıda kesinleştirip velide göstereceksiniz.
+- [ ] **Taslak gelişim raporu:** veli1'in çocuklarından birinin kartında (**Vaka Yönetimi → Gelişim Raporları**) taslak bir rapor olsun; yoksa **Rapor Ekle** ile açın. Canlıda kesinleştirip velide göstereceksiniz.
 - [ ] **Tarayıcı:** iki pencere hazırlayın. Birinde yönetici, diğerinde (gizli pencerede) `veli1@demo-a.test` oturumu açık olsun.
 
 ---
@@ -116,7 +116,7 @@ Not: Notu kimin yazdığını sistem giriş yapan kişinin bağlı olduğu eğit
 | # | Ne yapılır | Nasıl | Söylenecek |
 |---|---|---|---|
 | 4 | BEP onayı | **BEP / IEP → Plan Listesi** → "İnceleme Bekliyor" plan → **Onayla** → **Aktifleştir** → **Veli Görüntülüyor**'u açın. **Onaylar** sekmesinde onaylayanın adını gösterin. | "BEP taslaktan onaya kadar takip ediliyor. Onaylayanı sistem giriş yapan kişiden alıyor; kimse başkası adına onay veremiyor. Her değişiklik yeni sürüm oluyor." |
-| 5 | Gelişim raporu | Veli1'in çocuğunun kartı → **Gelişim Raporları** → taslak raporda **Kesinleştir**. Sonra veli penceresini yenileyip **Belgeler** sekmesinde raporu gösterin. | "Rapor kesinleşmeden veli görmüyor. Kesinleşince artık değiştirilemiyor ve velinin ekranına düşüyor." |
+| 5 | Gelişim raporu | Veli1'in çocuğunun kartı → **Vaka Yönetimi** → **Gelişim Raporları** → taslak raporda **Kesinleştir**. Sonra veli penceresini yenileyip **Belgeler** sekmesinde raporu gösterin. | "Rapor kesinleşmeden veli görmüyor. Kesinleşince artık değiştirilemiyor ve velinin ekranına düşüyor." |
 | 6 | Finans özeti | **Finans** (ana sayfa: Finans Paneli). İsterseniz **Faturalar**'da bir faturayı **İptal Et**'e basıp gerekçe istendiğini gösterin (vazgeçin). | "Gelir, satılan paketler, vadesi geçen faturalar tek ekranda. Fatura silinmiyor; iptal ederken gerekçe zorunlu." |
 | 7 | Hesap bağlama (isteğe bağlı) | **Eğitimciler → Eğitmen Listesi** → bir eğitmen → **Genel Bakış → Kullanıcı hesabı → Yeni kullanıcı oluştur**. Geçici şifrenin bir kez gösterildiğini gösterin. | "Personel hesabını yönetici açıyor. Geçici şifre bir kez görünüyor; kişi ilk girişte kendi şifresini belirlemek zorunda." |
 | 8 | CRM raporu | CRM → **CRM Raporları** → tarih aralığı seçin. | "Kaç aday geldi, kaçı kayıt oldu, hangi kaynaktan geldi." |

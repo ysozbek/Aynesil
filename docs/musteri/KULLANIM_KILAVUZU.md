@@ -153,7 +153,7 @@ Menü: `Sözleşme ve Rıza Yönetimi`.
    - Akış: **Gönder** → **İmzala** (imza yöntemi ve imzalayan) → **Etkinleştir**. Süresi dolunca **Süresini bitir**, bozulunca **Feshet**.
 4. **Rızalar:** öğrenci kartı → **Rızalar** sekmesi → **Rıza ver** (tür ya da onam şablonu, **veli**, geçerlilik). Verilmiş rıza **Rızayı geri al** ile geri çekilir; yeniden rıza için yeni kayıt açılır. `Rıza Beyanları` tüm öğrencilerin rızalarını listeler.
 5. **İmzalanmış sözleşmeler ve verilmiş rızalar değiştirilemez**; geçmiş kaybolmaz.
-6. **Gelişim raporu:** öğrenci kartı → **Gelişim Raporları** → rapor ekleyin; hazır olunca **Kesinleştir**. **Veli yalnızca kesinleşmiş raporları görür.** Kesinleşen rapor bir daha düzenlenemez; kesinleştirmeden önce kontrol edin.
+6. **Gelişim raporu:** öğrenci kartı → **Vaka Yönetimi** → **Gelişim Raporları** → **Rapor Ekle**; hazır olunca **Kesinleştir**. **Veli yalnızca kesinleşmiş raporları görür.** Kesinleşen rapor bir daha düzenlenemez; kesinleştirmeden önce kontrol edin.
 
 ### 3.9 Kamp Yönetimi (modül açıksa)
 1. `Kamp Yönetimi → Kamp Tanımları → Yeni Kamp` → kod, ad, tür, konum, kapasite.
