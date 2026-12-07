@@ -901,7 +901,7 @@ Ekran: **BEP / IEP → Akademik Dönemler**.
 |---|---|---|
 | 1 | **Sözleşme ve Rıza Yönetimi → Sözleşme Şablonları** → Yeni şablon | Kod, tür, başlık, metin. Metin değişirse **Yeni sürüm** kullanın; eski sözleşmeler eski sürümde kalır. Şablonlar silinmez |
 | 2 | **Sözleşme ve Rıza Yönetimi → Rıza Şablonları** → Yeni şablon | KVKK, kamera izleme, foto-video, iletişim izni metinleri |
-| 3 | Öğrenci kartı → **Rızalar** sekmesi → **Rıza ver** | Öğrenci bazında, **veli seçilerek** rıza kaydı. Geri çekilen rıza için yeni kayıt açılır |
+| 3 | Öğrenci kartı → **Sözleşme ve Rızalar** sekmesi → **Rıza ver** | Öğrenci bazında, **veli seçilerek** rıza kaydı. Geri çekilen rıza için yeni kayıt açılır |
 | 4 | **Sözleşme ve Rıza Yönetimi → Öğrenci Sözleşmeleri** → Yeni Sözleşme | Öğrenci, güncel şablon, imzalayan veli, tarihler. Taslak → Gönderildi → İmzalandı → Aktif |
 
 **Kamera kuralı:** veliye kamera izleme yetkisi vermeden önce öğrencinin **o veli adına verilmiş, süresi geçmemiş "Kamera İzleme" rızası** olmalıdır; yoksa yetki verilemez. Rıza geri alınırsa o velinin açık izleme yetkileri otomatik iptal edilir.

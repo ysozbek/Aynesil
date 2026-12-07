@@ -151,7 +151,7 @@ Menü: `Sözleşme ve Rıza Yönetimi`.
 3. `Sözleşme ve Rıza Yönetimi → Öğrenci Sözleşmeleri → Yeni Sözleşme` → öğrenci, güncel şablon, imzalayan veli ve tarihler. Sözleşme **Taslak** açılır.
    - **Taslakken** sayfada **Düzenle** ve **Sil** düğmeleri görünür. Gönderilmiş, imzalanmış ya da aktif sözleşme düzenlenemez ve silinemez.
    - Akış: **Gönder** → **İmzala** (imza yöntemi ve imzalayan) → **Etkinleştir**. Süresi dolunca **Süresini bitir**, bozulunca **Feshet**.
-4. **Rızalar:** öğrenci kartı → **Rızalar** sekmesi → **Rıza ver** (tür ya da onam şablonu, **veli**, geçerlilik). Verilmiş rıza **Rızayı geri al** ile geri çekilir; yeniden rıza için yeni kayıt açılır. `Rıza Beyanları` tüm öğrencilerin rızalarını listeler.
+4. **Rızalar:** öğrenci kartı → **Sözleşme ve Rızalar** sekmesi → **Rıza ver** (tür ya da onam şablonu, **veli**, geçerlilik). Verilmiş rıza **Rızayı geri al** ile geri çekilir; yeniden rıza için yeni kayıt açılır. `Rıza Beyanları` tüm öğrencilerin rızalarını listeler.
 5. **İmzalanmış sözleşmeler ve verilmiş rızalar değiştirilemez**; geçmiş kaybolmaz.
 6. **Gelişim raporu:** öğrenci kartı → **Vaka Yönetimi** → **Gelişim Raporları** → **Rapor Ekle**; hazır olunca **Kesinleştir**. **Veli yalnızca kesinleşmiş raporları görür.** Kesinleşen rapor bir daha düzenlenemez; kesinleştirmeden önce kontrol edin.
 
