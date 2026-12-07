@@ -12,6 +12,11 @@ import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
 import { Permissions } from '@/constants/permissions'
 import { toLocalDateString } from '@/utils/datetime'
+import { schedulingService } from '@/services/scheduling.service'
+import { assessmentService } from '@/services/assessment.service'
+import { usePermission } from '@/composables/usePermission'
+import type { AttendanceSummaryDto } from '@/types/scheduling.types'
+import type { AssessmentSessionListItemDto } from '@/types/assessment.types'
 import type { CareTeamAssignmentListItemDto, StudentSessionEducatorDto } from '@/types/careTeam.types'
 
 const { t } = useI18n()
@@ -29,6 +34,24 @@ const sessionEducators = ref<StudentSessionEducatorDto[]>([])
 const educatorsError = ref('')
 const addingEducatorId = ref('')
 const roleLabels = ref<Record<string, string>>({})
+const { can } = usePermission()
+const upcomingCount = ref<number | null>(null)
+const attendance = ref<AttendanceSummaryDto | null>(null)
+const assessments = ref<AssessmentSessionListItemDto[]>([])
+const assessmentCount = ref<number | null>(null)
+
+async function loadActivity() {
+  await Promise.all([
+    can(Permissions.Sessions.Read) && schedulingService
+      .listSessions({ studentId: id.value, from: new Date().toISOString(), page: 1, pageSize: 1 })
+      .then((r) => { if (r.success && r.data) upcomingCount.value = r.data.totalCount }),
+    can(Permissions.Attendance.Read) && schedulingService.getAttendanceSummary(id.value)
+      .then((r) => { if (r.success) attendance.value = r.data ?? null }),
+    can(Permissions.AssessmentSessions.Read) && assessmentService
+      .listSessions({ studentId: id.value, page: 1, pageSize: 5 })
+      .then((r) => { if (r.success && r.data) { assessments.value = r.data.items; assessmentCount.value = r.data.totalCount } }),
+  ])
+}
 
 const id = computed(() => route.params.id as string)
 const summary = computed(() => store.summary)
@@ -85,6 +108,7 @@ onMounted(async () => {
     store.fetchSummary(id.value),
     goalStore.fetchStudentGoals({ studentId: id.value, status: 'active', pageSize: 10 }),
     programStore.fetchStudentPrograms({ studentId: id.value, pageSize: 10 }),
+    loadActivity(),
   ])
 })
 
@@ -172,12 +196,12 @@ function formatDate(val: string | null): string {
           <p class="text-xs text-muted-foreground mt-1">{{ t('common.activeGoals') }}</p>
         </div>
         <div class="rounded-xl border border-border bg-card p-4 shadow-sm text-center">
-          <p class="text-2xl font-bold text-foreground">—</p>
+          <p class="text-2xl font-bold text-foreground">{{ upcomingCount ?? '—' }}</p>
           <p class="text-xs text-muted-foreground mt-1">{{ t('common.upcomingSessions') }}</p>
         </div>
         <div class="rounded-xl border border-border bg-card p-4 shadow-sm text-center">
-          <p class="text-2xl font-bold text-foreground">—</p>
-          <p class="text-xs text-muted-foreground mt-1">{{ t('common.recentAssessments') }}</p>
+          <p class="text-2xl font-bold text-foreground">{{ assessmentCount ?? '—' }}</p>
+          <p class="text-xs text-muted-foreground mt-1">{{ t('student.plans.assessments') }}</p>
         </div>
       </div>
 
@@ -306,27 +330,47 @@ function formatDate(val: string | null): string {
           </div>
         </div>
 
-        <!-- Attendance Summary (placeholder) -->
+        <!-- Attendance Summary -->
         <div class="rounded-xl border border-border bg-card shadow-sm">
-          <div class="px-5 py-4 border-b border-border">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-border">
             <h3 class="font-semibold text-foreground">{{ t('common.attendanceSummary') }}</h3>
+            <button class="text-xs text-primary hover:underline" @click="router.push({ name: 'student-detail', params: { id }, query: { tab: 'sessions' } })">
+              {{ t('common.viewAll') }}
+            </button>
           </div>
-          <div class="p-4 text-center py-8 text-muted-foreground text-sm">
-            {{ t('common.comingSoon') }}
+          <div v-if="attendance && attendance.totalSessions > 0" class="p-4">
+            <p class="text-3xl font-bold text-foreground">%{{ Math.round(attendance.attendanceRate) }}</p>
+            <p class="text-xs text-muted-foreground mb-3">{{ t('student.sessions.totalSessions', { n: attendance.totalSessions }) }}</p>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div v-for="(n, key) in { present: attendance.presentCount, absent: attendance.absentCount, late: attendance.lateCount, excused: attendance.excusedCount }" :key="key">
+                <p class="text-lg font-semibold text-foreground">{{ n }}</p>
+                <p class="text-xs text-muted-foreground">{{ t(`statusBadge.attendance.${key}`) }}</p>
+              </div>
+            </div>
           </div>
+          <div v-else class="p-4 text-center py-8 text-muted-foreground text-sm">{{ t('common.noData') }}</div>
         </div>
 
         <!-- Recent Assessments (placeholder) -->
         <div class="rounded-xl border border-border bg-card shadow-sm md:col-span-2">
           <div class="flex items-center justify-between px-5 py-4 border-b border-border">
             <h3 class="font-semibold text-foreground">{{ t('common.recentAssessments') }}</h3>
-            <button class="text-xs text-primary hover:underline">
+            <button class="text-xs text-primary hover:underline" @click="router.push({ name: 'student-detail', params: { id }, query: { tab: 'plans' } })">
               {{ t('common.viewAll') }}
             </button>
           </div>
-          <div class="p-4 text-center py-8 text-muted-foreground text-sm">
-            {{ t('common.comingSoon') }}
-          </div>
+          <ul v-if="assessments.length" class="divide-y divide-border">
+            <li v-for="a in assessments" :key="a.id" class="px-5 py-3 flex items-center gap-3 hover:bg-accent/30 cursor-pointer"
+              @click="router.push({ name: 'assessment-session-detail', params: { id: a.id } })">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-foreground">{{ a.templateName ?? '—' }}</p>
+                <p class="text-xs text-muted-foreground">{{ a.scheduledAt ? new Date(a.scheduledAt).toLocaleDateString('tr-TR') : '—' }}<span v-if="a.assessorName"> · {{ a.assessorName }}</span></p>
+              </div>
+              <span v-if="a.totalScore !== null && a.totalScore !== undefined" class="text-sm font-mono font-semibold text-primary">{{ a.totalScore }}</span>
+              <StatusBadge entity="assessmentSession" :status="a.status" />
+            </li>
+          </ul>
+          <div v-else class="p-4 text-center py-8 text-muted-foreground text-sm">{{ t('common.noData') }}</div>
         </div>
 
       </div>
