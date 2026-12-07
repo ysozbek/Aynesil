@@ -26,6 +26,7 @@ import type {
 } from '@/types/student.types'
 import { Permissions } from '@/constants/permissions'
 import StudentConsentsPanel from '@/components/students/StudentConsentsPanel.vue'
+import StudentGoalsPanel from '@/components/students/StudentGoalsPanel.vue'
 import StudentCareTeamPanel from '@/components/students/StudentCareTeamPanel.vue'
 import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
@@ -44,13 +45,14 @@ const careTeamModule = useModule(Modules.CareTeam)
 const id = computed(() => route.params.id as string)
 const student = computed(() => store.current)
 
-type MainTab = 'overview' | 'guardians' | 'consents' | 'programs' | 'case-management' | 'care-team' | 'history'
+type MainTab = 'overview' | 'guardians' | 'consents' | 'programs' | 'goals' | 'case-management' | 'care-team' | 'history'
 type CaseTab = 'case-notes' | 'medical-reports' | 'development-reports' | 'external-reports'
 
 const activeTab = ref<MainTab>('overview')
 const visibleTabs = computed<MainTab[]>(() =>
-  (['overview', 'guardians', 'consents', 'programs', 'case-management', 'care-team', 'history'] as MainTab[])
+  (['overview', 'guardians', 'consents', 'programs', 'goals', 'case-management', 'care-team', 'history'] as MainTab[])
     .filter((tab) => tab !== 'consents' || can(Permissions.StudentConsents.Read))
+    .filter((tab) => tab !== 'goals' || can(Permissions.StudentGoals.Read))
     .filter((tab) => tab !== 'care-team' || careTeamModule.visible(Permissions.CareTeam.Read)))
 const caseTab = ref<CaseTab>('case-notes')
 const caseManagementLoaded = ref(false)
@@ -1125,6 +1127,9 @@ function formatDateTime(val: string | null): string {
           </ul>
         </div>
       </div>
+
+      <!-- ── Goals Tab ── -->
+      <StudentGoalsPanel v-else-if="activeTab === 'goals'" :student-id="id" />
 
       <!-- ── Case Management Tab ── -->
       <div v-else-if="activeTab === 'case-management'">

@@ -794,9 +794,15 @@ const tr = {
       guardians: 'Veliler',
       consents: 'Rızalar',
       programs: 'Programlar',
+      goals: 'Hedefler',
       caseManagement: 'Vaka Yönetimi',
       careTeam: 'Bakım Ekibi',
       history: 'Geçmiş',
+    },
+    goals: {
+      activeOnly: 'Aktif',
+      noActive: 'Aktif hedef yok.',
+      none: 'Bu öğrenciye ait hedef yok.',
     },
     consent: {
       description: 'Öğrencinin rıza (onam) kayıtları. Verilmiş rıza geri alınabilir; geri alınan rıza değişmez, yeniden rıza için yeni kayıt açılır.',
