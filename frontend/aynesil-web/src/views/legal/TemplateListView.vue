@@ -19,6 +19,9 @@ import TemplateFormModal from '@/components/legal/TemplateFormModal.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { TemplateFormValue, TemplateMode } from '@/components/legal/TemplateFormModal.vue'
 import type { ConsentTemplateDto, ContractTemplateDto } from '@/types/legal.types'
+import { useRefDataStore } from '@/stores/refdata.store'
+import type { RefValueItem } from '@/stores/refdata.store'
+import { templateTitle } from '@/utils/legalTemplate'
 
 type Row = Record<string, unknown>
 
@@ -39,7 +42,8 @@ const formTemplate = ref<ContractTemplateDto | ConsentTemplateDto | null>(null)
 const formError = ref('')
 
 const columns = computed<Column<Row>[]>(() => [
-  { key: 'code', label: t('legal.template.fields.code') },
+  { key: 'title', label: t('legal.template.fields.title') },
+  { key: 'code', label: t('legal.template.fields.code'), width: '180px' },
   { key: kind.value === 'contract' ? 'contractTypeCode' : 'consentTypeCode', label: t('legal.template.fields.type'), width: '160px' },
   { key: 'version', label: t('legal.template.fields.version'), width: '90px', align: 'center' },
   { key: 'effectiveFrom', label: t('legal.template.fields.effectiveFrom'), width: '130px' },
@@ -49,11 +53,24 @@ const columns = computed<Column<Row>[]>(() => [
 function load() {
   return store.value.fetchTemplates({ isCurrent: showArchived.value ? undefined : true, pageSize: 100 })
 }
-onMounted(load)
-watch([kind, showArchived], load)
+const refData = useRefDataStore()
+const typeValues = ref<RefValueItem[]>([])
+async function loadTypes() {
+  typeValues.value = await refData.getValues(kind.value === 'contract' ? 'contract_type' : 'consent_type', false)
+}
 
+onMounted(() => { load(); loadTypes() })
+watch([kind, showArchived], load)
+watch(kind, loadTypes)
+
+/** Tür: referans değerin etiketi, bulunamazsa kod. */
 function typeCodeOf(row: Row): string | undefined {
-  return (row.contractTypeCode ?? row.consentTypeCode) as string | undefined
+  const code = (row.contractTypeCode ?? row.consentTypeCode) as string | undefined
+  return code ? (typeValues.value.find((v) => v.code === code)?.label ?? code) : undefined
+}
+
+function titleOf(row: Row): string {
+  return templateTitle(row as unknown as { code: string; version: number; title?: string | null })
 }
 
 function openCreate() {
@@ -139,8 +156,11 @@ async function submit(v: TemplateFormValue) {
       :loading="store.loading"
       :empty-text="t(`legal.template.${kind}.list.noData`)"
     >
+      <template #cell-title="{ row }">
+        <span class="font-medium text-foreground">{{ titleOf(row) }}</span>
+      </template>
       <template #cell-code="{ value }">
-        <span class="font-medium text-foreground font-mono">{{ value ?? '—' }}</span>
+        <span class="text-muted-foreground font-mono text-xs">{{ value ?? '—' }}</span>
       </template>
       <template #cell-contractTypeCode="{ row }">
         <span class="text-muted-foreground">{{ typeCodeOf(row) ?? '—' }}</span>

@@ -16,6 +16,8 @@ export interface ContractTemplateListItemDto {
   id: string
   corporationId: string
   code: string
+  /** Başlık: tr çevirisi, yoksa ilk çeviri; çeviri yoksa null. */
+  title?: string | null
   contractTypeId?: string
   contractTypeCode?: string
   version: number
@@ -52,6 +54,8 @@ export interface ConsentTemplateListItemDto {
   id: string
   corporationId: string
   code: string
+  /** Başlık: tr çevirisi, yoksa ilk çeviri; çeviri yoksa null. */
+  title?: string | null
   consentTypeId?: string
   consentTypeCode?: string
   version: number

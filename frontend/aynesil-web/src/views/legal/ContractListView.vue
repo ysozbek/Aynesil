@@ -17,6 +17,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { ContractListQuery, ContractTemplateListItemDto, StudentContractListItemDto } from '@/types/legal.types'
 import type { StudentGuardianDto } from '@/types/student.types'
 import { Permissions } from '@/constants/permissions'
+import { templateOptionLabel } from '@/utils/legalTemplate'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -233,7 +234,7 @@ onMounted(() => {
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.contract.fields.template') }}</label>
           <select v-model="createForm.templateId" :class="inputClass">
             <option value="">—</option>
-            <option v-for="tpl in templates" :key="tpl.id" :value="tpl.id">{{ tpl.code }} v{{ tpl.version }}</option>
+            <option v-for="tpl in templates" :key="tpl.id" :value="tpl.id">{{ templateOptionLabel(tpl) }}</option>
           </select>
         </div>
         <div>

@@ -55,6 +55,7 @@ public sealed class GetConsentTemplatesQueryHandler
             .Select(t => new
             {
                 t.Id, t.CorporationId, t.Code, t.ConsentTypeId,
+                Title = t.Translations.OrderBy(x => x.Locale == "tr" ? 0 : 1).ThenBy(x => x.Locale).Select(x => x.Title).FirstOrDefault(),
                 t.Version, t.IsCurrent, t.IsMandatory, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt
             })
             .ToListAsync(ct);
@@ -70,7 +71,7 @@ public sealed class GetConsentTemplatesQueryHandler
             : new Dictionary<Guid, string>();
 
         var results = items.Select(t => new ConsentTemplateListItemDto(
-            t.Id, t.CorporationId, t.Code,
+            t.Id, t.CorporationId, t.Code, t.Title,
             t.ConsentTypeId, t.ConsentTypeId.HasValue ? typeCodes.GetValueOrDefault(t.ConsentTypeId.Value) : null,
             t.Version, t.IsCurrent, t.IsMandatory, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt)).ToList();
 
@@ -144,6 +145,7 @@ public sealed class GetConsentTemplateVersionsQueryHandler
             .Select(t => new
             {
                 t.Id, t.CorporationId, t.Code, t.ConsentTypeId,
+                Title = t.Translations.OrderBy(x => x.Locale == "tr" ? 0 : 1).ThenBy(x => x.Locale).Select(x => x.Title).FirstOrDefault(),
                 t.Version, t.IsCurrent, t.IsMandatory, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt
             })
             .ToListAsync(ct);
@@ -159,7 +161,7 @@ public sealed class GetConsentTemplateVersionsQueryHandler
             : new Dictionary<Guid, string>();
 
         return items.Select(t => new ConsentTemplateListItemDto(
-            t.Id, t.CorporationId, t.Code,
+            t.Id, t.CorporationId, t.Code, t.Title,
             t.ConsentTypeId, t.ConsentTypeId.HasValue ? typeCodes.GetValueOrDefault(t.ConsentTypeId.Value) : null,
             t.Version, t.IsCurrent, t.IsMandatory, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt)).ToList();
     }

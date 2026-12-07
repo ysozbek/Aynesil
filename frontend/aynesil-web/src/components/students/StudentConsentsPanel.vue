@@ -17,6 +17,7 @@ import { useRefDataStore } from '@/stores/refdata.store'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { usePermission } from '@/composables/usePermission'
 import { Permissions } from '@/constants/permissions'
+import { templateOptionLabel } from '@/utils/legalTemplate'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
@@ -187,7 +188,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.consent.fields.template') }}</label>
           <select v-model="form.templateId" :class="inputClass">
             <option value="">—</option>
-            <option v-for="tpl in templates" :key="tpl.id" :value="tpl.id">{{ tpl.code }} v{{ tpl.version }}</option>
+            <option v-for="tpl in templates" :key="tpl.id" :value="tpl.id">{{ templateOptionLabel(tpl) }}</option>
           </select>
         </div>
         <div>

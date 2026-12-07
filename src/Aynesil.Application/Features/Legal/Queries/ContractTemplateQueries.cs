@@ -51,6 +51,7 @@ public sealed class GetContractTemplatesQueryHandler
             .Select(t => new
             {
                 t.Id, t.CorporationId, t.Code, t.ContractTypeId,
+                Title = t.Translations.OrderBy(x => x.Locale == "tr" ? 0 : 1).ThenBy(x => x.Locale).Select(x => x.Title).FirstOrDefault(),
                 t.Version, t.IsCurrent, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt
             })
             .ToListAsync(ct);
@@ -66,7 +67,7 @@ public sealed class GetContractTemplatesQueryHandler
             : new Dictionary<Guid, string>();
 
         var results = items.Select(t => new ContractTemplateListItemDto(
-            t.Id, t.CorporationId, t.Code,
+            t.Id, t.CorporationId, t.Code, t.Title,
             t.ContractTypeId, t.ContractTypeId.HasValue ? typeCodes.GetValueOrDefault(t.ContractTypeId.Value) : null,
             t.Version, t.IsCurrent, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt)).ToList();
 
@@ -142,6 +143,7 @@ public sealed class GetContractTemplateVersionsQueryHandler
             .Select(t => new
             {
                 t.Id, t.CorporationId, t.Code, t.ContractTypeId,
+                Title = t.Translations.OrderBy(x => x.Locale == "tr" ? 0 : 1).ThenBy(x => x.Locale).Select(x => x.Title).FirstOrDefault(),
                 t.Version, t.IsCurrent, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt
             })
             .ToListAsync(ct);
@@ -157,7 +159,7 @@ public sealed class GetContractTemplateVersionsQueryHandler
             : new Dictionary<Guid, string>();
 
         return items.Select(t => new ContractTemplateListItemDto(
-            t.Id, t.CorporationId, t.Code,
+            t.Id, t.CorporationId, t.Code, t.Title,
             t.ContractTypeId, t.ContractTypeId.HasValue ? typeCodes.GetValueOrDefault(t.ContractTypeId.Value) : null,
             t.Version, t.IsCurrent, t.EffectiveFrom, t.CreatedAt, t.UpdatedAt)).ToList();
     }

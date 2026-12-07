@@ -2841,6 +2841,7 @@ const tr = {
         },
       },
       fields: {
+        title: 'Başlık',
         code: 'Kod',
         type: 'Tür',
         version: 'Versiyon',
