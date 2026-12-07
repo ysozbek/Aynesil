@@ -537,6 +537,9 @@ const showEnrollModal = ref(false)
 const enrollForm = reactive({ campusId: '', isPrimary: false, activeFrom: '' })
 const enrollError = ref('')
 const showTransferModal = ref(false)
+/** Transfer hedefi: öğrencinin şu anki birincil kampüsü hariç (aynı kampüse transfer reddedilir). */
+const transferCampuses = computed(() =>
+  branchStore.list.items.filter(c => c.id !== student.value?.primaryCampusId))
 const transferForm = reactive({ newCampusId: '', transferDate: '' })
 const transferError = ref('')
 
@@ -1842,7 +1845,7 @@ function formatDateTime(val: string | null): string {
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.primaryCampus') }} *</label>
           <select v-model="transferForm.newCampusId" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
             <option value="">{{ t('common.select') }}</option>
-            <option v-for="c in branchStore.list.items" :key="c.id" :value="c.id">{{ c.name }}</option>
+            <option v-for="c in transferCampuses" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
         </div>
         <div>
