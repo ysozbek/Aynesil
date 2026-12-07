@@ -16,7 +16,7 @@ const isEdit = computed(() => !!route.params.id)
 const id = computed(() => route.params.id as string | undefined)
 
 const form = reactive({
-  studentId: '',
+  studentId: typeof route.query.studentId === 'string' ? route.query.studentId : '',
   title: '',
   academicPeriodId: '',
   campusId: '',

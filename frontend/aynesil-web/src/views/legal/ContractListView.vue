@@ -70,8 +70,9 @@ const templates = ref<ContractTemplateListItemDto[]>([])
 const guardians = ref<StudentGuardianDto[]>([])
 const createForm = reactive({ studentId: '', templateId: '', guardianId: '', startsOn: '', endsOn: '' })
 
-async function openCreate() {
-  Object.assign(createForm, { studentId: '', templateId: '', guardianId: '', startsOn: '', endsOn: '' })
+/** prefillStudentId: öğrenci kartından gelindiğinde (contract-new?studentId=) öğrenci seçili açılır. */
+async function openCreate(prefillStudentId?: unknown) {
+  Object.assign(createForm, { studentId: typeof prefillStudentId === 'string' ? prefillStudentId : '', templateId: '', guardianId: '', startsOn: '', endsOn: '' })
   createError.value = ''
   guardians.value = []
   showCreate.value = true
@@ -123,7 +124,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
 
 onMounted(() => {
   contractStore.fetchContracts(filters)
-  if (route.name === 'contract-new') openCreate()
+  if (route.name === 'contract-new') openCreate(route.query.studentId)
 })
 </script>
 

@@ -298,6 +298,8 @@ export interface SessionListItemDto {
 }
 
 export interface SessionListQuery extends PagedQuery {
+  /** Yalnızca bu öğrencinin katılımcı olduğu seanslar. */
+  studentId?: string
   campusId?: string
   roomId?: string
   sessionTypeId?: string

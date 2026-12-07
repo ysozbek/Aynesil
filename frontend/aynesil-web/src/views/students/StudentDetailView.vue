@@ -27,6 +27,11 @@ import type {
 import { Permissions } from '@/constants/permissions'
 import StudentConsentsPanel from '@/components/students/StudentConsentsPanel.vue'
 import StudentGoalsPanel from '@/components/students/StudentGoalsPanel.vue'
+import StudentSessionsPanel from '@/components/students/StudentSessionsPanel.vue'
+import StudentPlansPanel from '@/components/students/StudentPlansPanel.vue'
+import StudentFinancePanel from '@/components/students/StudentFinancePanel.vue'
+import StudentContractsSection from '@/components/students/StudentContractsSection.vue'
+import StudentCampEnrollmentsSection from '@/components/students/StudentCampEnrollmentsSection.vue'
 import StudentCareTeamPanel from '@/components/students/StudentCareTeamPanel.vue'
 import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
@@ -45,14 +50,19 @@ const careTeamModule = useModule(Modules.CareTeam)
 const id = computed(() => route.params.id as string)
 const student = computed(() => store.current)
 
-type MainTab = 'overview' | 'guardians' | 'consents' | 'programs' | 'goals' | 'case-management' | 'care-team' | 'history'
+type MainTab = 'overview' | 'guardians' | 'programs' | 'sessions' | 'goals' | 'plans' | 'case-management' | 'consents' | 'finance' | 'care-team' | 'history'
 type CaseTab = 'case-notes' | 'medical-reports' | 'development-reports' | 'external-reports'
 
+// ?tab=sessions gibi bir bağlantıyla doğrudan ilgili sekme açılır (ör. öğrenci panelinden).
 const activeTab = ref<MainTab>('overview')
 const visibleTabs = computed<MainTab[]>(() =>
-  (['overview', 'guardians', 'consents', 'programs', 'goals', 'case-management', 'care-team', 'history'] as MainTab[])
-    .filter((tab) => tab !== 'consents' || can(Permissions.StudentConsents.Read))
+  (['overview', 'guardians', 'programs', 'sessions', 'goals', 'plans', 'case-management', 'consents', 'finance', 'care-team', 'history'] as MainTab[])
+    .filter((tab) => tab !== 'sessions' || can(Permissions.Sessions.Read) || can(Permissions.Attendance.Read) || can(Permissions.MakeupRequests.Read))
     .filter((tab) => tab !== 'goals' || can(Permissions.StudentGoals.Read))
+    .filter((tab) => tab !== 'plans' || can(Permissions.EducationPlans.Read) || can(Permissions.AssessmentSessions.Read))
+    .filter((tab) => tab !== 'consents' || can(Permissions.StudentConsents.Read) || can(Permissions.StudentContracts.Read))
+    .filter((tab) => tab !== 'finance' || [Permissions.CreditLedger.Read, Permissions.StudentPackages.Read, Permissions.Invoices.Read,
+      Permissions.FinancePayments.Read, Permissions.Scholarships.Read].some((p) => can(p)))
     .filter((tab) => tab !== 'care-team' || careTeamModule.visible(Permissions.CareTeam.Read)))
 const caseTab = ref<CaseTab>('case-notes')
 const caseManagementLoaded = ref(false)
@@ -667,6 +677,8 @@ async function submitContacts() {
 // ── Lifecycle ─────────────────────────────────────────────────────────────────
 onMounted(async () => {
   await store.fetchOne(id.value)
+  const requestedTab = route.query.tab
+  if (typeof requestedTab === 'string' && visibleTabs.value.includes(requestedTab as MainTab)) activeTab.value = requestedTab as MainTab
   await Promise.all([
     branchStore.list.items.length === 0 ? branchStore.fetchList({ pageSize: 200 }) : Promise.resolve(),
     refData.getValues('STUDENT_STATUS').then(v => { statuses.value = v }),
@@ -757,6 +769,20 @@ function formatDateTime(val: string | null): string {
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            @click="router.push({ name: 'student-dashboard', params: { id: student.id } })"
+            class="px-3 py-2 text-sm rounded-lg border border-border hover:bg-accent transition-colors"
+          >
+            {{ t('student.dashboardLink') }}
+          </button>
+          <button
+            type="button"
+            @click="router.push({ name: 'student-timeline', params: { id: student.id } })"
+            class="px-3 py-2 text-sm rounded-lg border border-border hover:bg-accent transition-colors"
+          >
+            {{ t('student.timeline') }}
+          </button>
           <button
             v-if="can(Permissions.Students.ChangeStatus)"
             @click="openStatusModal"
@@ -1068,12 +1094,24 @@ function formatDateTime(val: string | null): string {
         </div>
       </div>
 
-      <!-- ── Consents Tab ── -->
-      <StudentConsentsPanel
-        v-else-if="activeTab === 'consents'"
-        :student-id="id"
-        :guardians="student.guardians"
-      />
+      <!-- ── Contracts & Consents Tab ── -->
+      <div v-else-if="activeTab === 'consents'">
+        <StudentContractsSection :student-id="id" />
+        <StudentConsentsPanel
+          v-if="can(Permissions.StudentConsents.Read)"
+          :student-id="id"
+          :guardians="student.guardians"
+        />
+      </div>
+
+      <!-- ── Sessions Tab ── -->
+      <StudentSessionsPanel v-else-if="activeTab === 'sessions'" :student-id="id" />
+
+      <!-- ── BEP & Assessments Tab ── -->
+      <StudentPlansPanel v-else-if="activeTab === 'plans'" :student-id="id" />
+
+      <!-- ── Finance Tab ── -->
+      <StudentFinancePanel v-else-if="activeTab === 'finance'" :student-id="id" />
 
       <!-- ── Programs Tab ── -->
       <div v-else-if="activeTab === 'programs'">
@@ -1126,6 +1164,7 @@ function formatDateTime(val: string | null): string {
             </li>
           </ul>
         </div>
+        <StudentCampEnrollmentsSection :student-id="id" />
       </div>
 
       <!-- ── Goals Tab ── -->

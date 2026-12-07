@@ -72,6 +72,8 @@ export interface CampEnrollmentListItemDto {
   status: string
   enrolledAt: string
   studentName?: string
+  campName?: string | null
+  periodName?: string | null
 }
 
 export interface CampEnrollmentDto {

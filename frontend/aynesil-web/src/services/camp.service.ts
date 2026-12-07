@@ -66,6 +66,11 @@ export const campService = {
     apiService.get<CampPeriodDto>(`/camps/periods/${periodId}`),
 
   // ── Enrollments ────────────────────────────────────────────────────────────
+  /** Bir öğrencinin tüm kamp kayıtları (dönemden bağımsız). */
+  listStudentEnrollments: (studentId: string) =>
+    apiService.get<PaginatedResult<CampEnrollmentListItemDto>>(
+      `/camps/enrollments${qs({ studentId, page: 1, pageSize: 50 } as Record<string, unknown>)}`
+    ),
   listEnrollments: (periodId: string, query?: CampEnrollmentQuery) =>
     apiService.get<PaginatedResult<CampEnrollmentListItemDto>>(
       `/camps/enrollments${qs({ ...(query ?? {}), campPeriodId: periodId } as Record<string, unknown>)}`
