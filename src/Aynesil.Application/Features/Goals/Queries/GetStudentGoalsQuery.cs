@@ -62,8 +62,11 @@ public sealed class GetStudentGoalsQueryHandler
 
         if (!string.IsNullOrWhiteSpace(req.Search))
         {
+            // Hedef ifadesinde ya da öğrenci adında arar.
             var s = req.Search.Trim().ToLower();
-            q = q.Where(g => g.Statement.ToLower().Contains(s));
+            q = q.Where(g => g.Statement.ToLower().Contains(s)
+                || _db.Students.Any(st => st.Id == g.StudentId
+                    && (st.FirstName + " " + st.LastName).ToLower().Contains(s)));
         }
 
         // Sort on entity/join before DTO projection — EF cannot translate OrderBy on DTO ctor.
@@ -75,13 +78,19 @@ public sealed class GetStudentGoalsQueryHandler
             join dev in _db.RefValues.AsNoTracking()
                 on g.DevelopmentAreaId equals dev.Id into devGrp
             from dev in devGrp.DefaultIfEmpty()
-            select new { g, cat, dev };
+            join st in _db.Students.AsNoTracking()
+                on g.StudentId equals st.Id into stGrp
+            from st in stGrp.DefaultIfEmpty()
+            select new { g, cat, dev, st };
 
         var sorted = req.SortBy?.ToLower() switch
         {
             "status"     => req.IsDescending ? joined.OrderByDescending(x => x.g.Status)     : joined.OrderBy(x => x.g.Status),
             "targetdate" => req.IsDescending ? joined.OrderByDescending(x => x.g.TargetDate) : joined.OrderBy(x => x.g.TargetDate),
             "createdat"  => req.IsDescending ? joined.OrderByDescending(x => x.g.CreatedAt)  : joined.OrderBy(x => x.g.CreatedAt),
+            "student" or "studentfullname" => req.IsDescending
+                ? joined.OrderByDescending(x => x.st!.FirstName).ThenByDescending(x => x.st!.LastName)
+                : joined.OrderBy(x => x.st!.FirstName).ThenBy(x => x.st!.LastName),
             _            => joined.OrderBy(x => x.g.Horizon).ThenBy(x => x.g.CreatedAt)
         };
 
@@ -91,6 +100,7 @@ public sealed class GetStudentGoalsQueryHandler
             .Take(req.PageSize)
             .Select(x => new StudentGoalListItemDto(
                 x.g.Id, x.g.StudentId,
+                x.st != null ? x.st.FirstName + " " + x.st.LastName : null,
                 x.g.CategoryId, x.cat != null ? x.cat.Code : null,
                 x.g.DevelopmentAreaId, x.dev != null ? x.dev.Code : null,
                 x.g.Horizon, x.g.Statement, x.g.Status,

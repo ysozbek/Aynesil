@@ -71,6 +71,7 @@ export interface StudentGoalDto {
   id: string
   corporationId: string
   studentId: string
+  studentFullName: string | null
   templateId: string | null
   categoryId: string | null
   categoryLabel: string | null
@@ -95,6 +96,7 @@ export interface StudentGoalDto {
 export interface StudentGoalListItemDto {
   id: string
   studentId: string
+  studentFullName: string | null
   categoryId: string | null
   categoryLabel: string | null
   developmentAreaId: string | null

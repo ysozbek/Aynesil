@@ -68,6 +68,7 @@ public record StudentGoalDto(
     Guid Id,
     Guid CorporationId,
     Guid StudentId,
+    string? StudentFullName,
     Guid? TemplateId,
     Guid? CategoryId,
     string? CategoryLabel,
@@ -91,6 +92,7 @@ public record StudentGoalDto(
 public record StudentGoalListItemDto(
     Guid Id,
     Guid StudentId,
+    string? StudentFullName,
     Guid? CategoryId,
     string? CategoryLabel,
     Guid? DevelopmentAreaId,
@@ -177,6 +179,11 @@ internal static class GoalProjection
             ? await RefLabelLoader.LabelAsync(db, goal.DevelopmentAreaId.Value, ct)
             : null;
 
+        var studentFullName = await db.Students.AsNoTracking()
+            .Where(s => s.Id == goal.StudentId)
+            .Select(s => s.FirstName + " " + s.LastName)
+            .FirstOrDefaultAsync(ct);
+
         var recentProgress = goal.ProgressRecords
             .OrderByDescending(p => p.MeasuredOn)
             .Take(10)
@@ -184,7 +191,7 @@ internal static class GoalProjection
             .ToList();
 
         return new StudentGoalDto(
-            goal.Id, goal.CorporationId, goal.StudentId, goal.TemplateId,
+            goal.Id, goal.CorporationId, goal.StudentId, studentFullName, goal.TemplateId,
             goal.CategoryId, categoryLabel,
             goal.DevelopmentAreaId, devAreaLabel,
             goal.Horizon, goal.ParentGoalId,

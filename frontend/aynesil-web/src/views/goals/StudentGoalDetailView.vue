@@ -134,6 +134,12 @@ async function submitProgress() {
             {{ t('goal.studentGoal.title') }}
           </button>
           <h1 class="text-xl font-bold text-foreground leading-snug">{{ goal.statement }}</h1>
+          <button
+            v-if="goal.studentFullName"
+            type="button"
+            class="mt-1 text-sm text-primary hover:underline"
+            @click="router.push({ name: 'student-detail', params: { id: goal.studentId } })"
+          >{{ t('bep.studentName') }}: {{ goal.studentFullName }}</button>
           <div class="flex flex-wrap items-center gap-2 mt-2">
             <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', horizonColor(goal.horizon)]">
               {{ horizonLabel(goal.horizon) }}

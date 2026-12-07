@@ -11,6 +11,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { StudentGoalListItemDto } from '@/types/goal.types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
@@ -78,6 +79,7 @@ function onSort(key: string, dir: 'asc' | 'desc') {
 }
 
 const columns: Column<StudentGoalListItemDto>[] = [
+  { key: 'studentFullName', label: t('bep.studentName'), sortable: true, width: '150px' },
   { key: 'statement', label: t('goal.studentGoal.statement') },
   { key: 'horizon', label: t('goal.studentGoal.horizon'), width: '110px' },
   { key: 'status', label: t('goal.studentGoal.status'), width: '110px' },
@@ -170,13 +172,9 @@ async function doDelete() {
         />
       </div>
 
-      <input
-        v-model="query.studentId"
-        type="text"
-        :placeholder="t('bep.studentName') + ' ID'"
-        @input="query.page = 1"
-        class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-      />
+      <div class="w-56">
+        <StudentPicker v-model="query.studentId" size="sm" @update:model-value="query.page = 1" />
+      </div>
 
       <select v-model="query.horizon" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
         <option value="">{{ t('goal.studentGoal.horizon') }}</option>
@@ -213,6 +211,9 @@ async function doDelete() {
       @sort="onSort"
       @row-click="(row) => router.push({ name: 'student-goal-detail', params: { id: row.id } })"
     >
+      <template #cell-studentFullName="{ row }">
+        <span class="font-medium text-foreground">{{ row.studentFullName ?? '—' }}</span>
+      </template>
       <template #cell-statement="{ value }">
         <span :title="String(value)">{{ truncate(String(value)) }}</span>
       </template>
