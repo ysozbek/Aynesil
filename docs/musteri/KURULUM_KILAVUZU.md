@@ -663,7 +663,7 @@ python3 devops/set_modules.py --code ornek --disable kpi           # kapatır
 ```
 
 - Değişiklik **hemen** etkili olur; API'yi yeniden başlatmak gerekmez. Kullanıcı sayfayı yenileyince menü değişir.
-- Kurum yöneticisi bu ayarı değiştiremez; `Kurumlar → kurum → Ayarlar` sayfasında yalnızca **görür**.
+- Kurum yöneticisi bu ayarı değiştiremez; `Platform Yönetimi → Kurumlar → kurum → Ayarlar` sayfasında yalnızca **görür**.
 - **Ne zaman açmalı?** Modüllerin ekranları hazır; bazılarının sınırları var (A.10). Açmadan önce müşteriye neyin çalışıp neyin çalışmadığını gösterin:
   - **Kamp, okul danışmanlığı:** ekranlar hazır (yönetim ve günlük işletim); açılabilir.
   - **KPI:** açılabilir; değerler yalnızca "Dönem Hesapla" ile hesaplanır, rapor/trend ekranı yok.

@@ -9,7 +9,7 @@ Yaz kampı gibi kısa süreli programların tanımlanmasını, her dönem için 
 Koordinatör ve Kurum Yöneticisi. Eğitmen, kamp yoklaması ve etkinlik katılımı kaydı için yetkilendirilmiştir; bu ekranları kullanır.
 
 ## Adımlar
-1. **Kamp oluştur:** `Kamp Yönetimi → Yeni Kamp`; kod, ad, tür, konum, kapasite, açıklama.
+1. **Kamp oluştur:** `Kamp Yönetimi → Kamp Tanımları → Yeni Kamp`; kod, ad, tür, konum, kapasite, açıklama.
 2. **Dönem ekle / düzenle / sil:** kampın sayfasında **Dönem Ekle**; dönem adı, başlangıç ve bitiş tarihi, kontenjan. Satırdaki **Düzenle** ve **Sil** ile değiştirin. Kamp birden fazla dönemden oluşabilir.
 3. **Öğrenciyi kaydet:** dönemin kayıt ekranında **Kayıt Yap**; öğrenciyi seçin. Yer varsa "Kayıtlı", yoksa "Bekleme Listesi" durumuna alınır.
 4. **Bekleme listesini yönet:** yer açılınca bekleyen kayıtta **Listeye Al** (kaydı "Kayıtlı" yapar). Kayıtlıyı beklemeye almak için **Bekleme Listesine Al**. Vazgeçen için **Kaydı İptal Et** ("Ayrıldı") yer açar.

@@ -9,9 +9,9 @@ Gelen kutusu ve tercihler: sisteme giren herkes (Eğitmen, Veli dahil). Şablonl
 ## Adımlar
 1. **Gelen kutusuna bak:** `Bildirimler → Gelen Kutusu`. Okunmamışlar vurgulu; "Sadece Okunmamış/Sadece Okunmuş" ve tarih filtresi var.
 2. **Okundu işaretle:** tek tek **Okundu İşaretle** ya da **Tümünü Okundu İşaretle**. Bir bildirime tıklayınca ayrıntısı ve okunma zamanı görünür.
-3. **Tercihlerini ayarla:** `Bildirimler → Tercihler`; hangi kategoriden hangi kanaldan (portal içi, e-posta, SMS) bildirim alacağınızı seçin.
+3. **Tercihlerini ayarla:** `Bildirimler → Bildirim Tercihleri`; hangi kategoriden hangi kanaldan (portal içi, e-posta, SMS) bildirim alacağınızı seçin.
 4. **Şablon hazırla (yönetici):** `Bildirimler → Şablonlar → Yeni Şablon`; kod, kategori, tür ve her dil için konu ve içerik. İçerikte kişiye göre değişen alanlar (ör. ad) kullanılabilir.
-5. **Panoya bak:** `Bildirimler` ana sayfası toplam, okunmamış, okunma oranı ve şablon sayısını gösterir. Veli de `Portal → Bildirimler`'de kendi bildirimlerini görür.
+5. **Panoya bak:** `Bildirimler` ana sayfası toplam, okunmamış, okunma oranı ve şablon sayısını gösterir. Veli de `Veli Portalı → Bildirimler`'de kendi bildirimlerini görür.
 
 ## Dikkat
 - **E-posta ve SMS gönderilmiyor.** Davet ve parola sıfırlama gibi bildirimler yalnızca günlüğe yazılır; kullanıcıya ulaşmaz. Gerçek sağlayıcı bağlanana kadar bu böyle.
@@ -20,6 +20,6 @@ Gelen kutusu ve tercihler: sisteme giren herkes (Eğitmen, Veli dahil). Şablonl
 - Şablonu silmeden önce emin olun; kullanılan şablonlar için ayrı bir koruma görmedim [doğrulanacak].
 
 ## Kendin dene
-`demo_a`'da bildirim şablonları ve 7 örnek bildirim var. `koordinator@demo-a.test` ile `Bildirimler → Gelen Kutusu`'nu açıp **Okundu İşaretle** deneyin; `Şablonlar`'dan yeni şablon ekleyin; `Tercihler`'i açın. Veli gözü için `veli1@demo-a.test` ile `Portal → Bildirimler`.
+`demo_a`'da bildirim şablonları ve 7 örnek bildirim var. `koordinator@demo-a.test` ile `Bildirimler → Gelen Kutusu`'nu açıp **Okundu İşaretle** deneyin; `Şablonlar`'dan yeni şablon ekleyin; `Tercihler`'i açın. Veli gözü için `veli1@demo-a.test` ile `Veli Portalı → Bildirimler`.
 
 Teknik ayrıntılar: [teknik/akis_13_bildirimler.md](teknik/akis_13_bildirimler.md)

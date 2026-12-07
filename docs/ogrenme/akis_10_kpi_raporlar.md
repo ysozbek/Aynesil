@@ -28,7 +28,7 @@ Kurum Yöneticisi ve KPI yetkisi olan kişiler. Eğitmen, demo'da kendi KPI pano
 - **Hedefler (ana sayfa):** hedef sayısı, ulaşılan hedefler, başarı oranı, gelişim alanına göre kırılım.
 - **Planlama Paneli:** bugünkü seanslar, bekleyen telafi talepleri. **Yoklama** ekranı devam özetidir.
 - **Finans (ana sayfa):** finansal özet [doğrulanacak: hangi sayılar]. Gelir, paket ve kredi kullanım raporları sistemde var ama ayrı ekranı yok.
-- **İzin → Raporlar:** kullanım ve trend. **Hukuk → Raporlar:** sözleşme, rıza ve imza özetleri. **Danışmanlık, Kamp, Kamera, Değerlendirme, Toplantı** ana sayfaları kendi sayılarını gösterir.
+- **İzin Yönetimi → İzin Raporları:** kullanım ve trend. **Sözleşme ve Rıza Yönetimi → Raporlar:** sözleşme, rıza ve imza özetleri. **Danışmanlık, Kamp, Kamera, Değerlendirme, Toplantı** ana sayfaları kendi sayılarını gösterir.
 - Menüde "Performans" ve "Raporlar" adlı ana satırlar olsa da bunların gerçek bir ekranı yok; güncel KPI ekranı "KPI & Performans"tır.
 
 ## Dikkat

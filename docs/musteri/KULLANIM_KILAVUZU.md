@@ -89,7 +89,7 @@ En geniş yetki sahibi. Yönetim ekranları `Platform Yönetimi` menüsündedir.
 ### 3.3 Değerlendirme Ekibi
 `Değerlendirme` menüsünden:
 1. `Şablonlar` → kullanacağınız değerlendirme formlarını oluşturun (bir kere yapılır).
-2. `Oturumlar → Oturum Oluştur` → aday veya öğrenci için değerlendirme planlayın.
+2. `Değerlendirme → Oturumlar → Oturum Oluştur` → aday veya öğrenci için değerlendirme planlayın.
 3. Oturum detayında **Başlat**, `Puanlama` sekmesinden formu doldurup **Tamamla**; `Rapor` sekmesinden raporu hazırlayıp **Raporu Sonuçlandır**; `Öneriler` sekmesinden program önerisi ekleyin; önerinin yoğunluğunu ve gerekçesini kalem simgesiyle sonradan düzenleyebilirsiniz. Sonuçlandırılan rapor değiştirilemez.
 
 ### 3.4 Eğitimciler / Terapistler
@@ -123,14 +123,14 @@ Seans notu yazabilmeniz için kullanıcı hesabınızın **eğitmen kaydınıza 
 
 ### 3.6 Sekreter / Resepsiyon (Planlama)
 1. `Seans Planlama` ana sayfası → bugünkü seanslar ve bekleyen telafi talepleri. `Seans Planlama → Takvim` → haftalık tablo. Üstteki seçeneklerle **Okul, Kampüs, Oda, Eğitimci, Öğrenci** takvimine geçilir; **Oda** görünümü bir odanın doluluğunu gösterir (oda görme izni gerekir). Resmi tatil ve kapalı günler tüm görünümlerde mor satırdır.
-2. **Öğrenciyi programa ekleme:** `Programlar → Kayıtlar → Kayıt Oluştur` → öğrenciyi ve programı seçin. Öğrencinin kurumda açık bir kaydı yoksa kayıt açılır ve program eklenir. Kaydı zaten varsa yeni kayıt açılmaz; program mevcut kayda eklenir. Ayrıntı: 8.3.
+2. **Öğrenciyi programa ekleme:** `Öğrenciler → öğrenci kartı → Programlar → Kayıtlara Git → Kayıt Oluştur` → öğrenciyi ve programı seçin. Öğrencinin kurumda açık bir kaydı yoksa kayıt açılır ve program eklenir. Kaydı zaten varsa yeni kayıt açılmaz; program mevcut kayda eklenir. Ayrıntı: 8.3.
 3. `Seans Planlama → Seanslar → Seans Oluştur` → tek seferlik seans. Kampüs, oda, öğrenci ve sorumlu eğitimci formda adıyla seçilir. Grup seansı için ek öğrenci ve eğitimciler seans detayındaki `Katılımcılar` sekmesinden eklenir.
 4. `Seans Planlama → Tekrarlayan Programlar` (sayfa: Tekrar Eden Planlar) → **Plan Oluştur** ile haftalık tekrar eden seans düzeni. Öğrenciyi, aldığı programı, hizmeti, sorumlu eğitimciyi, kampüsü, odayı, günleri ve saati seçersiniz; örneğin "Her Pazartesi 10:00, Ayşe, Dil ve Konuşma, Pınar Öğretmen, 2 Nolu Oda". Ardından listede **Seansları Oluştur** ile bir tarih aralığı verirsiniz. Sistem seansları öğrenci, eğitimci ve hizmetle birlikte üretir. Eğitimcinin veya odanın o saatte dolu olduğu tarihleri ve **tatil / kapalı gün / dönem arası** kaydına denk gelen tarihleri atlar, her nedenle kaç tarihin atlandığını ayrı ayrı söyler. Plan satırındaki simgelerle: **Toplu İptal** (tarih aralığı ve zorunlu gerekçeyle henüz yapılmamış seansları iptal eder), **Toplu Oda Değişikliği** (seçilen tarihten itibaren odayı değiştirir; oda dolu olan tarihler atlanır, plan yeni odayla devam eder) ve **Tek Tarih İstisnası** (tek bir tarihi atla / iptal et / başka saate taşı; o tarih için seans üretilmişse ona da uygulanır).
    - **Tatil ve kapalı günler:** `Seans Planlama → Takvim → Tatil ve Kapalı Günler` → **Kayıt Ekle** (başlık, tür: resmi tatil / kapalı gün / dönem arası / etkinlik, kampüs ya da tüm kampüsler, tarih aralığı). *Etkinlik* yalnızca takvimde görünür, seans üretimini engellemez. Kayıt eklerken o tarihlere denk gelen planlı seans sayısı gösterilir ve **Bu seansları iptal et** seçeneği sunulur (gerekçe: kaydın adı); seçmezseniz seanslar kalır, sonradan Toplu İptal ile kapatabilirsiniz. Kaydı silmek iptal edilmiş seansları geri getirmez.
 5. `Seans Planlama → Odalar` → çakışma kontrolü için oda listesini güncel tutun.
 6. **Telafi** → `Seans Planlama → Telafi Seansları` (sayfa: Telafi Talepleri):
    - Bekleyen talebi **Onayla** ya da **Reddet** (gerekçeyle).
-   - Onaylanan talepte **Seans ata**: öğrencinin önümüzdeki 90 gündeki planlı seansları listelenir; telafi seansını seçin. Talep "Planlandı" olur. (Telafi seansını önce `Seanslar → Seans Oluştur` ile öğrenciyle birlikte açın.)
+   - Onaylanan talepte **Seans ata**: öğrencinin önümüzdeki 90 gündeki planlı seansları listelenir; telafi seansını seçin. Talep "Planlandı" olur. (Telafi seansını önce `Seans Planlama → Seanslar → Seans Oluştur` ile öğrenciyle birlikte açın.)
    - Telafi yapılınca **Tamamla** ile "Tamamlandı" yapın.
    - Seçilen seansta talebin öğrencisi katılımcı değilse sistem atamayı reddeder.
 
@@ -148,7 +148,7 @@ Seans notu yazabilmeniz için kullanıcı hesabınızın **eğitmen kaydınıza 
 Menü: `Sözleşme ve Rıza Yönetimi`.
 1. `Sözleşme Şablonları` → **Yeni şablon** (kod, tür, başlık, metin). Metin değişince **Yeni sürüm**; eski sözleşmeler eski sürümde kalır. Şablonlar silinmez.
 2. `Rıza Şablonları` → KVKK, kamera izleme, foto-video gibi onam metinleri; aynı şekilde **Düzenle** ve **Yeni sürüm**.
-3. `Öğrenci Sözleşmeleri → Yeni Sözleşme` → öğrenci, güncel şablon, imzalayan veli ve tarihler. Sözleşme **Taslak** açılır.
+3. `Sözleşme ve Rıza Yönetimi → Öğrenci Sözleşmeleri → Yeni Sözleşme` → öğrenci, güncel şablon, imzalayan veli ve tarihler. Sözleşme **Taslak** açılır.
    - **Taslakken** sayfada **Düzenle** ve **Sil** düğmeleri görünür. Gönderilmiş, imzalanmış ya da aktif sözleşme düzenlenemez ve silinemez.
    - Akış: **Gönder** → **İmzala** (imza yöntemi ve imzalayan) → **Etkinleştir**. Süresi dolunca **Süresini bitir**, bozulunca **Feshet**.
 4. **Rızalar:** öğrenci kartı → **Rızalar** sekmesi → **Rıza ver** (tür ya da onam şablonu, **veli**, geçerlilik). Verilmiş rıza **Rızayı geri al** ile geri çekilir; yeniden rıza için yeni kayıt açılır. `Rıza Beyanları` tüm öğrencilerin rızalarını listeler.
@@ -156,7 +156,7 @@ Menü: `Sözleşme ve Rıza Yönetimi`.
 6. **Gelişim raporu:** öğrenci kartı → **Gelişim Raporları** → rapor ekleyin; hazır olunca **Kesinleştir**. **Veli yalnızca kesinleşmiş raporları görür.** Kesinleşen rapor bir daha düzenlenemez; kesinleştirmeden önce kontrol edin.
 
 ### 3.9 Kamp Yönetimi (modül açıksa)
-1. `Kamp Yönetimi → Kamplar → Yeni Kamp` → kod, ad, tür, konum, kapasite.
+1. `Kamp Yönetimi → Kamp Tanımları → Yeni Kamp` → kod, ad, tür, konum, kapasite.
 2. **Dönem:** kamp sayfasında **Dönem Ekle**; dönem satırından **Düzenle** (ad, tarih, kontenjan) ve **Sil**. Kontenjanı kayıtlı öğrenci sayısının altına indiremezsiniz; kayıtlı, bekleyen ya da etkinliği olan dönem silinemez (sebep ekranda yazar).
 3. **Kayıt:** dönemin **Kayıtlar** ekranında **Kayıt Yap** (öğrenciyi listeden seçin; yer yoksa "Bekleme listesinde" olarak yazın). Satırdan: **Listeye Al** (bekleyeni kayıtlı yapar), **Bekleme Listesine Al** (kayıtlıyı bekletir), **Tamamla**, **Kaydı İptal Et**.
 4. **Dönem sonu:** dönem bitince **Dönemi Tamamla** tüm kayıtlı öğrencileri tek seferde "Tamamlandı" yapar (bekleme listesindekiler etkilenmez). Henüz başlamamış dönemde kullanılamaz.
@@ -189,7 +189,7 @@ Not: Canlı izleme ekranı henüz yoktur.
 
 ### 3.12 KPI / Performans (modül açıksa)
 1. `KPI & Performans → KPI Tanımları` → takip edilen ölçütler. Sistemle gelen ölçütler değiştirilemez; **Yeni KPI tanımı** ile kurumunuza özel ölçüt ekleyip **Düzenle** ile değiştirebilirsiniz.
-2. `Performans Anlık Görüntüleri → Dönem Hesapla` → içinde bulunulan ayın değerlerini hesaplar. **Değerler kendiliğinden hesaplanmaz**; panoda sayı yoksa önce bunu yapın. Aynı ay tekrar hesaplanırsa eski sonucun üzerine yazılır.
+2. `KPI & Performans → Performans Anlık Görüntüleri → Dönem Hesapla` → içinde bulunulan ayın değerlerini hesaplar. **Değerler kendiliğinden hesaplanmaz**; panoda sayı yoksa önce bunu yapın. Aynı ay tekrar hesaplanırsa eski sonucun üzerine yazılır.
 3. `KPI & Performans` → Yönetici, Üst Yönetim ve Sıralama sekmeleri; dönem seçiciyle önceki aylar.
 
 ### 3.12b Bakım Ekibi (modül açıksa)
@@ -209,7 +209,7 @@ Velilere anket gönderir, yanıtları soru bazında görürsünüz; velilerin e�
 - **Veli tarafı:** `Veli Portalı → Anketler`'de bekleyen anketleri doldurur (her çocuk için ayrı; aynı anket aynı çocuk için bir kez), `Veli Portalı → Geri Bildirim`'de seans/eğitmen için puan ve yorum bırakır. Veli yalnızca kendi çocuğuyla ilgili anketi yanıtlar ve yalnızca kendi çocuğunun seansını puanlar.
 
 ### 3.13 İzin Yönetimi
-1. `İzin Yönetimi → İzin Talepleri → Yeni` → izin alacak eğitmen, izin türü, tarihler, neden.
+1. `İzin Yönetimi → İzin Talepleri → Yeni İzin Talebi` → izin alacak eğitmen, izin türü, tarihler, neden.
 2. Yönetici ya da koordinatör talep sayfasında etkilenen seansları görür, **Onayla** ya da **Reddet** (red için neden yazılır). **Onaylayan kişi o an giriş yapmış olan kişidir**; formda seçilmez.
 3. `İzin Bakiyeleri` → **Bakiye Tanımla** ile eğitmen + izin türü + yıl için yıllık hak girilir; **Hak Güncelle** ile değiştirilir; yıl sonunda **Devir İşlemi**. Bakiye tanımlanmamış eğitmende bakiye kontrolü yapılmaz.
 4. `İzin Takvimi` ve `İzin Raporları`.
@@ -271,7 +271,7 @@ Arayüz şu an Türkçedir. Altyapı başka dilleri destekleyecek şekilde kurul
 2. **CRM ekibi:** Aktivite kaydeder, görüşme yapar, pipeline'da ilerletir.
 3. **Değerlendirme ekibi:** `Değerlendirme → Oturumlar → Oturum Oluştur` ile değerlendirme planlar, formu doldurur.
 4. **CRM ekibi:** Aday detayında **Öğrenciye Dönüştür** ile öğrenci ve veli kaydını aday bilgilerinden açar.
-5. **Sekreter:** `Programlar → Kayıtlar → Kayıt Oluştur` ile öğrenciyi aldığı programa ekler.
+5. **Sekreter:** `Öğrenciler → öğrenci kartı → Programlar → Kayıtlara Git → Kayıt Oluştur` ile öğrenciyi aldığı programa ekler.
 6. **Koordinatör:** Sözleşmeyi hazırlatıp imzalatır, rızaları alır (öğrenci kartı → Rızalar).
 7. **Muhasebe:** Paket satışı ve ilk tahsilat.
 8. **Planlamacı:** Haftalık seansları planlar (Tekrarlayan Programlar veya tek tek Seans Oluştur).
@@ -304,12 +304,12 @@ Arayüz şu an Türkçedir. Altyapı başka dilleri destekleyecek şekilde kurul
 | Akademik dönem silinmiyor | Güncel dönemse önce başka dönemi güncel yapın; BEP bağlıysa silinemez. |
 | Veli portalda göremiyor | Veli öğrenciye bağlı mı, kullanıcı hesabı açık mı, portal erişimi açık mı, kontrol edin. |
 | Tekrar eden plan tatil gününe seans üretti | Tatil kaydı plan üretilmeden **önce** girilmeliydi. Kaydı eklerken **Bu seansları iptal et**'i işaretleyin; işaretlemediyseniz o günün seansını Toplu İptal / **İptal Et** ile kapatın. |
-| Bir tarih "tatil/kapalı gün" diye atlandı ama seans gerekiyor | `Takvim → Tatil ve Kapalı Günler`'den kaydı silin (ya da türünü *Etkinlik* olarak yeniden girin), sonra planı yeniden **Seansları Oluştur** ile çalıştırın. |
+| Bir tarih "tatil/kapalı gün" diye atlandı ama seans gerekiyor | `Seans Planlama → Takvim → Tatil ve Kapalı Günler`'den kaydı silin (ya da türünü *Etkinlik* olarak yeniden girin), sonra planı yeniden **Seansları Oluştur** ile çalıştırın. |
 | Faturaya indirim eklenemiyor | Fatura taslak olmalı ve toplam indirim ara toplamı aşmamalı. Kesilmiş faturaya indirim eklenmez ve kaldırılmaz. Taslakta yanlış indirimi **Kaldır** ile geri alın. |
 | Toplantıya sonuç eklenemiyor / düzenlenemiyor | Toplantı iptal edilmişse kapalıdır (tamamlanmış toplantıda serbesttir). `Toplantı sonucu` iznini de kontrol edin. |
 | Velinin BEP Özeti boş | Plan **Onaylandı/Aktif** ve "Veli Görüntülüyor" açık mı, velinin **BEP/IEP** kutusu açık mı? Revize edilen plan yeniden onaylanana kadar gizlenir. |
 | Seans hakkı düşmedi | Yoklamada "Geldi" seçili mi, öğrencinin seansın programına bağlı ve hakkı kalan paketi var mı, kontrol edin (8.5). |
-| KPI panosu boş | `Performans Anlık Görüntüleri → Dönem Hesapla`. |
+| KPI panosu boş | `KPI & Performans → Performans Anlık Görüntüleri → Dönem Hesapla`. |
 | "Bu kullanıcı adı alınmış" uyarısı | Kullanıcı adı başka bir kurumda da kullanılıyor olabilir. E-posta adresi kullanın. |
 
 ---
@@ -368,7 +368,7 @@ Kurum
 ### 8.3 Her katmanın tek cümlelik özeti
 
 - **Kayıt** — Öğrencinin kurumdaki **dosyası**. "Bu çocuk kurumumuzda aktif mi, ne zaman geldi, ne zaman ayrıldı?" sorusunu cevaplar. Bir öğrencinin normalde **tek açık kaydı** olur; aldığı bütün programlar bu kaydın içinde durur.
-  - Öğrenciyi programa eklemek için `Programlar → Kayıtlar → Kayıt Oluştur` kullanılır. Öğrencinin açık kaydı yoksa kayıt açılır ve program eklenir; varsa yeni kayıt açılmaz, program mevcut kayda eklenir. Kayıt detayındaki **Program Ata** da aynı işi yapar.
+  - Öğrenciyi programa eklemek için `Öğrenciler → öğrenci kartı → Programlar → Kayıtlara Git → Kayıt Oluştur` kullanılır. Öğrencinin açık kaydı yoksa kayıt açılır ve program eklenir; varsa yeni kayıt açılmaz, program mevcut kayda eklenir. Kayıt detayındaki **Program Ata** da aynı işi yapar.
   - Öğrenci kurumdan ayrılınca kayıt **Kaydı Sonlandır** ile kapatılır.
 - **Program** — Kurumun sunduğu hizmetlerden biri. Tüm öğrenciler için ortaktır, bir kere tanımlanır.
 - **Hizmet** — Programın parçaları. Varsayılan süre ve haftalık sıklık burada tanımlanır.
@@ -405,7 +405,7 @@ Kurum
 ### 8.6 Somut örnek — "Ayşe"
 
 1. **CRM:** Aday kaydı, **Öğrenciye Dönüştür** ile Ayşe'nin öğrenci kaydına dönüştürüldü.
-2. **Programa ekleme:** `Programlar → Kayıtlar → Kayıt Oluştur` ile Ayşe "Erken Çocukluk Programı"na eklendi. Ayşe'nin kurumda dosyası olmadığı için kayıt da açıldı (01.09.2026).
+2. **Programa ekleme:** `Öğrenciler → öğrenci kartı → Programlar → Kayıtlara Git → Kayıt Oluştur` ile Ayşe "Erken Çocukluk Programı"na eklendi. Ayşe'nin kurumda dosyası olmadığı için kayıt da açıldı (01.09.2026).
 3. **Finans:** Ayşe'ye "40 Seanslık Erken Çocukluk Paketi" satıldı (paket bu programa bağlı).
 4. **Planlama:** Sekreter haftalık düzeni tanımladı:
    - Her Salı 10:00, 45 dk, Oda 3, Pınar Öğretmen → Dil ve Konuşma Terapisi

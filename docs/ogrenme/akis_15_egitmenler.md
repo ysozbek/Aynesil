@@ -7,12 +7,12 @@ Kurumdaki eğitmenlerin (terapist, öğretmen) kayıtlarının tutulmasını anl
 Kurum Yöneticisi ve Koordinatör. Eğitmen diğer eğitmenleri görüntüleyebilir. Dikkat: "Eğitimciler" ana menüsü kullanıcı listesini görme iznini (`user:read`) de istiyor; demo'daki Koordinatör ve Eğitmen rollerinde bu izin olmadığı için menüyü göremezler (Akış 16, Dikkat). Kayıtlara başka ekranlardaki bağlantılardan ulaşılabilir.
 
 ## Adımlar
-1. **Eğitmen ekle:** `Eğitimciler → Eğitmen Ekle`; ad, soyad, unvan, e-posta, telefon, çalışma türü, işe başlama tarihi, ana kampüs.
+1. **Eğitmen ekle:** `Eğitimciler → Yeni Eğitmen`; ad, soyad, unvan, e-posta, telefon, çalışma türü, işe başlama tarihi, ana kampüs.
 2. **Uzmanlık ata:** eğitmen sayfasında uzmanlık alanı ekleyin; seans atamasında doğru kişiyi bulmak kolaylaşır. Yanlışı **kaldırın**.
 3. **Kampüs ata:** kampüse görevlendirin; görevi bittiğinde **Bitir** ile tarihini kapatın (kayıt silinmez).
 4. **Sertifika ekle:** sertifika bilgisi ekleyin, düzenleyin ya da silin.
 5. **Hiyerarşi kur:** eğitmeni bir üst sorumluya bağlayın (kim kime rapor veriyor). İlişki bittiğinde **Sonlandır** deyin ve bitiş tarihini seçin: kayıt silinmez, listede **Sona erdi** rozetiyle ve tarih aralığıyla geçmişte kalır (ileri bir tarih seçerseniz o tarihe kadar sürer). Yanlış kurulmuş bir ilişkiyi tamamen silmek için **Kaldır** kullanılır. Sonlandırma hem üst hem ast listesinde görünür.
-6. **Müsaitlik:** `Eğitimciler →` eğitmen → Müsaitlik sayfası, eğitmenin hangi saatlerde çalıştığını gösterir [doğrulanacak: düzenlenebilir mi].
+6. **Müsaitlik:** `Eğitimciler → Eğitmen Listesi →` eğitmen → Müsaitlik sayfası, eğitmenin hangi saatlerde çalıştığını gösterir [doğrulanacak: düzenlenebilir mi].
 7. **Pasife al:** ayrılan eğitmen **Pasifleştir** ile pasife alınır, gerekirse yeniden **Aktifleştir**. Geçmiş seanslar bozulmaz.
 8. **Kullanıcı hesabına bağla:** eğitmen sayfası → Genel Bakış → **Kullanıcı hesabı** bölümü. Üç seçenek var:
    - **Mevcut kullanıcıyı bağla:** Kullanıcılar'da zaten açılmış bir hesabı arayıp seçin.

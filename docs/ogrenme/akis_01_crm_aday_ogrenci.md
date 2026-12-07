@@ -15,7 +15,7 @@ Kurum Yöneticisi ve Koordinatör (satış/kayıt tarafı). Eğitmen, Muhasebe v
 6. **Öğrenciye dönüştür:** aday sayfasında **Öğrenciye Dönüştür**. İki seçenek var:
    - *Yeni öğrenci oluştur:* bilgiler adaydan dolu gelir. "İletişim kişisini veli olarak ekle"yi işaretlerseniz veli de açılır ve öğrencinin birincil velisi ve mali sorumlusu olur. **Öğrenciyi Oluştur ve Dönüştür** ile hepsi tek seferde biter.
    - *Var olan öğrenciye bağla:* öğrenci kaydı zaten açıldıysa adıyla arayıp seçin ve **Dönüştür**'e basın.
-7. **Sonuçlara bak:** `CRM → Raporlar`'da tarih aralığı seçip kaç aday geldiğini, kaçının öğrenci olduğunu ve hangi kaynaktan geldiklerini görürsünüz.
+7. **Sonuçlara bak:** `CRM → CRM Raporları`'nda tarih aralığı seçip kaç aday geldiğini, kaçının öğrenci olduğunu ve hangi kaynaktan geldiklerini görürsünüz.
 
 ## Dikkat
 - Bir aday yalnızca bir kez dönüştürülebilir; tekrar denerseniz "Aday zaten öğrenciye dönüştürülmüş." uyarısı çıkar.

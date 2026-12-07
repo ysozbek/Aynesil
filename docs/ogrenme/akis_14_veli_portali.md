@@ -15,7 +15,7 @@ Portal iki ayrı adımdan oluşur ve **ikisi de** gerekir:
 ## Adımlar
 1. **Giriş yap:** veli, kullanıcı adı ve şifresiyle girer. Menüde yalnızca **Veli Portalı** grubu görünür: **Özet**, **Çocuklarım**, **Bildirimler**; anket modülü kurumda açıksa ayrıca **Anketler** ve **Geri Bildirim**.
 2. **Karşılama sayfası:** `Portal` açılış sayfası yaklaşan seansı, okunmamış bildirimleri, paket bakiyesini ve aktif hedef sayısını gösterir. Bağlı çocuk yoksa "Kurum yöneticinizle iletişime geçin." yazar.
-3. **Çocuğu seç:** `Portal → Çocuklarım`; kayıtlı çocukların listesi. Birine tıklayınca çocuğun sayfası açılır.
+3. **Çocuğu seç:** `Veli Portalı → Çocuklarım`; kayıtlı çocukların listesi. Birine tıklayınca çocuğun sayfası açılır.
 4. **Sekmeleri gez** (hangi sekmelerin göründüğünü kurum belirler):
    - **Seanslar:** yaklaşan seanslar ve geçmiş. Eğitmenin **Veliye Görünür** işaretlediği notlar geçmişteki seansın altında görünür; sonradan düzenlenmişse "düzenlendi" yazar. Dahili notlar görünmez; grup seansında yalnızca o çocuğa bağlanan notlar gelir, diğer çocuklar için yazılanlar görünmez.
    - **BEP Özeti:** kurumun onayladığı ve veliye açtığı bireysel eğitim planı(ları): başlık, sürüm, onay tarihi, hedef sayısı, geçerlilik aralığı ve "Güncel" işareti (BEP/IEP kutusu açıksa). Yalnızca **Onaylandı** ya da **Aktif** ve "Veli Görüntülüyor" açık plan görünür; taslak, incelemedeki, revize edilen ve kapatılmış planlar görünmez.
@@ -23,8 +23,8 @@ Portal iki ayrı adımdan oluşur ve **ikisi de** gerekir:
    - **Paketler:** aktif paketler, son kullanım tarihi, kalan seans hakkı (Finans kutusu açıksa).
    - **Belgeler:** paylaşılan belgeler ve raporlar (Raporlar kutusu açıksa). Veli yalnızca **kesinleşmiş** gelişim raporlarını görür.
    - **Toplantılar:** katıldığı toplantılar.
-5. **Bildirimler:** `Portal → Bildirimler`'de kendine iletilenler.
-5b. **Anketler ve geri bildirim** (anket modülü açıksa): `Portal → Anketler`'de bekleyen anketler doldurulur; `Portal → Geri Bildirim`'de çocuğun bir seansı/eğitmeni için puan ve yorum bırakılır (Akış 11).
+5. **Bildirimler:** `Veli Portalı → Bildirimler`'de kendine iletilenler.
+5b. **Anketler ve geri bildirim** (anket modülü açıksa): `Veli Portalı → Anketler`'de bekleyen anketler doldurulur; `Veli Portalı → Geri Bildirim`'de çocuğun bir seansı/eğitmeni için puan ve yorum bırakılır (Akış 11).
 6. **Kamera:** yetkisi varsa çocuğunu izleyebilir (Akış 9); portalda bu için bir sekme yok.
 
 ## Dikkat
