@@ -7,7 +7,7 @@
 - Kullanıcı (`UsersController`): CRUD (`user:create|update|delete`), `activate`, `suspend`, `POST roles`, `DELETE roles/{userRoleId}` (`user:update`)
 - Rol (`RolesController`): CRUD, `POST/DELETE {id}/permissions[/{permissionId}]` (`role:assign_permission`); `PermissionsController` yalnızca GET
 - Menü (`MenusController`): CRUD, `PUT {id}/translations`, `activate|deactivate` (`menu:manage`); kullanıcının menüsü için GET
-- Referans veri (`ReferenceDataController`): `GET {typeCode}`, `POST {typeCode}`, `PUT values/{id}`, `PUT values/{id}/active` (`ref_data:manage`)
+- Referans veri (`ReferenceDataController`): `GET {typeCode}` ve `GET {typeCode}/default` her oturuma açık (formların açılır listeleri; kurum ayrımı RLS ile); `POST {typeCode}`, `PUT values/{id}`, `PUT values/{id}/active` (`ref_data:manage`). `ref_data:read` yalnızca Referans Verileri ekranını ve menüsünü korur.
 - Kampüs (`CampusesController`): CRUD + `activate|deactivate`; Kurum (`CorporationsController`): `POST`, `PUT`, `PUT {id}/settings` (`corporation:*`, V43 platform izinleri); **Ayarlar** (`SettingsController`): yalnızca `GET` (kurum ayar okuma) — yazma ucu yok [doğrulanacak: `SettingsView` ne gösteriyor].
 
 ## Kurallar

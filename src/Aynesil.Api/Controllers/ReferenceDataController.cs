@@ -13,7 +13,10 @@ namespace Aynesil.Api.Controllers;
 /// tenant overrides), cached for 30 minutes per (corporation, typeCode).
 ///
 /// typeCode is case-insensitive: STUDENT_STATUS and student_status are equivalent.
-/// Read: ref_data:read. Write: ref_data:manage.
+/// Read: any signed-in user (tenant isolation via RLS). Write: ref_data:manage.
+/// Reference values back the dropdowns of nearly every form (activity type, lead status,
+/// session type…), so reading them must not depend on a role remembering ref_data:read;
+/// that permission only gates the "Referans Verileri" management screen and its menu.
 /// </summary>
 [Route("api/reference-data")]
 public sealed class ReferenceDataController : BaseController
@@ -26,7 +29,6 @@ public sealed class ReferenceDataController : BaseController
     /// Returns all effective reference values for the given type code.
     /// </summary>
     [HttpGet("{typeCode}")]
-    [HasPermission(Permissions.RefData.Read)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RefValueDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetValues(
@@ -44,7 +46,6 @@ public sealed class ReferenceDataController : BaseController
     /// Returns the default value for the given type code.
     /// </summary>
     [HttpGet("{typeCode}/default")]
-    [HasPermission(Permissions.RefData.Read)]
     [ProducesResponseType(typeof(ApiResponse<RefValueDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDefault(string typeCode, CancellationToken ct)
     {

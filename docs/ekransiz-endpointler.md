@@ -290,7 +290,7 @@ Not: **V62** menüyü düzeltir: "Kamp Raporları" (`camps.reports`) `/camps/per
 | Legal | DELETE | `/api/legal/consent-templates/{id}` | ConsentTemplates.Delete | Şablon/rıza silme: imzalı sözleşme ve rıza değişmez/kalıcıdır (CLAUDE.md); yeni sürümle ilerlenir. Ekran açılmamalı. |
 | Legal | DELETE | `/api/legal/contract-templates/{id}` | ContractTemplates.Delete | Şablon/rıza silme: imzalı sözleşme ve rıza değişmez/kalıcıdır (CLAUDE.md); yeni sürümle ilerlenir. Ekran açılmamalı. (Taslak *öğrenci sözleşmesi* silme artık A'da: yalnızca `draft`.) |
 | Programs | GET | `/api/student-programs/{id}` | Enrollments.Read | Öğrenci-program tekil okuma; liste yanıtı yetiyor. |
-| ReferenceData | GET | `/api/reference-data/{typeCode}/default` | RefData.Read | Varsayılan değer ucu; arayüz `isDefault` alanını liste yanıtından alıyor. |
+| ReferenceData | GET | `/api/reference-data/{typeCode}/default` | Oturum (izin yok) | Varsayılan değer ucu; arayüz `isDefault` alanını liste yanıtından alıyor. |
 | Students | GET | `/api/students/{id}/campuses` | Students.Read | Alt kayıtlar öğrenci detay yanıtında zaten geliyor (tanı/gelişim profili/kampüs/veli); ayrı çağrı gereksiz. |
 | Students | GET | `/api/students/{id}/developmental-profiles` | Students.Read | Alt kayıtlar öğrenci detay yanıtında zaten geliyor (tanı/gelişim profili/kampüs/veli); ayrı çağrı gereksiz. |
 | Students | GET | `/api/students/{id}/diagnoses` | Students.Read | Alt kayıtlar öğrenci detay yanıtında zaten geliyor (tanı/gelişim profili/kampüs/veli); ayrı çağrı gereksiz. |

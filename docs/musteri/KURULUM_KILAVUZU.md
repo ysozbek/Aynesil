@@ -781,7 +781,7 @@ Platform işlemleri dışında **her şey**. Kullanıcı açma, rol verme ve eğ
 
 | Hariç | İzinler | Neden |
 |---|---|---|
-| Kurum yönetimi | kullanıcı (`user:*`, `user:read` hariç), rol ve izin (`role:*`, `permission:*`), kurum (`corporation:*`), ayarlar (`settings:*`), entegrasyon, denetim kaydı (`audit:*`), menü (`menu:*`), referans veri (`ref_data:*`), kampüs ekleme/düzenleme/silme (`campus:create/update/delete`), bildirim tetikleyicileri (`notification_trigger:manage`) | Yönetici işi |
+| Kurum yönetimi | kullanıcı (`user:*`, `user:read` hariç), rol ve izin (`role:*`, `permission:*`), kurum (`corporation:*`), ayarlar (`settings:*`), entegrasyon, denetim kaydı (`audit:*`), menü (`menu:*`), referans veri yönetimi (`ref_data:*`; formlardaki açılır listeler bu izni istemez, her oturum okuyabilir), kampüs ekleme/düzenleme/silme (`campus:create/update/delete`), bildirim tetikleyicileri (`notification_trigger:manage`) | Yönetici işi |
 | Finans | `finance`, `finance_payment`, `finance_report`, `invoice`, `refund`, `credit_ledger`, `package_definition`, `student_package`, `scholarship`, `promotion`, `discount` | Muhasebe işi |
 | Rapor ve KPI yönetimi | `report:*`, `kpi_snapshot:*`, `kpi:manage` | |
 | Başkasının kaydını değiştirme, ana kayıt silme | `session_note:delete`, `case_note:delete` (başkalarının notunu düzenleme/silme), `student:delete`, `guardian:delete`, `educator:delete` | Klinik kayıt ve ana kayıt güvenliği; yönetici yapar |
