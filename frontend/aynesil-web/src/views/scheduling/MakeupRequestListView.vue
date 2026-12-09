@@ -3,13 +3,13 @@ import { ref, reactive, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMakeupSessionStore } from '@/stores/makeupSession.store'
-import { useStudentStore } from '@/stores/student.store'
 import { usePermission } from '@/composables/usePermission'
 import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import FormModal from '@/components/shared/FormModal.vue'
+import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { schedulingService } from '@/services/scheduling.service'
@@ -20,7 +20,6 @@ import { Permissions } from '@/constants/permissions'
 const { t } = useI18n()
 const router = useRouter()
 const store = useMakeupSessionStore()
-const studentStore = useStudentStore()
 const { can } = usePermission()
 
 const query = reactive({
@@ -31,12 +30,7 @@ const query = reactive({
 })
 
 watch(() => [query.status, query.studentId, query.page], () => loadList())
-onMounted(async () => {
-  await loadList()
-  if (studentStore.list.items.length === 0) {
-    await studentStore.fetchList({ pageSize: 200 })
-  }
-})
+onMounted(loadList)
 
 async function loadList() {
   await store.fetchMakeupRequests({
@@ -74,6 +68,34 @@ const createForm = reactive({
   expiresOn: '',
 })
 const createError = ref('')
+
+// Kaçırılan seans: seçilen öğrencinin son 90 gündeki (bugüne kadar) seansları.
+const missedSessionOptions = ref<SessionListItemDto[]>([])
+const missedSessionsLoading = ref(false)
+let missedSeq = 0
+
+watch(() => createForm.studentId, async (studentId) => {
+  createForm.missedSessionId = ''
+  missedSessionOptions.value = []
+  if (!studentId) return
+  const seq = ++missedSeq
+  missedSessionsLoading.value = true
+  try {
+    const from = new Date()
+    from.setDate(from.getDate() - 90)
+    const res = await schedulingService.getStudentCalendar(studentId, {
+      from: startOfDayIso(toLocalDateString(from)),
+      to: endOfDayIso(toLocalDateString(new Date())),
+    })
+    if (seq === missedSeq && res.success && res.data) {
+      missedSessionOptions.value = [...res.data].sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+    }
+  } catch {
+    if (seq === missedSeq) missedSessionOptions.value = []
+  } finally {
+    if (seq === missedSeq) missedSessionsLoading.value = false
+  }
+})
 
 function openCreate() {
   createForm.studentId = query.studentId || ''
@@ -253,8 +275,8 @@ async function doReject() {
       :loading="store.loading"
       @row-click="(row) => router.push({ name: 'makeup-request-detail', params: { id: row.id } })"
     >
-      <template #cell-missedSessionId="{ value }">
-        <span class="font-mono text-xs text-muted-foreground">{{ value ? String(value).slice(0, 8) : '—' }}</span>
+      <template #cell-missedSessionId="{ row }">
+        <span class="text-xs text-muted-foreground">{{ row.missedSessionStartsAt ? formatDateTime(row.missedSessionStartsAt) : '—' }}</span>
       </template>
       <template #cell-expiresOn="{ value }">{{ formatDate(value) }}</template>
       <template #cell-requestedAt="{ value }">{{ formatDate(value) }}</template>
@@ -384,24 +406,23 @@ async function doReject() {
         </p>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('student.fullName') }} *</label>
-          <select
-            v-model="createForm.studentId"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="">{{ t('common.select') }}</option>
-            <option v-for="s in studentStore.list.items" :key="s.id" :value="s.id">
-              {{ s.fullName }}
-            </option>
-          </select>
+          <StudentPicker v-model="createForm.studentId" />
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('scheduling.makeup.missedSession') }}</label>
-          <input
+          <select
             v-model="createForm.missedSessionId"
-            type="text"
-            placeholder="UUID"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-          />
+            :disabled="!createForm.studentId || missedSessionsLoading"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
+          >
+            <option value="">
+              {{ !createForm.studentId ? t('scheduling.makeup.missedSessionPickStudent') : missedSessionsLoading ? t('common.loading') : missedSessionOptions.length ? t('common.select') : t('scheduling.makeup.noPastSessions') }}
+            </option>
+            <option v-for="s in missedSessionOptions" :key="s.id" :value="s.id">
+              {{ formatDateTime(s.startsAt) }} · {{ s.sessionTypeName ?? s.title ?? '—' }} · {{ t(`statusBadge.session.${s.status}`) }}
+            </option>
+          </select>
+          <p class="mt-1 text-xs text-muted-foreground">{{ t('scheduling.makeup.missedSessionHint') }}</p>
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('scheduling.makeup.expiresOn') }}</label>

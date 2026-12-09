@@ -10,6 +10,7 @@ import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
+import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { EducationPlanListItemDto } from '@/types/bep.types'
@@ -147,13 +148,9 @@ async function doDelete() {
         />
       </div>
 
-      <input
-        v-model="query.studentId"
-        type="text"
-        :placeholder="t('bep.studentName')"
-        @input="query.page = 1"
-        class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-      />
+      <div class="w-56">
+        <StudentPicker v-model="query.studentId" size="sm" @update:model-value="query.page = 1" />
+      </div>
 
       <select
         v-model="query.campusId"

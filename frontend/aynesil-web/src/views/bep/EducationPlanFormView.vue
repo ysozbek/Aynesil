@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useBepStore } from '@/stores/bep.store'
 import { useBranchStore } from '@/stores/branch.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import StudentPicker from '@/components/pickers/StudentPicker.vue'
+import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -128,13 +130,7 @@ async function submit() {
 
         <div v-if="!isEdit">
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.studentName') }} *</label>
-          <input
-            v-model="form.studentId"
-            type="text"
-            :placeholder="t('bep.studentName') + ' ID'"
-            class="w-full px-3 py-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-primary"
-            :class="errors.studentId ? 'border-red-400' : 'border-border'"
-          />
+          <StudentPicker v-model="form.studentId" :invalid="!!errors.studentId" />
           <p v-if="errors.studentId" class="mt-1 text-xs text-red-600">{{ errors.studentId }}</p>
         </div>
 
@@ -163,12 +159,7 @@ async function submit() {
 
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.preparedBy') }}</label>
-          <input
-            v-model="form.preparedBy"
-            type="text"
-            :placeholder="t('bep.preparedBy') + ' ID'"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"
-          />
+          <EducatorPicker v-model="form.preparedBy" />
         </div>
       </div>
 

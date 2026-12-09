@@ -125,13 +125,9 @@ function formatCurrency(val: number, currency = 'TRY'): string {
     </PageHeader>
 
     <div class="mb-4 flex items-center gap-3 flex-wrap">
-      <input
-        v-model="query.studentId"
-        type="text"
-        :placeholder="t('student.fullName') + ' ID'"
-        @input="query.page = 1"
-        class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-      />
+      <div class="w-56">
+        <StudentPicker v-model="query.studentId" size="sm" @update:model-value="query.page = 1" />
+      </div>
       <select v-model="query.status" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
         <option value="">{{ t('common.allStatuses') }}</option>
         <option value="draft">{{ t('statusBadge.invoice.draft') }}</option>

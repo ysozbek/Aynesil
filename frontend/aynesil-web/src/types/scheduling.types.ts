@@ -432,6 +432,8 @@ export interface MakeupRequestListItemDto {
   status: string
   requestedAt: string
   expiresOn?: string
+  /** Kaçırılan seansın başlangıcı (seans silinmiş ya da yoksa null). */
+  missedSessionStartsAt?: string | null
 }
 
 export interface MakeupRequestListQuery extends SortedPageQuery {

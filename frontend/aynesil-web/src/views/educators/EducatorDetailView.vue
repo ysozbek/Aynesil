@@ -8,6 +8,7 @@ import { useRefDataStore } from '@/stores/refdata.store'
 import { usePermission } from '@/composables/usePermission'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import FormModal from '@/components/shared/FormModal.vue'
+import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 import UserAccountLinkCard from '@/components/shared/UserAccountLinkCard.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type {
@@ -763,8 +764,8 @@ async function doUnlinkHierarchy() {
       <div class="space-y-4">
         <p v-if="hierarchyError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ hierarchyError }}</p>
         <div>
-          <label class="block text-sm font-medium text-foreground mb-1">{{ t('educator.hierarchy.supervisor') }} ID *</label>
-          <input v-model="hierarchyForm.supervisorId" type="text" placeholder="UUID" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <label class="block text-sm font-medium text-foreground mb-1">{{ t('educator.hierarchy.supervisor') }} *</label>
+          <EducatorPicker v-model="hierarchyForm.supervisorId" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('common.relationship') }}</label>

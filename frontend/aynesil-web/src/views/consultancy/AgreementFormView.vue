@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useConsultancyStore } from '@/stores/consultancy.store'
 import { useRefDataStore } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import ConsultancyPlanPicker, { type ConsultancyPlanOption } from '@/components/pickers/ConsultancyPlanPicker.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -21,7 +22,6 @@ const form = reactive({
   title: '',
   agreementTypeId: '',
   consultancyPlanId: (route.query.planId as string) ?? '',
-  institutionId: (route.query.institutionId as string) ?? '',
   startDate: '',
   endDate: '',
   description: '',
@@ -30,17 +30,20 @@ const form = reactive({
 const errors = reactive({
   title: '',
   consultancyPlanId: '',
-  institutionId: '',
 })
+
+// Kurum plandan gelir (backend sözleşmenin kurumunu planınkinden alır); yalnızca gösterilir.
+const planInstitutionName = ref('')
+function onPlanSelect(option: ConsultancyPlanOption | null) {
+  planInstitutionName.value = option?.institutionName ?? ''
+}
 
 function validate(): boolean {
   errors.title = ''
   errors.consultancyPlanId = ''
-  errors.institutionId = ''
   let valid = true
-  if (!form.title.trim()) { errors.title = 'Başlık zorunludur.'; valid = false }
-  if (!isEdit.value && !form.consultancyPlanId.trim()) { errors.consultancyPlanId = 'Danışmanlık planı zorunludur.'; valid = false }
-  if (!isEdit.value && !form.institutionId.trim()) { errors.institutionId = 'Kurum zorunludur.'; valid = false }
+  if (!form.title.trim()) { errors.title = t('validation.required', { field: t('consultancyContract.fields.title') }); valid = false }
+  if (!isEdit.value && !form.consultancyPlanId) { errors.consultancyPlanId = t('validation.required', { field: t('consultancyContract.fields.plan') }); valid = false }
   return valid
 }
 
@@ -63,7 +66,6 @@ async function handleSubmit() {
     } else {
       const result = await store.createAgreement({
         consultancyPlanId: form.consultancyPlanId,
-        institutionId: form.institutionId,
         agreementTypeId: form.agreementTypeId || undefined,
         title: form.title,
         description: form.description || undefined,
@@ -127,25 +129,19 @@ onMounted(async () => {
           </select>
         </div>
         <div v-if="!isEdit">
-          <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.plan') }} ID *</label>
-          <input
+          <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.plan') }} *</label>
+          <ConsultancyPlanPicker
             v-model="form.consultancyPlanId"
-            type="text"
-            required
-            :placeholder="t('consultancyContract.form.planIdPlaceholder')"
-            :class="['w-full h-10 px-3 text-sm rounded-lg border bg-transparent', errors.consultancyPlanId ? 'border-red-500' : 'border-border']"
+            :invalid="!!errors.consultancyPlanId"
+            @select="onPlanSelect"
           />
           <p v-if="errors.consultancyPlanId" class="text-xs text-red-600 mt-1">{{ errors.consultancyPlanId }}</p>
         </div>
         <div v-if="!isEdit">
-          <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.institution') }} ID *</label>
-          <input
-            v-model="form.institutionId"
-            type="text"
-            required
-            :class="['w-full h-10 px-3 text-sm rounded-lg border bg-transparent', errors.institutionId ? 'border-red-500' : 'border-border']"
-          />
-          <p v-if="errors.institutionId" class="text-xs text-red-600 mt-1">{{ errors.institutionId }}</p>
+          <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.institution') }}</label>
+          <div class="w-full h-10 px-3 flex items-center text-sm rounded-lg border border-border bg-muted/40 text-muted-foreground">
+            {{ planInstitutionName || t('consultancyContract.form.institutionFromPlan') }}
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.startDate') }}</label>

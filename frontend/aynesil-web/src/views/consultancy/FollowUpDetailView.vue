@@ -156,7 +156,7 @@ onMounted(() => {
               </div>
               <div>
                 <dt class="text-muted-foreground mb-0.5">{{ t('followUp.assignedTo') }}</dt>
-                <dd class="font-medium text-foreground">{{ followUp.assignedTo ?? '—' }}</dd>
+                <dd class="font-medium text-foreground">{{ followUp.assignedToName ?? '—' }}</dd>
               </div>
               <div v-if="followUp.description" class="sm:col-span-2">
                 <dt class="text-muted-foreground mb-0.5">{{ t('followUp.fields.description') }}</dt>

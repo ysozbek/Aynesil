@@ -74,6 +74,7 @@ const tr = {
     guardian: 'Veli adı, telefon veya e-posta yazın...',
     room: 'Oda adı yazın...',
     lead: 'Aday veya çocuk adı yazın...',
+    consultancyPlan: 'Plan adı yazın...',
     capacitySuffix: 'kişilik',
     selectStudentFirst: 'Görüntülemek için bir öğrenci seçin.',
   },
@@ -1403,6 +1404,9 @@ const tr = {
       pendingTitle: 'Bekleyen Telafi Talepleri',
       noPending: 'Bekleyen talep yok.',
       missedSession: 'Kaçırılan Seans',
+      missedSessionPickStudent: 'Önce öğrenci seçin',
+      missedSessionHint: 'Öğrencinin son 90 gündeki seansları listelenir. Boş bırakılabilir.',
+      noPastSessions: 'Son 90 günde seans yok',
       expiresOn: 'Son Tarihi',
       requestedAt: 'Talep Tarihi',
       approve: 'Onayla',
@@ -2670,7 +2674,7 @@ const tr = {
     form: {
       newTitle: 'Yeni Danışmanlık Sözleşmesi',
       editTitle: 'Sözleşme Düzenle',
-      planIdPlaceholder: 'Danışmanlık planı ID...',
+      institutionFromPlan: 'Plan seçilince dolar',
     },
   },
 

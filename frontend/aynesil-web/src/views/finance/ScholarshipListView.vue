@@ -7,6 +7,7 @@ import { usePermission } from '@/composables/usePermission'
 import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { ScholarshipListItemDto, ScholarshipDto } from '@/types/finance.types'
 import type { PaginatedResult as PR } from '@/types/api.types'
@@ -198,13 +199,9 @@ function formatDate(val: unknown): string {
     </PageHeader>
 
     <div class="mb-4 flex items-center gap-3">
-      <input
-        v-model="query.studentId"
-        type="text"
-        :placeholder="t('student.fullName') + ' ID'"
-        @input="query.page = 1"
-        class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
-      />
+      <div class="w-56">
+        <StudentPicker v-model="query.studentId" size="sm" @update:model-value="query.page = 1" />
+      </div>
       <select v-model="query.scholarshipTypeId" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
         <option value="">{{ t('finance.scholarship.allTypes') }}</option>
         <option v-for="st in scholarshipTypes" :key="st.id" :value="st.id">{{ st.label }}</option>
@@ -307,7 +304,7 @@ function formatDate(val: unknown): string {
       <div class="bg-card rounded-xl shadow-xl p-6 w-full max-w-lg border border-border">
         <h3 class="font-semibold mb-4">{{ t('finance.scholarship.create') }}</h3>
         <div class="space-y-3">
-          <div><label class="block text-sm font-medium mb-1">{{ t('student.fullName') }} ID *</label><input v-model="formData.studentId" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
+          <div><label class="block text-sm font-medium mb-1">{{ t('student.fullName') }} *</label><StudentPicker v-model="formData.studentId" /></div>
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.type') }} *</label>
             <select v-model="formData.scholarshipTypeId" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none">

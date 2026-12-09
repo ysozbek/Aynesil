@@ -9,6 +9,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import FormModal from '@/components/shared/FormModal.vue'
+import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { FollowUpActivityListItemDto, FollowUpListQuery } from '@/types/consultancy.types'
@@ -197,8 +198,8 @@ onMounted(doFetch)
           {{ value ?? '—' }}
         </span>
       </template>
-      <template #cell-assignedTo="{ value }">
-        <span class="text-muted-foreground text-xs">{{ value ?? '—' }}</span>
+      <template #cell-assignedTo="{ row }">
+        <span class="text-muted-foreground text-xs">{{ row.assignedToName ?? '—' }}</span>
       </template>
       <template #cell-status="{ value }">
         <StatusBadge entity="consultancyFollowUp" :status="String(value)" />
@@ -265,8 +266,8 @@ onMounted(doFetch)
           <input v-model="createForm.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.assignedTo') }} ID</label>
-          <input v-model="createForm.assignedTo" type="text" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.assignedTo') }}</label>
+          <EducatorPicker v-model="createForm.assignedTo" />
         </div>
       </div>
     </FormModal>

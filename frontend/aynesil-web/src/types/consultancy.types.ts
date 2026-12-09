@@ -205,6 +205,8 @@ export interface FollowUpActivityListItemDto {
   title: string
   dueDate?: string
   assignedTo?: string
+  /** Atanan eğitimcinin adı. */
+  assignedToName?: string | null
   status: string
   completedAt?: string
   createdAt: string
@@ -229,6 +231,8 @@ export interface FollowUpActivityDto {
   createdAt: string
   updatedAt: string
   rowVersion: number
+  /** Atanan eğitimcinin adı. */
+  assignedToName?: string | null
 }
 
 // ── Agreement Summary & Open Follow-up Report DTOs ────────────────────────────
@@ -419,7 +423,6 @@ export interface AddObservationPayload {
 
 export interface CreateAgreementPayload {
   consultancyPlanId: string
-  institutionId: string
   agreementTypeId?: string
   title: string
   description?: string
