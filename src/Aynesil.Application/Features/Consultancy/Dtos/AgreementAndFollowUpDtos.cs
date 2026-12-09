@@ -58,7 +58,8 @@ public record FollowUpActivityListItemDto(
     Guid? AssignedTo,
     string Status,
     DateTimeOffset? CompletedAt,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? AssignedToName);
 
 public record FollowUpActivityDto(
     Guid Id,
@@ -78,7 +79,8 @@ public record FollowUpActivityDto(
     string? Notes,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    int RowVersion);
+    int RowVersion,
+    string? AssignedToName);
 
 // ── Reporting DTOs ─────────────────────────────────────────────────────────────
 

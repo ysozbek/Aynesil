@@ -96,6 +96,9 @@ public sealed class CreateFollowUpActivityCommandHandler
             join v in db.SchoolVisits.AsNoTracking()
                 on a.SchoolVisitId equals v.Id into visitGrp
             from v in visitGrp.DefaultIfEmpty()
+            join e in db.Educators.AsNoTracking()
+                on a.AssignedTo equals (Guid?)e.Id into eduGrp
+            from e in eduGrp.DefaultIfEmpty()
             select new FollowUpActivityDto(
                 a.Id, a.CorporationId,
                 a.ConsultancyPlanId, p != null ? p.Name : null,
@@ -103,7 +106,8 @@ public sealed class CreateFollowUpActivityCommandHandler
                 a.ObservationRecordId,
                 a.Title, a.Description, a.DueDate, a.AssignedTo,
                 a.Status, a.CompletedAt, a.CompletedBy, a.Notes,
-                a.CreatedAt, a.UpdatedAt, a.RowVersion)
+                a.CreatedAt, a.UpdatedAt, a.RowVersion,
+                e != null ? e.FirstName + " " + e.LastName : null)
         ).FirstOrDefaultAsync(ct);
 }
 

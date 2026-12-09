@@ -233,7 +233,8 @@ public record MakeupRequestListItemDto(
     Guid? MissedSessionId,
     string Status,
     DateTimeOffset RequestedAt,
-    DateOnly? ExpiresOn);
+    DateOnly? ExpiresOn,
+    DateTimeOffset? MissedSessionStartsAt);
 
 // ── Conflict DTOs ─────────────────────────────────────────────────────────────
 

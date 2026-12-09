@@ -43,7 +43,10 @@ public sealed class GetMakeupRequestsQueryHandler
             from m in q
             join s in _db.Students.AsNoTracking()
                 on m.StudentId equals s.Id
-            select new { m, s };
+            join ms in _db.Sessions.AsNoTracking()
+                on m.MissedSessionId equals (Guid?)ms.Id into missed
+            from ms in missed.DefaultIfEmpty()
+            select new { m, s, MissedStartsAt = ms == null ? (DateTimeOffset?)null : ms.StartsAt };
 
         var sorted = req.SortBy?.ToLower() switch
         {
@@ -60,7 +63,7 @@ public sealed class GetMakeupRequestsQueryHandler
                 x.m.Id, x.m.StudentId,
                 x.s.FirstName + " " + x.s.LastName,
                 x.m.MissedSessionId, x.m.Status,
-                x.m.RequestedAt, x.m.ExpiresOn))
+                x.m.RequestedAt, x.m.ExpiresOn, x.MissedStartsAt))
             .ToListAsync(ct);
         return PaginatedResult<MakeupRequestListItemDto>.Create(items, total, req.Page, req.PageSize);
     }

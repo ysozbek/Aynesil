@@ -90,7 +90,10 @@ public sealed class GetFollowUpActivitiesQueryHandler
             join v in _db.SchoolVisits.AsNoTracking()
                 on a.SchoolVisitId equals v.Id into visitGrp
             from v in visitGrp.DefaultIfEmpty()
-            select new { a, p, v };
+            join e in _db.Educators.AsNoTracking()
+                on a.AssignedTo equals (Guid?)e.Id into eduGrp
+            from e in eduGrp.DefaultIfEmpty()
+            select new { a, p, v, AssignedToName = e != null ? e.FirstName + " " + e.LastName : null };
 
         var sortedQ = req.SortBy?.ToLowerInvariant() switch
         {
@@ -109,7 +112,7 @@ public sealed class GetFollowUpActivitiesQueryHandler
                 x.a.SchoolVisitId, x.v != null ? x.v.VisitDate : (DateOnly?)null,
                 x.a.ObservationRecordId,
                 x.a.Title, x.a.DueDate, x.a.AssignedTo,
-                x.a.Status, x.a.CompletedAt, x.a.CreatedAt))
+                x.a.Status, x.a.CompletedAt, x.a.CreatedAt, x.AssignedToName))
             .ToListAsync(ct);
         return PaginatedResult<FollowUpActivityListItemDto>.Create(items, total, req.Page, req.PageSize);
     }
