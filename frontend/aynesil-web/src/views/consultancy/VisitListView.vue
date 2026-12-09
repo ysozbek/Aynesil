@@ -3,6 +3,7 @@ import { SchoolVisitStatus } from '@/constants/statuses'
 import { computed, reactive, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { toLocalDateString } from '@/utils/datetime'
 import { useConsultancyStore } from '@/stores/consultancy.store'
 import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
@@ -29,14 +30,14 @@ const filters = reactive<VisitListQuery>({
   dateTo: '',
   consultancyPlanId: (route.query.planId as string) || '',
 })
-const createForm = reactive({ institutionId: '', consultancyPlanId: '', visitDate: '', purpose: '' })
+const createForm = reactive({ institutionId: '', consultancyPlanId: '', visitDate: toLocalDateString(), purpose: '' })
 const createError = ref('')
 const institutionPlans = computed(() =>
   consultancyStore.plans.items.filter((p) => p.institutionId === createForm.institutionId && p.status === 'active'),
 )
 
 async function openCreate() {
-  Object.assign(createForm, { institutionId: '', consultancyPlanId: '', visitDate: '', purpose: '' })
+  Object.assign(createForm, { institutionId: '', consultancyPlanId: '', visitDate: toLocalDateString(), purpose: '' })
   createError.value = ''
   showCreateModal.value = true
   await Promise.all([

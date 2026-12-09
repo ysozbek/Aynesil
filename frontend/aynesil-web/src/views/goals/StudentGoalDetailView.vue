@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { toLocalDateString } from '@/utils/datetime'
 import { useGoalStore } from '@/stores/goal.store'
 import { usePermission } from '@/composables/usePermission'
 import FormModal from '@/components/shared/FormModal.vue'
@@ -80,7 +81,7 @@ const progressForm = ref({ measuredOn: '', measuredValue: '', percentComplete: '
 const progressError = ref('')
 
 function openProgressModal() {
-  progressForm.value = { measuredOn: '', measuredValue: '', percentComplete: '', trend: '', note: '' }
+  progressForm.value = { measuredOn: toLocalDateString(), measuredValue: '', percentComplete: '', trend: '', note: '' }
   progressError.value = ''
   showProgressModal.value = true
 }

@@ -2,6 +2,7 @@
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { toLocalDateString } from '@/utils/datetime'
 import { useConsultancyStore } from '@/stores/consultancy.store'
 import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
@@ -25,7 +26,7 @@ const showSignModal = ref(false)
 const showExpireConfirm = ref(false)
 const showCancelConfirm = ref(false)
 const showDeleteConfirm = ref(false)
-const signForm = reactive({ signedByName: '', signedDate: '' })
+const signForm = reactive({ signedByName: '', signedDate: toLocalDateString() })
 
 function formatDate(dt: string) {
   return new Date(dt).toLocaleString('tr-TR')
@@ -43,7 +44,7 @@ async function doSign() {
     rowVersion: agreement.value.rowVersion,
   })
   showSignModal.value = false
-  Object.assign(signForm, { signedByName: '', signedDate: '' })
+  Object.assign(signForm, { signedByName: '', signedDate: toLocalDateString() })
 }
 
 async function doExpire() {

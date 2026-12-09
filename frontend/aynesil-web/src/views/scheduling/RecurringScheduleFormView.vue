@@ -69,7 +69,7 @@ const form = reactive({
   byWeekday: [] as number[],
   startTime: '09:00',
   durationMinutes: 45,
-  rangeStart: '',
+  rangeStart: toLocalDateString(),
   rangeEnd: '',
   maxOccurrences: '' as string | number,
 })

@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { toLocalDateString } from '@/utils/datetime'
 import { useBepStore } from '@/stores/bep.store'
 import { usePermission } from '@/composables/usePermission'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
@@ -218,7 +219,7 @@ const reviewForm = ref({ reviewedOn: '', reviewerId: '', summary: '', outcome: '
 const reviewError = ref('')
 
 function openReviewModal() {
-  reviewForm.value = { reviewedOn: '', reviewerId: '', summary: '', outcome: '' }
+  reviewForm.value = { reviewedOn: toLocalDateString(), reviewerId: '', summary: '', outcome: '' }
   reviewError.value = ''
   showReviewModal.value = true
 }

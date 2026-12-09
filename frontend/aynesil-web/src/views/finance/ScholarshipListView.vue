@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toLocalDateString } from '@/utils/datetime'
 import { financeService } from '@/services/finance.service'
 import { useRefDataStore } from '@/stores/refdata.store'
 import { usePermission } from '@/composables/usePermission'
@@ -34,7 +35,7 @@ const query = reactive({
 const showForm = ref(false)
 const formData = reactive({
   studentId: '', scholarshipTypeId: '', percentage: '' as string | number,
-  amount: '' as string | number, validFrom: '', validTo: '', note: '',
+  amount: '' as string | number, validFrom: toLocalDateString(), validTo: '', note: '',
 })
 
 watch(() => [query.studentId, query.scholarshipTypeId, query.page], () => loadList())
