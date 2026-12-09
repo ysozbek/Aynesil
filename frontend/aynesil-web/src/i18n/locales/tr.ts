@@ -1172,6 +1172,12 @@ const tr = {
       reviewedOn: 'İnceleme Tarihi',
       summary: 'Özet',
       outcome: 'Sonuç',
+      // db/layer2_sped/05_education.sql: education_plan_review.outcome check
+      outcomes: {
+        on_track: 'Planlandığı gibi ilerliyor',
+        needs_revision: 'Revizyon gerekiyor',
+        met: 'Hedefe ulaşıldı',
+      },
     },
     revision: {
       changeSummary: 'Değişiklik Özeti',

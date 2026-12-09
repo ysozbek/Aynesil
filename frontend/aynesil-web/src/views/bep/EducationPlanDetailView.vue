@@ -13,7 +13,7 @@ import type { EducationPlanGoalDto } from '@/types/bep.types'
 import type { StudentGoalListItemDto } from '@/types/goal.types'
 import { Permissions } from '@/constants/permissions'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useBepStore()
@@ -213,6 +213,7 @@ async function moveGoal(goals: EducationPlanGoalDto[], index: number, direction:
 
 // ── Add review modal ──────────────────────────────────────────────────────────
 const showReviewModal = ref(false)
+const reviewOutcomes = ['on_track', 'needs_revision', 'met'] as const
 const reviewForm = ref({ reviewedOn: '', reviewerId: '', summary: '', outcome: '' })
 const reviewError = ref('')
 
@@ -620,7 +621,7 @@ async function doAddReview() {
                 <p class="text-xs text-muted-foreground mt-0.5">{{ formatDate(review.reviewedOn) }}</p>
               </div>
               <span v-if="review.outcome" class="px-2 py-0.5 rounded-full text-xs font-medium bg-accent text-foreground">
-                {{ review.outcome }}
+                {{ te(`bep.review.outcomes.${review.outcome}`) ? t(`bep.review.outcomes.${review.outcome}`) : review.outcome }}
               </span>
             </div>
             <p v-if="review.summary" class="mt-2 text-sm text-muted-foreground">{{ review.summary }}</p>
@@ -798,7 +799,10 @@ async function doAddReview() {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.review.outcome') }}</label>
-          <input v-model="reviewForm.outcome" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <select v-model="reviewForm.outcome" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
+            <option value="">{{ t('common.select') }}</option>
+            <option v-for="o in reviewOutcomes" :key="o" :value="o">{{ t(`bep.review.outcomes.${o}`) }}</option>
+          </select>
         </div>
       </div>
     </FormModal>
