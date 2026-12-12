@@ -9,6 +9,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type { InvoiceListItemDto } from '@/types/finance.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -134,7 +135,7 @@ async function submit() {
 
         <div>
           <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('finance.payment.paidAt') }}</label>
-          <input v-model="form.paidAt" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="form.paidAt" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
 
         <div class="flex justify-end gap-3 pt-2">

@@ -24,6 +24,7 @@ import { toLocalDateString } from '@/utils/datetime'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['EMPLOYMENT_TYPE'])
 
@@ -686,7 +687,7 @@ async function doUnlinkHierarchy() {
         <p class="text-sm text-muted-foreground">{{ t('educator.hierarchy.endHint') }}</p>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('educator.hierarchy.endDate') }} *</label>
-          <input v-model="endHierarchyDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="endHierarchyDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>
@@ -727,11 +728,11 @@ async function doUnlinkHierarchy() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('educator.certification.issuedOn') }}</label>
-            <input v-model="certForm.issuedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="certForm.issuedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('educator.certification.expiresOn') }}</label>
-            <input v-model="certForm.expiresOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="certForm.expiresOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
       </div>
@@ -750,7 +751,7 @@ async function doUnlinkHierarchy() {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('common.startDate') }}</label>
-          <input v-model="campusForm.activeFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="campusForm.activeFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
         <label class="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" v-model="campusForm.isPrimary" class="rounded border-border" />

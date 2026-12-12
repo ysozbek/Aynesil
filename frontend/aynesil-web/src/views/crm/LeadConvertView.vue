@@ -28,6 +28,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -250,7 +251,7 @@ const inputClass = 'w-full h-9 px-3 text-sm rounded-lg border border-border bg-t
               </div>
               <div>
                 <label class="block text-sm font-medium text-foreground mb-1">{{ t('crm.lead.childBirthDate') }}</label>
-                <input v-model="student.birthDate" type="date" :class="inputClass" />
+                <DateInput v-model="student.birthDate" type="date" :class="inputClass" />
               </div>
             </div>
             <p class="text-xs text-muted-foreground">{{ t('crm.lead.convertStudentHint') }}</p>

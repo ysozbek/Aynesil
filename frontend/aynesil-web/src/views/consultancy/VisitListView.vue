@@ -14,6 +14,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { SchoolVisitListItemDto, VisitListQuery } from '@/types/consultancy.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -112,11 +113,11 @@ onMounted(doFetch)
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.from') }}</label>
-        <input v-model="filters.dateFrom" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
+        <DateInput v-model="filters.dateFrom" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.to') }}</label>
-        <input v-model="filters.dateTo" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
+        <DateInput v-model="filters.dateTo" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
       </div>
     </div>
 
@@ -172,7 +173,7 @@ onMounted(doFetch)
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancy.visit.fields.visitDate') }} *</label>
-          <input v-model="createForm.visitDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="createForm.visitDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancy.visit.fields.purpose') }}</label>

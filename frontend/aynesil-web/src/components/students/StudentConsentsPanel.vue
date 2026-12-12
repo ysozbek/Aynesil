@@ -23,6 +23,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import type { StudentGuardianDto } from '@/types/student.types'
 import type { ConsentTemplateListItemDto, StudentConsentListItemDto } from '@/types/legal.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const CAMERA_CONSENT = 'camera_viewing'
 
@@ -210,7 +211,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.consent.fields.validUntil') }}</label>
-          <input v-model="form.validUntil" type="date" :class="inputClass" />
+          <DateInput v-model="form.validUntil" type="date" :class="inputClass" />
         </div>
       </div>
     </FormModal>

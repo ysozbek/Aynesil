@@ -12,6 +12,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type { AcademicPeriodListItemDto } from '@/types/bep.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 // Akademik dönemler: liste, oluştur, düzenle, "güncel dönem yap", sil (kullanılmıyorsa ve güncel değilse).
 const { t } = useI18n()
@@ -202,11 +203,11 @@ onMounted(async () => {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.period.startDate') }} *</label>
-            <input v-model="form.startDate" type="date" :class="inputClass" />
+            <DateInput v-model="form.startDate" type="date" :class="inputClass" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.period.endDate') }} *</label>
-            <input v-model="form.endDate" type="date" :class="inputClass" />
+            <DateInput v-model="form.endDate" type="date" :class="inputClass" />
           </div>
         </div>
         <label v-if="!editTarget" class="flex items-center gap-2 text-sm">

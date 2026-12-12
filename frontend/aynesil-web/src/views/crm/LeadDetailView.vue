@@ -13,6 +13,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
 import { localInputToIso } from '@/utils/datetime'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -542,7 +543,7 @@ async function submitCompleteInterview() {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('crm.activity.followUpAt') }}</label>
-          <input v-model="activityForm.followUpAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="activityForm.followUpAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>
@@ -553,7 +554,7 @@ async function submitCompleteInterview() {
         <p v-if="rescheduleError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ rescheduleError }}</p>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('crm.interview.newScheduledAt') }} *</label>
-          <input v-model="rescheduleAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="rescheduleAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>
@@ -582,7 +583,7 @@ async function submitCompleteInterview() {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('crm.interview.scheduledAt') }}</label>
-          <input v-model="interviewForm.scheduledAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="interviewForm.scheduledAt" type="datetime-local" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>

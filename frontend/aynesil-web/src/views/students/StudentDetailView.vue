@@ -35,6 +35,7 @@ import StudentCampEnrollmentsSection from '@/components/students/StudentCampEnro
 import StudentCareTeamPanel from '@/components/students/StudentCareTeamPanel.vue'
 import { useModule } from '@/composables/useModule'
 import { Modules } from '@/constants/modules'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -1645,7 +1646,7 @@ function formatDateTime(val: string | null): string {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.medicalReport.reportDate') }}</label>
-            <input v-model="medicalForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="medicalForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.medicalReport.issuer') }}</label>
@@ -1687,7 +1688,7 @@ function formatDateTime(val: string | null): string {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.developmentReport.reportDate') }}</label>
-            <input v-model="devReportForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="devReportForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
         <div>
@@ -1726,7 +1727,7 @@ function formatDateTime(val: string | null): string {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.medicalReport.reportDate') }}</label>
-            <input v-model="extReportForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="extReportForm.reportDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
         <div>
@@ -1777,7 +1778,7 @@ function formatDateTime(val: string | null): string {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.diagnosis.diagnosedOn') }}</label>
-            <input v-model="diagnosisForm.diagnosedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="diagnosisForm.diagnosedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.diagnosis.diagnosedBy') }}</label>
@@ -1829,7 +1830,7 @@ function formatDateTime(val: string | null): string {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.developmentalProfile.assessedOn') }}</label>
-          <input v-model="profileForm.assessedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="profileForm.assessedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>
@@ -1850,7 +1851,7 @@ function formatDateTime(val: string | null): string {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.campus.enroll') }} {{ t('common.from') }}</label>
-          <input v-model="enrollForm.activeFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="enrollForm.activeFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
         <label class="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" v-model="enrollForm.isPrimary" class="rounded border-border" />
@@ -1872,7 +1873,7 @@ function formatDateTime(val: string | null): string {
         <p class="text-sm text-muted-foreground">{{ endCampusTarget?.campusName ?? '—' }}</p>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.campus.end') }} {{ t('common.date') }}</label>
-          <input
+          <DateInput
             v-model="endCampusForm.endDate"
             type="date"
             class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"
@@ -1894,7 +1895,7 @@ function formatDateTime(val: string | null): string {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.campus.transfer') }} {{ t('common.date') }}</label>
-          <input v-model="transferForm.transferDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="transferForm.transferDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>

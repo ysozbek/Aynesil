@@ -12,6 +12,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type { ProgramListItemDto, StudentProgramDto } from '@/types/program.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -354,7 +355,7 @@ async function submitEditSp() {
         <p v-if="endError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ endError }}</p>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('enrollment.endedOn') }}</label>
-          <input v-model="endForm.endedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="endForm.endedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('enrollment.terminationReason') }}</label>
@@ -376,11 +377,11 @@ async function submitEditSp() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('enrollment.startDate') }}</label>
-            <input v-model="assignForm.startDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="assignForm.startDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('enrollment.endDate') }}</label>
-            <input v-model="assignForm.endDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="assignForm.endDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
       </div>
@@ -426,7 +427,7 @@ async function submitEditSp() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('enrollment.startDate') }}</label>
-            <input
+            <DateInput
               v-model="editSpForm.startDate"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"
@@ -434,7 +435,7 @@ async function submitEditSp() {
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('enrollment.endDate') }}</label>
-            <input
+            <DateInput
               v-model="editSpForm.endDate"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"

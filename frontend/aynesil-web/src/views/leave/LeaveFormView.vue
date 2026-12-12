@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useEducatorStore } from '@/stores/educator.store'
 import { useRefDataStore, type RefValueItem } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -143,11 +144,11 @@ onMounted(async () => {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('leave.fields.startsAt') }} *</label>
-          <input v-model="form.startsAt" type="datetime-local" required class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.startsAt" type="datetime-local" required class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('leave.fields.endsAt') }} *</label>
-          <input v-model="form.endsAt" type="datetime-local" required class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.endsAt" type="datetime-local" required class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div v-if="form.unit === 'hour'">
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('leave.fields.quantity') }}</label>

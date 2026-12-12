@@ -9,6 +9,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { Modules } from '@/constants/modules'
 import type { PermissionCode } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 type TabKey = 'agreements' | 'institutions' | 'outcomes' | 'visitHistory'
 
@@ -108,11 +109,11 @@ const showInstitutionFilter = computed(() => active.value !== 'institutions')
       <template v-if="active === 'visitHistory'">
         <div>
           <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.from') }}</label>
-          <input v-model="filters.dateFrom" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="load" />
+          <DateInput v-model="filters.dateFrom" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="load" />
         </div>
         <div>
           <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.to') }}</label>
-          <input v-model="filters.dateTo" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="load" />
+          <DateInput v-model="filters.dateTo" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="load" />
         </div>
       </template>
     </div>

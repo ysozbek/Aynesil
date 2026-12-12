@@ -26,6 +26,7 @@ import type {
   EducatorRole,
   RecurringScheduleEducator,
 } from '@/types/scheduling.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -456,7 +457,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.startTime') }} <span class="text-red-500">*</span></label>
-            <input v-model="form.startTime" type="time" :class="[inputClass, errors.startTime ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.startTime" type="time" :class="[inputClass, errors.startTime ? 'border-red-400' : 'border-border']" />
           </div>
           <div v-if="form.programServiceId">
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.session.unitCount') }} <span class="text-red-500">*</span></label>
@@ -472,11 +473,11 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.from') }} <span class="text-red-500">*</span></label>
-            <input v-model="form.rangeStart" type="date" :class="[inputClass, errors.rangeStart ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.rangeStart" type="date" :class="[inputClass, errors.rangeStart ? 'border-red-400' : 'border-border']" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.to') }}</label>
-            <input v-model="form.rangeEnd" type="date" :class="[inputClass, errors.rangeEnd ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.rangeEnd" type="date" :class="[inputClass, errors.rangeEnd ? 'border-red-400' : 'border-border']" />
             <p v-if="errors.rangeEnd" class="text-xs text-red-500 mt-1">{{ errors.rangeEnd }}</p>
           </div>
         </div>

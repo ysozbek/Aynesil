@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useMeetingStore } from '@/stores/meeting.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import { localInputToIso, isoToLocalInput } from '@/utils/datetime'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -120,11 +121,11 @@ onMounted(async () => {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('meeting.fields.scheduledAt') }}</label>
-          <input v-model="form.scheduledAt" type="datetime-local" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.scheduledAt" type="datetime-local" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('meeting.fields.endsAt') }}</label>
-          <input v-model="form.endsAt" type="datetime-local" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.endsAt" type="datetime-local" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
       </div>
 

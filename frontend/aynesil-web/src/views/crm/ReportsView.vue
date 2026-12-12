@@ -8,6 +8,7 @@ import { useBranchStore } from '@/stores/branch.store'
 import { leadService } from '@/services/lead.service'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import type { ConversionReportDto } from '@/types/crm.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const branchStore = useBranchStore()
@@ -61,12 +62,12 @@ function barWidth(rate: number): string {
     <div class="mb-6 flex items-center gap-3 flex-wrap">
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('crm.reports.from') }}</label>
-        <input v-model="filters.from" type="date"
+        <DateInput v-model="filters.from" type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('crm.reports.to') }}</label>
-        <input v-model="filters.to" type="date"
+        <DateInput v-model="filters.to" type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
       </div>
       <div>

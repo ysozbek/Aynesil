@@ -11,6 +11,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import type { EducatorPerformanceSnapshotListItemDto, SnapshotListQuery } from '@/types/kpi.types'
 import { toLocalDateString } from '@/utils/datetime'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const kpiStore = useKpiStore()
@@ -95,7 +96,7 @@ onMounted(doFetch)
     <div class="mb-4 flex flex-wrap items-end gap-3">
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('kpi.fields.periodStart') }}</label>
-        <input
+        <DateInput
           v-model="filters.periodStart"
           type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent"
@@ -104,7 +105,7 @@ onMounted(doFetch)
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('kpi.fields.periodEnd') }}</label>
-        <input
+        <DateInput
           v-model="filters.periodEnd"
           type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent"

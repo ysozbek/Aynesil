@@ -16,6 +16,7 @@ import type { SessionListItemDto } from '@/types/scheduling.types'
 import { dateRangeToIso } from '@/utils/datetime'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -154,13 +155,13 @@ async function doDelete() {
         <option v-for="st in sessionTypes" :key="st.id" :value="st.id">{{ st.label }}</option>
       </select>
 
-      <input
+      <DateInput
         v-model="query.from"
         type="date"
         @change="query.page = 1"
         class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
       />
-      <input
+      <DateInput
         v-model="query.to"
         type="date"
         @change="query.page = 1"

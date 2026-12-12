@@ -14,6 +14,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { FollowUpActivityListItemDto, FollowUpListQuery } from '@/types/consultancy.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -263,7 +264,7 @@ onMounted(doFetch)
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.dueDate') }}</label>
-          <input v-model="createForm.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="createForm.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.assignedTo') }}</label>

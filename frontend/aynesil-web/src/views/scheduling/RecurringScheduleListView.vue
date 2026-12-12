@@ -16,6 +16,7 @@ import type { RecurringScheduleListItemDto } from '@/types/scheduling.types'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { toLocalDateString, localInputToIso } from '@/utils/datetime'
+import DateInput from '@/components/shared/DateInput.vue'
 
 /** Default window = today → +30 days, in ISO YYYY-MM-DD. */
 function defaultWindow() {
@@ -385,12 +386,12 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-muted-foreground mb-1">{{ t('scheduling.recurring.from') }} *</label>
-              <input v-model="opForm.from" type="date" :class="[opInput, opErrors.from ? 'border-red-400' : 'border-border']" />
+              <DateInput v-model="opForm.from" type="date" :class="[opInput, opErrors.from ? 'border-red-400' : 'border-border']" />
               <p v-if="opErrors.from" class="mt-1 text-xs text-red-600">{{ opErrors.from }}</p>
             </div>
             <div>
               <label class="block text-xs text-muted-foreground mb-1">{{ t('scheduling.recurring.to') }} *</label>
-              <input v-model="opForm.to" type="date" :class="[opInput, opErrors.to ? 'border-red-400' : 'border-border']" />
+              <DateInput v-model="opForm.to" type="date" :class="[opInput, opErrors.to ? 'border-red-400' : 'border-border']" />
               <p v-if="opErrors.to" class="mt-1 text-xs text-red-600">{{ opErrors.to }}</p>
             </div>
           </div>
@@ -410,7 +411,7 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
           </div>
           <div>
             <label class="block text-xs text-muted-foreground mb-1">{{ t('scheduling.recurring.ops.fromDate') }} *</label>
-            <input v-model="opForm.from" type="date" :class="[opInput, opErrors.from ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="opForm.from" type="date" :class="[opInput, opErrors.from ? 'border-red-400' : 'border-border']" />
             <p v-if="opErrors.from" class="mt-1 text-xs text-red-600">{{ opErrors.from }}</p>
           </div>
         </template>
@@ -419,7 +420,7 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
           <p class="text-sm text-muted-foreground">{{ t('scheduling.recurring.ops.exceptionHint') }}</p>
           <div>
             <label class="block text-xs text-muted-foreground mb-1">{{ t('scheduling.recurring.ops.exceptionDate') }} *</label>
-            <input v-model="opForm.exceptionDate" type="date" :class="[opInput, opErrors.exceptionDate ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="opForm.exceptionDate" type="date" :class="[opInput, opErrors.exceptionDate ? 'border-red-400' : 'border-border']" />
             <p v-if="opErrors.exceptionDate" class="mt-1 text-xs text-red-600">{{ opErrors.exceptionDate }}</p>
           </div>
           <div>
@@ -432,7 +433,7 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
           </div>
           <div v-if="opForm.action === 'reschedule'">
             <label class="block text-xs text-muted-foreground mb-1">{{ t('scheduling.recurring.ops.newStart') }} *</label>
-            <input v-model="opForm.newStartAt" type="datetime-local" :class="[opInput, opErrors.newStartAt ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="opForm.newStartAt" type="datetime-local" :class="[opInput, opErrors.newStartAt ? 'border-red-400' : 'border-border']" />
             <p v-if="opErrors.newStartAt" class="mt-1 text-xs text-red-600">{{ opErrors.newStartAt }}</p>
           </div>
           <div>
@@ -459,7 +460,7 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
             <label class="block text-xs text-muted-foreground mb-1">
               {{ t('scheduling.recurring.from') }}
             </label>
-            <input
+            <DateInput
               v-model="generateWindow.windowStart"
               type="date"
               class="w-full h-9 px-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
@@ -469,7 +470,7 @@ const opInput = 'w-full h-9 px-2 text-sm rounded-lg border bg-transparent focus:
             <label class="block text-xs text-muted-foreground mb-1">
               {{ t('scheduling.recurring.to') }}
             </label>
-            <input
+            <DateInput
               v-model="generateWindow.windowEnd"
               type="date"
               class="w-full h-9 px-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"

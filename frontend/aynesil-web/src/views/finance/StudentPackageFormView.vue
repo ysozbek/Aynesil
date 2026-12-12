@@ -8,6 +8,7 @@ import { financeService } from '@/services/finance.service'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import type { StudentListItemDto } from '@/types/student.types'
 import type { PackageDefinitionListItemDto } from '@/types/finance.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -143,7 +144,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('finance.studentPackage.expiresOn') }}</label>
-            <input
+            <DateInput
               v-model="form.expiresOn"
               type="date"
               :min="today"

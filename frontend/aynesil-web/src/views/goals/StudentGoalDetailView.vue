@@ -8,6 +8,7 @@ import { usePermission } from '@/composables/usePermission'
 import FormModal from '@/components/shared/FormModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -365,7 +366,7 @@ async function submitProgress() {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('goal.studentGoal.achievedDate') }}</label>
-          <input v-model="statusForm.achievedDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+          <DateInput v-model="statusForm.achievedDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>
     </FormModal>
@@ -383,7 +384,7 @@ async function submitProgress() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('goal.progress.measuredOn') }} *</label>
-            <input v-model="progressForm.measuredOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="progressForm.measuredOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('goal.progress.measuredValue') }}</label>

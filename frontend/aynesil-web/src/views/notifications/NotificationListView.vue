@@ -22,11 +22,11 @@
       </div>
       <div>
         <label class="label label-text text-xs">{{ $t('notification.filter.from') }}</label>
-        <input v-model="filters.from" type="date" class="input input-sm input-bordered" @change="load(1)" />
+        <DateInput v-model="filters.from" type="date" class="input input-sm input-bordered" @change="load(1)" />
       </div>
       <div>
         <label class="label label-text text-xs">{{ $t('notification.filter.to') }}</label>
-        <input v-model="filters.to" type="date" class="input input-sm input-bordered" @change="load(1)" />
+        <DateInput v-model="filters.to" type="date" class="input input-sm input-bordered" @change="load(1)" />
       </div>
     </div>
 
@@ -91,6 +91,7 @@ import { useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notification.store'
 import { dateRangeToIso } from '@/utils/datetime'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 

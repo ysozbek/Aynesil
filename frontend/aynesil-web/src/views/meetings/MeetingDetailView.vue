@@ -12,6 +12,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { MeetingParticipantDto, MeetingOutcomeDto } from '@/types/meeting.types'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['MEETING_TYPE'])
 
@@ -379,7 +380,7 @@ onMounted(async () => {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('meeting.followUp.dueDate') }}</label>
-          <input v-model="followUpForm.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="followUpForm.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
       </div>
     </FormModal>

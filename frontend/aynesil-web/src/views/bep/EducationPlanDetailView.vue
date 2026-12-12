@@ -13,6 +13,7 @@ import { goalService } from '@/services/goal.service'
 import type { EducationPlanGoalDto } from '@/types/bep.types'
 import type { StudentGoalListItemDto } from '@/types/goal.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t, te } = useI18n()
 const route = useRoute()
@@ -787,7 +788,7 @@ async function doAddReview() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.review.reviewedOn') }} *</label>
-            <input v-model="reviewForm.reviewedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="reviewForm.reviewedOn" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.reviewer') }}</label>

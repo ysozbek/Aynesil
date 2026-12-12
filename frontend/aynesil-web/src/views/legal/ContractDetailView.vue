@@ -14,6 +14,7 @@ import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { templateRefLabel } from '@/utils/legalTemplate'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -297,11 +298,11 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.contract.fields.startsOn') }}</label>
-            <input v-model="editForm.startsOn" type="date" :class="inputClass" />
+            <DateInput v-model="editForm.startsOn" type="date" :class="inputClass" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.contract.fields.endsOn') }}</label>
-            <input v-model="editForm.endsOn" type="date" :class="inputClass" />
+            <DateInput v-model="editForm.endsOn" type="date" :class="inputClass" />
           </div>
         </div>
       </div>

@@ -13,6 +13,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { LeaveRequestListItemDto, LeaveRequestListQuery } from '@/types/leave.types'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['LEAVE_TYPE'])
 
@@ -124,11 +125,11 @@ onMounted(() => leaveStore.fetchLeaves(filters))
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.from') }}</label>
-        <input v-model="filters.from" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
+        <DateInput v-model="filters.from" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.to') }}</label>
-        <input v-model="filters.to" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
+        <DateInput v-model="filters.to" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="doFetch" />
       </div>
       <button
         @click="resetFilters"

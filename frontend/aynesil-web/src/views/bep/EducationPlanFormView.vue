@@ -7,6 +7,7 @@ import { useBranchStore } from '@/stores/branch.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -169,7 +170,7 @@ async function submit() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.effectiveFrom') }}</label>
-            <input
+            <DateInput
               v-model="form.effectiveFrom"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"
@@ -177,7 +178,7 @@ async function submit() {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('bep.effectiveTo') }}</label>
-            <input
+            <DateInput
               v-model="form.effectiveTo"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"

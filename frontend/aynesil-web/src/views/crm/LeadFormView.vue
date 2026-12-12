@@ -13,6 +13,7 @@ import { useRefDataStore } from '@/stores/refdata.store'
 import { useUserStore } from '@/stores/user.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -190,7 +191,7 @@ async function submit() {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('crm.lead.childBirthDate') }}</label>
-            <input v-model="form.childBirthDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="form.childBirthDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
       </div>

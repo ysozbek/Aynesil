@@ -17,6 +17,7 @@ import type { UserRoleDto } from '@/types/user.types'
 import type { LinkedEducator, LinkedGuardian } from '@/types/userAccountLink.types'
 import { userAccountLinkService } from '@/services/userAccountLink.service'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -371,11 +372,11 @@ function getBranchName(campusId?: string) {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('user.validFrom') }}</label>
-            <input v-model="assignForm.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="assignForm.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('user.validTo') }}</label>
-            <input v-model="assignForm.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="assignForm.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
       </div>

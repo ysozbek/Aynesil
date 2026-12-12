@@ -14,6 +14,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import type { CreditLedgerEntryDto, StudentPackageListItemDto } from '@/types/finance.types'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -186,8 +187,8 @@ function openAdjust() {
           <option :value="CreditEntryType.Adjustment">{{ t('statusBadge.creditEntry.adjustment') }}</option>
           <option :value="CreditEntryType.Expire">{{ t('statusBadge.creditEntry.expire') }}</option>
         </select>
-        <input v-model="query.from" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
-        <input v-model="query.to" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+        <DateInput v-model="query.from" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+        <DateInput v-model="query.to" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
       </div>
 
       <DataTable

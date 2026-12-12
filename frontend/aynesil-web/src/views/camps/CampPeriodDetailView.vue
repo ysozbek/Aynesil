@@ -21,6 +21,7 @@ import type {
   CampPeriodDto, CampEnrollmentListItemDto, CampActivityListItemDto,
   CampAttendanceDto, CampActivityParticipationDto,
 } from '@/types/camp.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -348,7 +349,7 @@ onMounted(async () => {
         <div class="flex flex-wrap items-end gap-3 mb-4">
           <div>
             <label :class="labelCls">{{ t('camp.attendance.date') }}</label>
-            <input v-model="attendanceDate" type="date" :min="period.startDate" :max="period.endDate" :class="inputCls" @change="loadAttendance" />
+            <DateInput v-model="attendanceDate" type="date" :min="period.startDate" :max="period.endDate" :class="inputCls" @change="loadAttendance" />
           </div>
           <button
             v-if="visible(Permissions.CampAttendance.Record)" type="button"
@@ -446,11 +447,11 @@ onMounted(async () => {
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.activity.fields.startsAt') }}</label>
-          <input v-model="activityForm.startsAt" type="datetime-local" :class="inputCls" />
+          <DateInput v-model="activityForm.startsAt" type="datetime-local" :class="inputCls" />
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.activity.fields.endsAt') }}</label>
-          <input v-model="activityForm.endsAt" type="datetime-local" :class="inputCls" />
+          <DateInput v-model="activityForm.endsAt" type="datetime-local" :class="inputCls" />
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.activity.fields.location') }}</label>

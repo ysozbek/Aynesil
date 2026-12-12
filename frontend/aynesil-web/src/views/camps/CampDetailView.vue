@@ -16,6 +16,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import type { CampPeriodListItemDto, CampEducatorDto } from '@/types/camp.types'
 import type { EducatorListItemDto } from '@/types/educator.types'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['CAMP_TYPE'])
 
@@ -299,11 +300,11 @@ onMounted(async () => {
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.fields.startDate') }} *</label>
-          <input v-model="periodForm.startDate" type="date" :class="inputCls" />
+          <DateInput v-model="periodForm.startDate" type="date" :class="inputCls" />
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.fields.endDate') }} *</label>
-          <input v-model="periodForm.endDate" type="date" :class="inputCls" />
+          <DateInput v-model="periodForm.endDate" type="date" :class="inputCls" />
         </div>
         <div>
           <label :class="labelCls">{{ t('camp.fields.capacity') }}</label>

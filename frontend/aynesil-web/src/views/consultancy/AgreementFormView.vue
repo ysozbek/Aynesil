@@ -6,6 +6,7 @@ import { useConsultancyStore } from '@/stores/consultancy.store'
 import { useRefDataStore } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import ConsultancyPlanPicker, { type ConsultancyPlanOption } from '@/components/pickers/ConsultancyPlanPicker.vue'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -145,11 +146,11 @@ onMounted(async () => {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.startDate') }}</label>
-          <input v-model="form.startDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.startDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.endDate') }}</label>
-          <input v-model="form.endDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.endDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.fields.description') }}</label>

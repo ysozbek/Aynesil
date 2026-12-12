@@ -16,6 +16,7 @@ import { schedulingService } from '@/services/scheduling.service'
 import { endOfDayIso, startOfDayIso, toLocalDateString } from '@/utils/datetime'
 import type { MakeupRequestListItemDto, SessionListItemDto } from '@/types/scheduling.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -439,7 +440,7 @@ async function doReject() {
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('scheduling.makeup.expiresOn') }}</label>
-          <input
+          <DateInput
             v-model="createForm.expiresOn"
             type="date"
             class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"

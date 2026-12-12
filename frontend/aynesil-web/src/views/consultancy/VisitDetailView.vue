@@ -15,6 +15,7 @@ import { Permissions } from '@/constants/permissions'
 import { Modules } from '@/constants/modules'
 import { SchoolVisitStatus } from '@/constants/statuses'
 import type { ObservationRecordDto } from '@/types/consultancy.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -401,7 +402,7 @@ async function deleteObs() {
         <p v-if="editError" class="text-sm text-red-600">{{ editError }}</p>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('consultancy.visit.fields.visitDate') }} *</label>
-          <input v-model="editForm.visitDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="editForm.visitDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">{{ t('consultancy.visit.fields.plan') }}</label>

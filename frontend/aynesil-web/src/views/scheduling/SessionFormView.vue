@@ -16,6 +16,7 @@ import type { RefValueItem } from '@/stores/refdata.store'
 import type { CampusListItemDto } from '@/types/campus.types'
 import type { StudentProgramListItemDto, ProgramServiceDto } from '@/types/program.types'
 import type { SessionDto } from '@/types/scheduling.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 // Hizmete bağlı seansın süresi elle girilmez (V67): bitiş = başlangıç + seans sayısı × hizmetin seans süresi.
 // Hizmetsiz seansta (değerlendirme, görüşme) bitiş elle girilir; böyle seans paketten hak düşmez.
@@ -309,7 +310,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
             <label class="block text-sm font-medium text-foreground mb-1.5">
               {{ t('scheduling.session.startsAt') }} <span class="text-red-500">*</span>
             </label>
-            <input
+            <DateInput
               v-model="form.startsAt"
               type="datetime-local"
               :class="[inputClass, errors.startsAt ? 'border-red-400' : 'border-border']"
@@ -337,7 +338,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
             <label class="block text-sm font-medium text-foreground mb-1.5">
               {{ t('scheduling.session.endsAt') }} <span class="text-red-500">*</span>
             </label>
-            <input
+            <DateInput
               v-model="form.endsAt"
               type="datetime-local"
               :class="[inputClass, errors.endsAt ? 'border-red-400' : 'border-border']"

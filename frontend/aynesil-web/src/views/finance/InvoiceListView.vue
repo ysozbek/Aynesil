@@ -14,6 +14,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import type { InvoiceListItemDto } from '@/types/finance.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -137,8 +138,8 @@ function formatCurrency(val: number, currency = 'TRY'): string {
         <option value="overdue">{{ t('statusBadge.invoice.overdue') }}</option>
         <option value="void">{{ t('statusBadge.invoice.void') }}</option>
       </select>
-      <input v-model="query.from" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
-      <input v-model="query.to" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+      <DateInput v-model="query.from" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+      <DateInput v-model="query.to" type="date" @change="query.page = 1" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
     </div>
 
     <DataTable
@@ -211,11 +212,11 @@ function formatCurrency(val: number, currency = 'TRY'): string {
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('finance.invoice.issueDate') }} *</label>
-            <input v-model="createForm.issueDate" type="date" :class="inputClass" />
+            <DateInput v-model="createForm.issueDate" type="date" :class="inputClass" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('finance.invoice.dueDate') }}</label>
-            <input v-model="createForm.dueDate" type="date" :class="inputClass" />
+            <DateInput v-model="createForm.dueDate" type="date" :class="inputClass" />
           </div>
         </div>
       </div>

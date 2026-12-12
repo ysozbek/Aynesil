@@ -7,6 +7,7 @@ import DataTable from '@/components/shared/DataTable.vue'
 import Pagination from '@/components/shared/Pagination.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { ViewingLogDto, ViewingLogQuery } from '@/types/camera.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const cameraStore = useCameraStore()
@@ -58,7 +59,7 @@ onMounted(() => cameraStore.fetchViewingLogs(filters))
     <div class="mb-4 flex flex-wrap items-end gap-3">
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.from') }}</label>
-        <input
+        <DateInput
           v-model="filters.from"
           type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent"
@@ -67,7 +68,7 @@ onMounted(() => cameraStore.fetchViewingLogs(filters))
       </div>
       <div>
         <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.to') }}</label>
-        <input
+        <DateInput
           v-model="filters.to"
           type="date"
           class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent"

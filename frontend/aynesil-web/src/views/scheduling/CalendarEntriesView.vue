@@ -14,6 +14,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import type { Column } from '@/components/shared/DataTable.vue'
 import type { CalendarEntryDto } from '@/types/scheduling.types'
 import type { CampusListItemDto } from '@/types/campus.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const store = useSchedulingStore()
@@ -284,24 +285,24 @@ const inputCls = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent focu
         <div v-if="form.isAllDay" class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('scheduling.calendarEntries.startDate') }} *</label>
-            <input v-model="form.startDate" type="date" :class="[inputCls, errors.startDate ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.startDate" type="date" :class="[inputCls, errors.startDate ? 'border-red-400' : 'border-border']" />
             <p v-if="errors.startDate" class="mt-1 text-xs text-red-600">{{ errors.startDate }}</p>
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('scheduling.calendarEntries.endDate') }} *</label>
-            <input v-model="form.endDate" type="date" :class="[inputCls, errors.endDate ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.endDate" type="date" :class="[inputCls, errors.endDate ? 'border-red-400' : 'border-border']" />
             <p v-if="errors.endDate" class="mt-1 text-xs text-red-600">{{ errors.endDate }}</p>
           </div>
         </div>
         <div v-else class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('scheduling.session.startsAt') }} *</label>
-            <input v-model="form.startsAt" type="datetime-local" :class="[inputCls, errors.startsAt ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.startsAt" type="datetime-local" :class="[inputCls, errors.startsAt ? 'border-red-400' : 'border-border']" />
             <p v-if="errors.startsAt" class="mt-1 text-xs text-red-600">{{ errors.startsAt }}</p>
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('scheduling.session.endsAt') }} *</label>
-            <input v-model="form.endsAt" type="datetime-local" :class="[inputCls, errors.endsAt ? 'border-red-400' : 'border-border']" />
+            <DateInput v-model="form.endsAt" type="datetime-local" :class="[inputCls, errors.endsAt ? 'border-red-400' : 'border-border']" />
             <p v-if="errors.endsAt" class="mt-1 text-xs text-red-600">{{ errors.endsAt }}</p>
           </div>
         </div>

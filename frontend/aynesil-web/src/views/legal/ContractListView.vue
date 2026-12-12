@@ -18,6 +18,7 @@ import type { ContractListQuery, ContractTemplateListItemDto, StudentContractLis
 import type { StudentGuardianDto } from '@/types/student.types'
 import { Permissions } from '@/constants/permissions'
 import { templateOptionLabel, templateRefLabel } from '@/utils/legalTemplate'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -248,11 +249,11 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.contract.fields.startsOn') }}</label>
-            <input v-model="createForm.startsOn" type="date" :class="inputClass" />
+            <DateInput v-model="createForm.startsOn" type="date" :class="inputClass" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.contract.fields.endsOn') }}</label>
-            <input v-model="createForm.endsOn" type="date" :class="inputClass" />
+            <DateInput v-model="createForm.endsOn" type="date" :class="inputClass" />
           </div>
         </div>
       </div>

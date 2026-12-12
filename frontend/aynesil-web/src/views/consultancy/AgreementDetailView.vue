@@ -12,6 +12,7 @@ import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['AGREEMENT_TYPE'])
 
@@ -267,7 +268,7 @@ onMounted(() => {
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('consultancyContract.signatureDate') }} *</label>
-          <input v-model="signForm.signedDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="signForm.signedDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
       </div>
     </FormModal>

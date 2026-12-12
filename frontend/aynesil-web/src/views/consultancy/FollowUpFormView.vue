@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useConsultancyStore } from '@/stores/consultancy.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -126,7 +127,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.dueDate') }}</label>
-          <input v-model="form.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
+          <DateInput v-model="form.dueDate" type="date" class="w-full h-10 px-3 text-sm rounded-lg border border-border bg-transparent" />
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('followUp.assignedTo') }}</label>

@@ -12,6 +12,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import { useRefDataStore } from '@/stores/refdata.store'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type { ConsentTemplateDto, ContractTemplateDto } from '@/types/legal.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 export type TemplateMode = 'create' | 'edit' | 'newVersion'
 export interface TemplateFormValue {
@@ -96,7 +97,7 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
         </div>
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('legal.template.fields.effectiveFrom') }}</label>
-          <input v-model="form.effectiveFrom" type="date" :class="inputClass" />
+          <DateInput v-model="form.effectiveFrom" type="date" :class="inputClass" />
         </div>
         <label v-if="kind === 'consent'" class="flex items-center gap-2 text-sm text-foreground mt-6">
           <input v-model="form.isMandatory" type="checkbox" :disabled="mode === 'newVersion'" />

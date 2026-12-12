@@ -12,6 +12,7 @@ import type { PromotionListItemDto } from '@/types/finance.types'
 import type { PaginatedResult } from '@/types/api.types'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const { can } = usePermission()
@@ -189,8 +190,8 @@ function formatDate(val: unknown): string {
           </div>
           <div><label class="block text-sm font-medium mb-1">{{ t('finance.promotion.maxRedemptions') }}</label><input v-model="formData.maxRedemptions" type="number" min="1" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validFrom') }}</label><input v-model="formData.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
-            <div><label class="block text-sm font-medium mb-1">{{ t('finance.promotion.validTo') }}</label><input v-model="formData.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
+            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validFrom') }}</label><DateInput v-model="formData.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
+            <div><label class="block text-sm font-medium mb-1">{{ t('finance.promotion.validTo') }}</label><DateInput v-model="formData.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-4">

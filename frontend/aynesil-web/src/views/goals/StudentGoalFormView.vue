@@ -11,6 +11,7 @@ import EntityPicker from '@/components/pickers/EntityPicker.vue'
 import type { PickerOption } from '@/components/pickers/types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import type { GoalTemplateListItemDto, StudentGoalListItemDto } from '@/types/goal.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -276,11 +277,11 @@ async function submit() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('goal.studentGoal.startDate') }}</label>
-            <input v-model="form.startDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="form.startDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('goal.studentGoal.targetDate') }}</label>
-            <input v-model="form.targetDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
+            <DateInput v-model="form.targetDate" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
       </div>

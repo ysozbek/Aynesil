@@ -18,6 +18,7 @@ import FormModal from '@/components/shared/FormModal.vue'
 import ConfirmModal from '@/components/shared/ConfirmModal.vue'
 import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
 import type { CareTeamAssignmentListItemDto } from '@/types/careTeam.types'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const props = defineProps<{ studentId: string }>()
 
@@ -233,11 +234,11 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border foc
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('careTeam.activeFrom') }} *</label>
-            <input v-model="form.activeFrom" type="date" :class="inputClass" />
+            <DateInput v-model="form.activeFrom" type="date" :class="inputClass" />
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('careTeam.activeTo') }}</label>
-            <input v-model="form.activeTo" type="date" :class="inputClass" />
+            <DateInput v-model="form.activeTo" type="date" :class="inputClass" />
           </div>
         </div>
         <div>

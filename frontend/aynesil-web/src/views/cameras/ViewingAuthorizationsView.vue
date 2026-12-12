@@ -16,6 +16,7 @@ import type { Column } from '@/components/shared/DataTable.vue'
 import type { ViewingAuthorizationDto } from '@/types/camera.types'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['ACCESS_TYPE'])
 
@@ -173,7 +174,7 @@ onMounted(doFetch)
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('camera.auth.validFrom') }} *</label>
-            <input
+            <DateInput
               v-model="createForm.validFrom"
               type="datetime-local"
               required
@@ -182,7 +183,7 @@ onMounted(doFetch)
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('camera.auth.validTo') }} *</label>
-            <input
+            <DateInput
               v-model="createForm.validTo"
               type="datetime-local"
               required

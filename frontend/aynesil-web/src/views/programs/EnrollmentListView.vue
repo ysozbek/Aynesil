@@ -18,6 +18,7 @@ import type { RefValueItem } from '@/stores/refdata.store'
 import type { CampusListItemDto } from '@/types/campus.types'
 import type { StudentListItemDto } from '@/types/student.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -393,7 +394,7 @@ async function submitCreate() {
           </div>
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('enrollment.enrolledOn') }}</label>
-            <input
+            <DateInput
               v-model="createForm.enrolledOn"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
@@ -404,7 +405,7 @@ async function submitCreate() {
 
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('enrollment.startDate') }}</label>
-          <input
+          <DateInput
             v-model="createForm.startDate"
             type="date"
             class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"

@@ -16,6 +16,7 @@ import type { ConsultancyPlanListItemDto, PlanListQuery, InstitutionListItemDto 
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
 import { useRefLabels } from '@/composables/useRefLabels'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { refLabel } = useRefLabels(['CONSULTANCY_TYPE'])
 
@@ -213,11 +214,11 @@ async function submitCreate() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('consultancy.plan.fields.periodStart') }}</label>
-            <input v-model="form.periodStart" type="date" class="w-full h-9 px-3 text-sm rounded-lg border border-border bg-transparent" />
+            <DateInput v-model="form.periodStart" type="date" class="w-full h-9 px-3 text-sm rounded-lg border border-border bg-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">{{ t('consultancy.plan.fields.periodEnd') }}</label>
-            <input v-model="form.periodEnd" type="date" class="w-full h-9 px-3 text-sm rounded-lg border border-border bg-transparent" />
+            <DateInput v-model="form.periodEnd" type="date" class="w-full h-9 px-3 text-sm rounded-lg border border-border bg-transparent" />
           </div>
         </div>
         <div>

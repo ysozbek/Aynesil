@@ -14,6 +14,7 @@ import type { ScholarshipListItemDto, ScholarshipDto } from '@/types/finance.typ
 import type { PaginatedResult as PR } from '@/types/api.types'
 import type { RefValueItem } from '@/stores/refdata.store'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const refData = useRefDataStore()
@@ -270,12 +271,12 @@ function formatDate(val: unknown): string {
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validFrom') }} *</label>
-              <input v-model="editForm.validFrom" type="date" :class="['w-full px-3 py-2 text-sm rounded-lg border bg-transparent focus:outline-none', editErrors.validFrom ? 'border-red-400' : 'border-border']" />
+              <DateInput v-model="editForm.validFrom" type="date" :class="['w-full px-3 py-2 text-sm rounded-lg border bg-transparent focus:outline-none', editErrors.validFrom ? 'border-red-400' : 'border-border']" />
               <p v-if="editErrors.validFrom" class="mt-1 text-xs text-red-600">{{ editErrors.validFrom }}</p>
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validTo') }}</label>
-              <input v-model="editForm.validTo" type="date" :class="['w-full px-3 py-2 text-sm rounded-lg border bg-transparent focus:outline-none', editErrors.validTo ? 'border-red-400' : 'border-border']" />
+              <DateInput v-model="editForm.validTo" type="date" :class="['w-full px-3 py-2 text-sm rounded-lg border bg-transparent focus:outline-none', editErrors.validTo ? 'border-red-400' : 'border-border']" />
               <p v-if="editErrors.validTo" class="mt-1 text-xs text-red-600">{{ editErrors.validTo }}</p>
             </div>
           </div>
@@ -318,8 +319,8 @@ function formatDate(val: unknown): string {
             <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.amount') }}</label><input v-model="formData.amount" type="number" min="0" step="0.01" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validFrom') }} *</label><input v-model="formData.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
-            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validTo') }}</label><input v-model="formData.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
+            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validFrom') }} *</label><DateInput v-model="formData.validFrom" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
+            <div><label class="block text-sm font-medium mb-1">{{ t('finance.scholarship.validTo') }}</label><DateInput v-model="formData.validTo" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none" /></div>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-4">

@@ -10,6 +10,7 @@ import { usePermission } from '@/composables/usePermission'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import type { RevenueReportDto, PackageReportDto } from '@/types/finance.types'
 import { Permissions } from '@/constants/permissions'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -130,9 +131,9 @@ function formatDate(val: string): string {
     <!-- Report Period Selector -->
     <div class="mb-4 flex items-center gap-3">
       <label class="text-sm text-muted-foreground">{{ t('finance.dashboard.period') }}:</label>
-      <input v-model="reportQuery.periodStart" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+      <DateInput v-model="reportQuery.periodStart" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
       <span class="text-muted-foreground">–</span>
-      <input v-model="reportQuery.periodEnd" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
+      <DateInput v-model="reportQuery.periodEnd" type="date" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary" />
       <button @click="loadReports" :disabled="reportLoading" class="px-3 h-9 text-sm border border-border rounded-lg hover:bg-accent disabled:opacity-50">
         {{ reportLoading ? t('common.loading') : t('common.filter') }}
       </button>

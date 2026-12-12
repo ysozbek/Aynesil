@@ -12,6 +12,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import LeadPicker from '@/components/pickers/LeadPicker.vue'
 import StudentPicker from '@/components/pickers/StudentPicker.vue'
 import EducatorPicker from '@/components/pickers/EducatorPicker.vue'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -165,7 +166,7 @@ async function submit() {
 
         <div>
           <label class="block text-sm font-medium text-foreground mb-1">{{ t('assessment.session.scheduledAt') }}</label>
-          <input v-model="form.scheduledAt" type="datetime-local"
+          <DateInput v-model="form.scheduledAt" type="datetime-local"
             class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
         </div>
       </div>

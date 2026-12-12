@@ -7,6 +7,7 @@ import { useBranchStore } from '@/stores/branch.store'
 import { useRefDataStore } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import type { RefValueItem } from '@/stores/refdata.store'
+import DateInput from '@/components/shared/DateInput.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -176,7 +177,7 @@ async function submit() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">{{ t('student.birthDate') }}</label>
-            <input
+            <DateInput
               v-model="form.birthDate"
               type="date"
               class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary"
