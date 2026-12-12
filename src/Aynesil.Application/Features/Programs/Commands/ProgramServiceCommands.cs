@@ -26,7 +26,8 @@ public class AddProgramServiceCommandValidator : AbstractValidator<AddProgramSer
     {
         RuleFor(x => x.ProgramId).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(300);
-        RuleFor(x => x.DefaultDurationMinutes).GreaterThan(0).When(x => x.DefaultDurationMinutes.HasValue);
+        // Hizmetin standart seans süresi (V67): hizmete bağlı seansın süresi buradan hesaplanır.
+        RuleFor(x => x.DefaultDurationMinutes).NotNull().GreaterThan(0);
         RuleFor(x => x.DefaultSessionsPerWeek).GreaterThan(0).When(x => x.DefaultSessionsPerWeek.HasValue);
     }
 }
@@ -91,7 +92,8 @@ public class UpdateProgramServiceCommandValidator : AbstractValidator<UpdateProg
     {
         RuleFor(x => x.ServiceId).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(300);
-        RuleFor(x => x.DefaultDurationMinutes).GreaterThan(0).When(x => x.DefaultDurationMinutes.HasValue);
+        // Hizmetin standart seans süresi (V67): hizmete bağlı seansın süresi buradan hesaplanır.
+        RuleFor(x => x.DefaultDurationMinutes).NotNull().GreaterThan(0);
     }
 }
 

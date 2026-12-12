@@ -34,6 +34,7 @@ public class SessionConfiguration : IEntityTypeConfiguration<Session>
         builder.Property(x => x.EndsAt).HasColumnName("ends_at").IsRequired();
         builder.Property(x => x.Status).HasColumnName("status").HasDefaultValue("scheduled").IsRequired();
         builder.Property(x => x.IsMakeup).HasColumnName("is_makeup").HasDefaultValue(false).IsRequired();
+        builder.Property(x => x.UnitCount).HasColumnName("unit_count").HasDefaultValue(1).IsRequired();
         builder.Property(x => x.CancelReason).HasColumnName("cancel_reason");
 
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()").IsRequired();

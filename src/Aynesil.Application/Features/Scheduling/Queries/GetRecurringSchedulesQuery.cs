@@ -67,7 +67,8 @@ public sealed class GetRecurringSchedulesQueryHandler
                 .Join(_db.Educators, e => e.EducatorId, ed => ed.Id, (e, ed) => ed.FirstName + " " + ed.LastName)
                 .FirstOrDefault(),
             _db.Sessions.Count(x => x.RecurringScheduleId == s.Id),
-            s.ByWeekday));
+            s.ByWeekday,
+            s.UnitCount));
 
         var total = await query.CountAsync(ct);
         var items = await query.Skip(req.Skip).Take(req.PageSize).ToListAsync(ct);

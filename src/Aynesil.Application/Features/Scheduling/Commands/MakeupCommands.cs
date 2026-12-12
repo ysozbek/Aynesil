@@ -142,9 +142,24 @@ public sealed class AssignMakeupSessionCommandHandler
         if (makeup.RowVersion != req.RowVersion)
             throw new BusinessRuleViolationException(MsgKeys.Error.Concurrency);
 
-        var sessionExists = await _db.Sessions.AnyAsync(s => s.Id == req.MakeupSessionId, ct);
-        if (!sessionExists)
-            throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Session"));
+        var makeupSession = await _db.Sessions.AsNoTracking()
+            .Where(s => s.Id == req.MakeupSessionId)
+            .Select(s => new { s.ProgramServiceId, s.UnitCount })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "Session"));
+
+        // Telafi, kaçırılan seansın hizmetini ve seans sayısını devralır (kredi aynı paketten aynı miktarda düşsün).
+        if (makeup.MissedSessionId is { } missedId)
+        {
+            var missed = await _db.Sessions.AsNoTracking()
+                .Where(s => s.Id == missedId)
+                .Select(s => new { s.ProgramServiceId, s.UnitCount })
+                .FirstOrDefaultAsync(ct);
+            if (missed?.ProgramServiceId is not null
+                && (missed.ProgramServiceId != makeupSession.ProgramServiceId
+                    || missed.UnitCount != makeupSession.UnitCount))
+                throw new BusinessRuleViolationException(MsgKeys.Rule.MakeupServiceMismatch);
+        }
 
         // Başka öğrencinin seansı telafi olarak atanamaz.
         var studentInSession = await _db.SessionParticipants.AnyAsync(

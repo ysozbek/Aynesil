@@ -67,7 +67,11 @@ public sealed class GetPackageDefinitionsQueryHandler
                     .Where(g => g.Id == p.ProgramId)
                     .Select(g => g.Name)
                     .FirstOrDefault(),
-                null))
+                null,
+                _db.ProgramServices
+                    .Where(ps => ps.Id == p.ProgramServiceId)
+                    .Select(ps => ps.Name)
+                    .FirstOrDefault()))
             .ToListAsync(ct);
 
         var typeIds = items.Where(i => i.PackageTypeId.HasValue)
@@ -104,6 +108,7 @@ public sealed class GetPackageDefinitionQueryHandler
             p.Id, p.CorporationId, p.Code, p.Name,
             p.PackageTypeId, p.ProgramId, p.TotalCredits, p.ValidityDays,
             p.ListPrice, p.Currency, p.IsActive,
-            p.CreatedAt, p.UpdatedAt, p.RowVersion);
+            p.CreatedAt, p.UpdatedAt, p.RowVersion,
+            p.ProgramServiceId);
     }
 }

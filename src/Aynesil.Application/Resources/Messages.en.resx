@@ -82,6 +82,8 @@
   <data name="Rule.CampPeriodHasActivities" xml:space="preserve"><value>Cannot delete a camp period that has activities. Delete the activities first.</value></data>
   <data name="Rule.CampEnrollmentCompleteNotStarted" xml:space="preserve"><value>A registration cannot be completed before its period has started.</value></data>
   <data name="Rule.CampPackageNotStudents" xml:space="preserve"><value>The selected package does not belong to this student.</value></data>
+  <data name="Rule.MakeupServiceMismatch" xml:space="preserve"><value>A makeup session must have the same service and the same number of sessions as the missed session.</value></data>
+  <data name="Rule.PackageServiceNotInProgram" xml:space="preserve"><value>The selected service does not belong to the package's program.</value></data>
   <data name="Rule.PermissionDeprecated" xml:space="preserve"><value>Permission "{0}" is deprecated and cannot be assigned to roles.</value></data>
   <data name="Rule.CampPeriodNotStarted" xml:space="preserve"><value>Cannot bulk-complete a period that has not started yet.</value></data>
   <data name="Rule.OnlyEnrolledToWaitlist" xml:space="preserve"><value>Only enrolled students can be moved to the waitlist.</value></data>
@@ -260,6 +262,7 @@
   <data name="Rule.RoomBookedNewSlot" xml:space="preserve"><value>Room {0} is already booked for the new time slot.</value></data>
   <data name="Rule.RoomBookedSlot" xml:space="preserve"><value>Room {0} is already booked for the requested time slot.</value></data>
   <data name="Rule.RoomHasUpcomingSessions" xml:space="preserve"><value>Cannot delete a room that has upcoming scheduled sessions. Deactivate it instead.</value></data>
+  <data name="Rule.ServiceDurationMissing" xml:space="preserve"><value>The selected service has no standard session length. Set the service's session length in the program settings first.</value></data>
   <data name="Rule.ServiceNotInProgram" xml:space="preserve"><value>The selected service does not belong to the student's program.</value></data>
   <data name="Rule.SessionCancelStatus" xml:space="preserve"><value>Cannot cancel a session in '{0}' status.</value></data>
   <data name="Rule.SessionCompleteStatus" xml:space="preserve"><value>Cannot complete a session in '{0}' status. Only 'in progress' sessions can be completed.</value></data>

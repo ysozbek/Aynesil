@@ -39,6 +39,7 @@ public class RecurringScheduleConfiguration : IEntityTypeConfiguration<Recurring
 
         builder.Property(x => x.StartTime).HasColumnName("start_time").IsRequired();
         builder.Property(x => x.DurationMinutes).HasColumnName("duration_minutes").IsRequired();
+        builder.Property(x => x.UnitCount).HasColumnName("unit_count").HasDefaultValue(1).IsRequired();
         builder.Property(x => x.RangeStart).HasColumnName("range_start").IsRequired();
         builder.Property(x => x.RangeEnd).HasColumnName("range_end");
         builder.Property(x => x.MaxOccurrences).HasColumnName("max_occurrences");

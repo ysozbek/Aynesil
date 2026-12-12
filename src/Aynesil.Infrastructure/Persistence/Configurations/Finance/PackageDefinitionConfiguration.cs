@@ -26,6 +26,7 @@ public class PackageDefinitionConfiguration : IEntityTypeConfiguration<PackageDe
         builder.Property(x => x.Name).HasColumnName("name").IsRequired();
         builder.Property(x => x.PackageTypeId).HasColumnName("package_type_id");
         builder.Property(x => x.ProgramId).HasColumnName("program_id");
+        builder.Property(x => x.ProgramServiceId).HasColumnName("program_service_id");
         builder.Property(x => x.TotalCredits).HasColumnName("total_credits")
             .HasColumnType("numeric(10,2)");
         builder.Property(x => x.ValidityDays).HasColumnName("validity_days");

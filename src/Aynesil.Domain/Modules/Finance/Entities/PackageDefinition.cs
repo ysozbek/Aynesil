@@ -21,6 +21,12 @@ public class PackageDefinition : TenantEntity
     /// <summary>Optional link to education.program for program packages.</summary>
     public Guid? ProgramId { get; private set; }
 
+    /// <summary>
+    /// Optional link to one education.program_service of ProgramId (V67). Set → credits are used only by
+    /// sessions of that service; null → by any service of the program.
+    /// </summary>
+    public Guid? ProgramServiceId { get; private set; }
+
     /// <summary>Number of sessions (or credit units) included. Null = unlimited.</summary>
     public decimal? TotalCredits { get; private set; }
 
@@ -46,8 +52,11 @@ public class PackageDefinition : TenantEntity
         Guid? programId = null,
         decimal? totalCredits = null,
         int? validityDays = null,
-        string currency = "TRY")
+        string currency = "TRY",
+        Guid? programServiceId = null)
     {
+        EnsureServiceHasProgram(programId, programServiceId);
+
         if (listPrice < 0)
             throw new InvalidArgumentException(MsgKeys.Validation.MustNotBeNegative, MsgArg.Field("ListPrice"));
 
@@ -65,6 +74,7 @@ public class PackageDefinition : TenantEntity
             ListPrice     = listPrice,
             PackageTypeId = packageTypeId,
             ProgramId     = programId,
+            ProgramServiceId = programServiceId,
             TotalCredits  = totalCredits,
             ValidityDays  = validityDays,
             Currency      = currency,
@@ -84,8 +94,11 @@ public class PackageDefinition : TenantEntity
         Guid? programId,
         decimal? totalCredits,
         int? validityDays,
-        string currency)
+        string currency,
+        Guid? programServiceId = null)
     {
+        EnsureServiceHasProgram(programId, programServiceId);
+
         if (listPrice < 0)
             throw new InvalidArgumentException(MsgKeys.Validation.MustNotBeNegative, MsgArg.Field("ListPrice"));
 
@@ -97,10 +110,17 @@ public class PackageDefinition : TenantEntity
         ListPrice     = listPrice;
         PackageTypeId = packageTypeId;
         ProgramId     = programId;
+        ProgramServiceId = programServiceId;
         TotalCredits  = totalCredits;
         ValidityDays  = validityDays;
         Currency      = currency;
         UpdatedAt     = DateTimeOffset.UtcNow;
+    }
+
+    private static void EnsureServiceHasProgram(Guid? programId, Guid? programServiceId)
+    {
+        if (programServiceId is not null && programId is null)
+            throw new InvalidArgumentException(MsgKeys.Validation.Required, MsgArg.Field("ProgramId"));
     }
 
     public void Activate()   { IsActive = true;  UpdatedAt = DateTimeOffset.UtcNow; }

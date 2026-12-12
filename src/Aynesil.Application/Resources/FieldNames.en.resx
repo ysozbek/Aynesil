@@ -103,6 +103,7 @@
   <data name="PeriodStart" xml:space="preserve"><value>Period start</value></data>
   <data name="Phone" xml:space="preserve"><value>Phone</value></data>
   <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="ProgramId" xml:space="preserve"><value>Program</value></data>
   <data name="PromotionPercentage" xml:space="preserve"><value>Promotion percentage</value></data>
   <data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
   <data name="Question" xml:space="preserve"><value>Question</value></data>
@@ -137,6 +138,7 @@
   <data name="Trend" xml:space="preserve"><value>Trend</value></data>
   <data name="TriggerCode" xml:space="preserve"><value>Trigger code</value></data>
   <data name="Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="UnitCount" xml:space="preserve"><value>Number of sessions</value></data>
   <data name="UnitPrice" xml:space="preserve"><value>Unit price</value></data>
   <data name="UserId" xml:space="preserve"><value>User</value></data>
   <data name="Username" xml:space="preserve"><value>Username</value></data>

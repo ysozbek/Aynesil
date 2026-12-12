@@ -42,6 +42,12 @@ public class RecurringSchedule : TenantEntity
     public TimeOnly StartTime { get; private set; }
 
     public int DurationMinutes { get; private set; }
+
+    /// <summary>
+    /// Seans birimi: üretilen her seans kaç seans sayılır (session.unit_count'a kopyalanır).
+    /// Hizmete bağlı planda DurationMinutes = UnitCount × hizmetin standart süresi.
+    /// </summary>
+    public int UnitCount { get; private set; } = 1;
     public DateOnly RangeStart { get; private set; }
     public DateOnly? RangeEnd { get; private set; }
     public int? MaxOccurrences { get; private set; }
@@ -71,9 +77,13 @@ public class RecurringSchedule : TenantEntity
         DateOnly? rangeEnd = null,
         int? maxOccurrences = null,
         Guid? createdBy = null,
-        Guid? programServiceId = null)
+        Guid? programServiceId = null,
+        int unitCount = 1)
     {
         ValidateFrequency(frequency);
+
+        if (unitCount <= 0)
+            throw new InvalidArgumentException(MsgKeys.Validation.MustBePositive, MsgArg.Field("UnitCount"));
 
         if (durationMinutes <= 0)
             throw new InvalidArgumentException(MsgKeys.Validation.MustBePositive, MsgArg.Field("Duration"));
@@ -95,6 +105,7 @@ public class RecurringSchedule : TenantEntity
             ByMonthday       = byMonthday,
             StartTime        = startTime,
             DurationMinutes  = durationMinutes,
+            UnitCount        = unitCount,
             RangeStart       = rangeStart,
             RangeEnd         = rangeEnd,
             MaxOccurrences   = maxOccurrences,

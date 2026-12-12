@@ -64,7 +64,7 @@ public sealed class PaymentsController : BaseController
         var result = await Sender.Send(new CreatePackageDefinitionCommand(
             req.Code, req.Name, req.ListPrice,
             req.PackageTypeId, req.ProgramId,
-            req.TotalCredits, req.ValidityDays, req.Currency), ct);
+            req.TotalCredits, req.ValidityDays, req.Currency, req.ProgramServiceId), ct);
         return CreatedResult(result, $"/api/payments/package-definitions/{result.Id}");
     }
 
@@ -76,7 +76,7 @@ public sealed class PaymentsController : BaseController
         => OkResult(await Sender.Send(new UpdatePackageDefinitionCommand(
             id, req.Code, req.Name, req.ListPrice,
             req.PackageTypeId, req.ProgramId,
-            req.TotalCredits, req.ValidityDays, req.Currency, req.RowVersion), ct));
+            req.TotalCredits, req.ValidityDays, req.Currency, req.RowVersion, req.ProgramServiceId), ct));
 
     [HttpPost("package-definitions/{id:guid}/activate")]
     [HasPermission(Permissions.PackageDefinitions.Update)]
@@ -671,7 +671,8 @@ public record CreatePackageDefinitionRequest(
     Guid? ProgramId,
     decimal? TotalCredits,
     int? ValidityDays,
-    string Currency = "TRY");
+    string Currency = "TRY",
+    Guid? ProgramServiceId = null);   // null = all services of the program
 
 public record UpdatePackageDefinitionRequest(
     string Code,
@@ -682,7 +683,8 @@ public record UpdatePackageDefinitionRequest(
     decimal? TotalCredits,
     int? ValidityDays,
     string Currency,
-    int RowVersion);
+    int RowVersion,
+    Guid? ProgramServiceId = null);
 
 // Student Packages
 public record PurchasePackageRequest(

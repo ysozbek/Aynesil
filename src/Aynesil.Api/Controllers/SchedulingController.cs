@@ -189,7 +189,7 @@ public sealed class SchedulingController : BaseController
                 req.RangeStart, req.CampusId, req.StudentProgramId, req.SessionTypeId,
                 req.RoomId, req.IntervalCount, req.ByWeekday, req.ByMonthday,
                 req.RangeEnd, req.MaxOccurrences,
-                req.ProgramServiceId, req.Educators), ct);
+                req.ProgramServiceId, req.Educators, req.UnitCount), ct);
         return CreatedResult(result, $"/api/scheduling/recurring-schedules/{result.Id}");
     }
 
@@ -299,7 +299,8 @@ public sealed class SchedulingController : BaseController
                 req.CampusId, req.RoomId, req.RecurringScheduleId,
                 req.ProgramServiceId, req.Title, req.IsMakeup,
                 req.ParticipantStudentIds,
-                req.EducatorAssignments), ct);
+                req.EducatorAssignments,
+                req.UnitCount), ct);
         return CreatedResult(result, $"/api/scheduling/sessions/{result.Id}");
     }
 
@@ -672,10 +673,14 @@ public record CreateCalendarEntryRequest(
     bool CancelPlannedSessions = false);
 
 // Recurring Schedules
+/// <summary>
+/// With ProgramServiceId, DurationMinutes is ignored: duration = UnitCount × the service's standard length.
+/// Without a service, DurationMinutes is required.
+/// </summary>
 public record CreateRecurringScheduleRequest(
     string Frequency,
     TimeOnly StartTime,
-    int DurationMinutes,
+    int? DurationMinutes,
     DateOnly RangeStart,
     Guid? CampusId,
     Guid? StudentProgramId,
@@ -687,7 +692,8 @@ public record CreateRecurringScheduleRequest(
     DateOnly? RangeEnd,
     int? MaxOccurrences,
     Guid? ProgramServiceId = null,
-    List<EducatorAssignment>? Educators = null);
+    List<EducatorAssignment>? Educators = null,
+    int UnitCount = 1);
 
 public record AddRecurrenceExceptionRequest(
     DateOnly ExceptionDate,
@@ -700,10 +706,14 @@ public record BulkCancelRequest(string? Reason, DateOnly? From, DateOnly? To);
 public record BulkReassignRoomRequest(Guid? NewRoomId, DateOnly From);
 
 // Sessions
+/// <summary>
+/// With ProgramServiceId, EndsAt is ignored: EndsAt = StartsAt + UnitCount × the service's standard length.
+/// Without a service, EndsAt is required.
+/// </summary>
 public record ScheduleSessionRequest(
     Guid SessionTypeId,
     DateTimeOffset StartsAt,
-    DateTimeOffset EndsAt,
+    DateTimeOffset? EndsAt,
     Guid? CampusId,
     Guid? RoomId,
     Guid? RecurringScheduleId,
@@ -711,11 +721,13 @@ public record ScheduleSessionRequest(
     string? Title,
     bool IsMakeup,
     List<Guid> ParticipantStudentIds,
-    List<EducatorAssignment> EducatorAssignments);
+    List<EducatorAssignment> EducatorAssignments,
+    int UnitCount = 1);
 
+/// <summary>For a session with a service, NewEndsAt is ignored: the session keeps its length.</summary>
 public record RescheduleSessionRequest(
     DateTimeOffset NewStartsAt,
-    DateTimeOffset NewEndsAt,
+    DateTimeOffset? NewEndsAt,
     Guid? RoomId,
     int RowVersion);
 

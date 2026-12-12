@@ -123,7 +123,8 @@ public sealed class GetRoomCalendarQueryHandler
                 s.Id, s.CorporationId, s.CampusId, s.SessionTypeId,
                 s.RoomId, r.Name, s.Title, s.StartsAt, s.EndsAt, s.Status, s.IsMakeup,
                 s.Participants.Count(), s.Educators.Count(),
-                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null)
+                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null,
+                s.ProgramServiceId, s.UnitCount)
         ).ToListAsync(ct);
         return await SchedulingProjection.WithSessionTypeNamesAsync(_db, items, _tenant.Locale, ct);
     }
@@ -168,7 +169,8 @@ public sealed class GetEducatorCalendarQueryHandler
                 s.Id, s.CorporationId, s.CampusId, s.SessionTypeId,
                 s.RoomId, null, s.Title, s.StartsAt, s.EndsAt, s.Status, s.IsMakeup,
                 s.Participants.Count(), s.Educators.Count(),
-                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null))
+                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null,
+                s.ProgramServiceId, s.UnitCount))
             .ToListAsync(ct);
         return await SchedulingProjection.WithSessionTypeNamesAsync(_db, items, _tenant.Locale, ct);
     }
@@ -213,7 +215,8 @@ public sealed class GetStudentCalendarQueryHandler
                 s.Id, s.CorporationId, s.CampusId, s.SessionTypeId,
                 s.RoomId, null, s.Title, s.StartsAt, s.EndsAt, s.Status, s.IsMakeup,
                 s.Participants.Count(), s.Educators.Count(),
-                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null))
+                _db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null,
+                s.ProgramServiceId, s.UnitCount))
             .ToListAsync(ct);
         return await SchedulingProjection.WithSessionTypeNamesAsync(_db, items, _tenant.Locale, ct);
     }
@@ -280,6 +283,7 @@ file static class CalendarHelpers
             s.Id, s.CorporationId, s.CampusId, s.SessionTypeId,
             s.RoomId, null, s.Title, s.StartsAt, s.EndsAt, s.Status, s.IsMakeup,
             s.Participants.Count(), s.Educators.Count(),
-                db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null));
+                db.Campuses.Where(c => c.Id == s.CampusId).Select(c => c.Name).FirstOrDefault(), null,
+                s.ProgramServiceId, s.UnitCount));
     }
 }

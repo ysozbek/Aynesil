@@ -36,6 +36,12 @@ public class Session : TenantEntity
     /// <summary>True for makeup sessions.</summary>
     public bool IsMakeup { get; private set; }
 
+    /// <summary>
+    /// Seans birimi: bu seans kaç seans sayılır. Hizmete bağlı seansta süre = UnitCount × hizmetin
+    /// standart süresi; oluşturulurken saklanır, standart sonradan değişse de korunur. Kredi bu kadar düşer.
+    /// </summary>
+    public int UnitCount { get; private set; } = 1;
+
     public string? CancelReason { get; private set; }
 
     // ── Navigations ───────────────────────────────────────────────────────────
@@ -60,8 +66,12 @@ public class Session : TenantEntity
         Guid? programServiceId = null,
         string? title = null,
         bool isMakeup = false,
-        Guid? createdBy = null)
+        Guid? createdBy = null,
+        int unitCount = 1)
     {
+        if (unitCount <= 0)
+            throw new InvalidArgumentException(MsgKeys.Validation.MustBePositive, MsgArg.Field("UnitCount"));
+
         if (endsAt <= startsAt)
             throw new InvalidArgumentException(MsgKeys.Validation.MustBeAfter, MsgArg.Field("EndsAt"), MsgArg.Field("StartsAt"));
 
@@ -78,6 +88,7 @@ public class Session : TenantEntity
             EndsAt              = endsAt,
             Status              = "scheduled",
             IsMakeup            = isMakeup,
+            UnitCount           = unitCount,
             CreatedAt           = DateTimeOffset.UtcNow,
             CreatedBy           = createdBy,
             UpdatedAt           = DateTimeOffset.UtcNow

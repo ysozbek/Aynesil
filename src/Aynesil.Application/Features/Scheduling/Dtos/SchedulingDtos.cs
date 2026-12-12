@@ -70,7 +70,8 @@ public record RecurringScheduleDto(
     DateTimeOffset CreatedAt,
     int RowVersion,
     Guid? ProgramServiceId,
-    IReadOnlyList<RecurringScheduleEducatorDto> Educators);
+    IReadOnlyList<RecurringScheduleEducatorDto> Educators,
+    int UnitCount = 1);
 
 public record RecurringScheduleEducatorDto(Guid EducatorId, string Role);
 
@@ -94,7 +95,8 @@ public record RecurringScheduleListItemDto(
     string? ProgramServiceName,
     string? LeadEducatorName,
     int GeneratedCount,
-    int[]? ByWeekday);
+    int[]? ByWeekday,
+    int UnitCount = 1);
 
 // ── Session DTOs ──────────────────────────────────────────────────────────────
 
@@ -122,7 +124,9 @@ public record SessionDto(
     IReadOnlyList<SessionNoteDto> Notes,
     IReadOnlyList<AttendanceDto> Attendances,
     string? CampusName = null,
-    string? SessionTypeName = null);
+    string? SessionTypeName = null,
+    int UnitCount = 1,                  // seans birimi; kredi bu kadar düşer (V67)
+    string? ProgramServiceName = null);
 
 public record SessionListItemDto(
     Guid Id,
@@ -139,7 +143,9 @@ public record SessionListItemDto(
     int ParticipantCount,
     int EducatorCount,
     string? CampusName = null,
-    string? SessionTypeName = null);
+    string? SessionTypeName = null,
+    Guid? ProgramServiceId = null,
+    int UnitCount = 1);
 
 public record SessionParticipantDto(
     Guid Id,
@@ -332,7 +338,14 @@ internal static class SchedulingProjection
 
         var creditMap = await SessionCreditConsumer.LoadConsumedBySessionAsync(db, sessionId, ct);
 
-        return ToSessionDto(session, studentMap, educatorMap, goalMap, creditMap, campusName, userMap, refMap, authorMap);
+        var serviceName = session.ProgramServiceId is null ? null
+            : await db.ProgramServices.AsNoTracking()
+                .Where(ps => ps.Id == session.ProgramServiceId)
+                .Select(ps => ps.Name)
+                .FirstOrDefaultAsync(ct);
+
+        return ToSessionDto(session, studentMap, educatorMap, goalMap, creditMap, campusName, userMap, refMap, authorMap,
+            serviceName);
     }
 
     public static SessionDto ToSessionDto(
@@ -344,7 +357,8 @@ internal static class SchedulingProjection
         string? campusName = null,
         Dictionary<Guid, string>? userMap = null,
         Dictionary<Guid, string>? refMap = null,
-        Dictionary<Guid, string>? authorMap = null)
+        Dictionary<Guid, string>? authorMap = null,
+        string? programServiceName = null)
         => new(
             s.Id, s.CorporationId, s.CampusId, s.SessionTypeId,
             s.RoomId, s.Room?.Name,
@@ -379,7 +393,9 @@ internal static class SchedulingProjection
                 a.ReasonId.HasValue ? refMap?.GetValueOrDefault(a.ReasonId.Value) : null,
                 a.RecordedBy.HasValue ? userMap?.GetValueOrDefault(a.RecordedBy.Value) : null)).ToList(),
             campusName,
-            refMap?.GetValueOrDefault(s.SessionTypeId));
+            refMap?.GetValueOrDefault(s.SessionTypeId),
+            s.UnitCount,
+            programServiceName);
 
     public static async Task<Dictionary<Guid, string>> LoadUserNamesAsync(
         IAppDbContext db, IReadOnlyCollection<Guid> ids, CancellationToken ct)

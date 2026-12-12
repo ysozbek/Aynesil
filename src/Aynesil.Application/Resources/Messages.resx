@@ -82,6 +82,8 @@
   <data name="Rule.CampPeriodHasActivities" xml:space="preserve"><value>Etkinlikleri olan bir kamp dönemi silinemez. Önce etkinlikleri silin.</value></data>
   <data name="Rule.CampEnrollmentCompleteNotStarted" xml:space="preserve"><value>Henüz başlamamış bir dönemde kayıt tamamlanamaz.</value></data>
   <data name="Rule.CampPackageNotStudents" xml:space="preserve"><value>Seçilen paket bu öğrenciye ait değil.</value></data>
+  <data name="Rule.MakeupServiceMismatch" xml:space="preserve"><value>Telafi seansı, kaçırılan seansla aynı hizmette ve aynı seans sayısında olmalıdır.</value></data>
+  <data name="Rule.PackageServiceNotInProgram" xml:space="preserve"><value>Seçilen hizmet paketin programına ait değil.</value></data>
   <data name="Rule.PermissionDeprecated" xml:space="preserve"><value>"{0}" izni kullanımdan kalktı; rollere atanamaz.</value></data>
   <data name="Rule.CampPeriodNotStarted" xml:space="preserve"><value>Henüz başlamamış bir dönemde toplu tamamlama yapılamaz.</value></data>
   <data name="Rule.OnlyEnrolledToWaitlist" xml:space="preserve"><value>Yalnızca kayıtlı öğrenciler bekleme listesine alınabilir.</value></data>
@@ -260,6 +262,7 @@
   <data name="Rule.RoomBookedNewSlot" xml:space="preserve"><value>{0} odası yeni zaman diliminde zaten dolu.</value></data>
   <data name="Rule.RoomBookedSlot" xml:space="preserve"><value>{0} odası istenen zaman diliminde zaten dolu.</value></data>
   <data name="Rule.RoomHasUpcomingSessions" xml:space="preserve"><value>Yaklaşan planlı seansları olan bir oda silinemez. Bunun yerine pasife alın.</value></data>
+  <data name="Rule.ServiceDurationMissing" xml:space="preserve"><value>Seçilen hizmetin standart seans süresi tanımlı değil. Önce program ayarlarından hizmetin seans süresini girin.</value></data>
   <data name="Rule.ServiceNotInProgram" xml:space="preserve"><value>Seçilen hizmet öğrencinin programına ait değil.</value></data>
   <data name="Rule.SessionCancelStatus" xml:space="preserve"><value>'{0}' durumundaki bir seans iptal edilemez.</value></data>
   <data name="Rule.SessionCompleteStatus" xml:space="preserve"><value>'{0}' durumundaki bir seans tamamlanamaz. Yalnızca 'devam ediyor' durumundaki seanslar tamamlanabilir.</value></data>

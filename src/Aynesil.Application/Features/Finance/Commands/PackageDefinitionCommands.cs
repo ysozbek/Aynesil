@@ -19,7 +19,8 @@ public record CreatePackageDefinitionCommand(
     Guid? ProgramId,
     decimal? TotalCredits,
     int? ValidityDays,
-    string Currency = "TRY") : IRequest<PackageDefinitionDto>;
+    string Currency = "TRY",
+    Guid? ProgramServiceId = null) : IRequest<PackageDefinitionDto>;
 
 public class CreatePackageDefinitionCommandValidator
     : AbstractValidator<CreatePackageDefinitionCommand>
@@ -58,10 +59,13 @@ public sealed class CreatePackageDefinitionCommandHandler
         if (duplicate)
             throw new BusinessRuleViolationException(MsgKeys.Rule.CodeAlreadyExists, new EnumValue("Entity", "PackageDefinition"), req.Code);
 
+        await PackageServiceRules.EnsureServiceInProgramAsync(_db, req.ProgramId, req.ProgramServiceId, ct);
+
         var definition = PackageDefinition.Create(
             corporationId, req.Code, req.Name, req.ListPrice,
             req.PackageTypeId, req.ProgramId,
-            req.TotalCredits, req.ValidityDays, req.Currency);
+            req.TotalCredits, req.ValidityDays, req.Currency,
+            req.ProgramServiceId);
 
         _db.PackageDefinitions.Add(definition);
         await _db.SaveChangesAsync(ct);
@@ -72,7 +76,8 @@ public sealed class CreatePackageDefinitionCommandHandler
             definition.PackageTypeId, definition.ProgramId,
             definition.TotalCredits, definition.ValidityDays,
             definition.ListPrice, definition.Currency, definition.IsActive,
-            definition.CreatedAt, definition.UpdatedAt, definition.RowVersion);
+            definition.CreatedAt, definition.UpdatedAt, definition.RowVersion,
+            definition.ProgramServiceId);
     }
 }
 
@@ -88,7 +93,8 @@ public record UpdatePackageDefinitionCommand(
     decimal? TotalCredits,
     int? ValidityDays,
     string Currency,
-    int RowVersion) : IRequest<PackageDefinitionDto>;
+    int RowVersion,
+    Guid? ProgramServiceId = null) : IRequest<PackageDefinitionDto>;
 
 public class UpdatePackageDefinitionCommandValidator
     : AbstractValidator<UpdatePackageDefinitionCommand>
@@ -122,10 +128,13 @@ public sealed class UpdatePackageDefinitionCommandHandler
         if (definition.RowVersion != req.RowVersion)
             throw new BusinessRuleViolationException(MsgKeys.Error.Concurrency);
 
+        await PackageServiceRules.EnsureServiceInProgramAsync(_db, req.ProgramId, req.ProgramServiceId, ct);
+
         definition.UpdateDetails(
             req.Code, req.Name, req.ListPrice,
             req.PackageTypeId, req.ProgramId,
-            req.TotalCredits, req.ValidityDays, req.Currency);
+            req.TotalCredits, req.ValidityDays, req.Currency,
+            req.ProgramServiceId);
 
         await _db.SaveChangesAsync(ct);
 
@@ -135,7 +144,27 @@ public sealed class UpdatePackageDefinitionCommandHandler
             definition.PackageTypeId, definition.ProgramId,
             definition.TotalCredits, definition.ValidityDays,
             definition.ListPrice, definition.Currency, definition.IsActive,
-            definition.CreatedAt, definition.UpdatedAt, definition.RowVersion);
+            definition.CreatedAt, definition.UpdatedAt, definition.RowVersion,
+            definition.ProgramServiceId);
+    }
+}
+
+// ── Paket → hizmet kuralı ─────────────────────────────────────────────────────
+
+internal static class PackageServiceRules
+{
+    /// <summary>Hizmete bağlı paket: hizmet, paketin programına ait olmalıdır (DB'de composite FK ile de korunur).</summary>
+    public static async Task EnsureServiceInProgramAsync(
+        IAppDbContext db, Guid? programId, Guid? programServiceId, CancellationToken ct)
+    {
+        if (programServiceId is null) return;
+        if (programId is null)
+            throw new BusinessRuleViolationException(MsgKeys.Rule.PackageServiceNotInProgram);
+
+        var belongs = await db.ProgramServices.AsNoTracking()
+            .AnyAsync(ps => ps.Id == programServiceId && ps.ProgramId == programId, ct);
+        if (!belongs)
+            throw new BusinessRuleViolationException(MsgKeys.Rule.PackageServiceNotInProgram);
     }
 }
 

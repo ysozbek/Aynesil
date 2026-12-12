@@ -5,32 +5,42 @@ using Microsoft.EntityFrameworkCore;
 namespace Aynesil.Application.Features.Scheduling;
 
 /// <summary>
-/// Consumes one package credit per attending participant when a session is completed.
+/// Consumes package credits per attending participant when a session is completed.
 ///
-/// Rules:
+/// Rules (V67):
+///   - Only sessions with a program_service consume. A session without a service (assessment,
+///     meeting) consumes nothing.
+///   - Each attending participant consumes session.unit_count credits (the session's stored
+///     number of session units, not its length in minutes).
 ///   - Only participants whose attendance is present / late / left_early consume.
 ///     Absent, excused or no attendance recorded → nothing is consumed.
-///   - The session's program is resolved per participant: the participant's
-///     student_program first, otherwise the program of the session's program_service.
-///   - Package: the student's active package whose package_definition.program_id is
-///     that program, not expired on the session date, with ≥ 1 remaining credit.
-///     Among several, the one expiring soonest is used (no expiry = last).
+///   - Packages: the student's active, unexpired packages of the service's program whose
+///     definition is either bound to this service or program-wide (program_service_id null).
+///     Service-bound packages are used first, then the one expiring soonest (no expiry = last).
+///     If one package does not hold enough credits the rest is taken from the next one; if all of
+///     them together hold less, what is there is consumed and the session detail shows the gap.
 ///   - Idempotent: a student who already has a 'consume' entry for this session is skipped
 ///     (completed → completed is an allowed transition).
-///   - No matching package → nothing is consumed; the session detail shows it.
 /// Runs inside the caller's SaveChanges, so completion and consumption commit together.
 /// </summary>
 internal static class SessionCreditConsumer
 {
     private static readonly string[] AttendedStatuses = ["present", "late", "left_early"];
-    private const decimal CreditsPerSession = 1m;
 
     public static async Task ConsumeForCompletedSessionAsync(
         IAppDbContext db, Session session, Guid? userId, CancellationToken ct)
     {
+        if (session.ProgramServiceId is not { } serviceId) return;
+
+        var programId = await db.ProgramServices.AsNoTracking()
+            .Where(ps => ps.Id == serviceId)
+            .Select(ps => (Guid?)ps.ProgramId)
+            .FirstOrDefaultAsync(ct);
+        if (programId is null) return;
+
         var participants = await db.SessionParticipants.AsNoTracking()
             .Where(p => p.SessionId == session.Id)
-            .Select(p => new { p.StudentId, p.StudentProgramId })
+            .Select(p => p.StudentId)
             .ToListAsync(ct);
         if (participants.Count == 0) return;
 
@@ -48,57 +58,44 @@ internal static class SessionCreditConsumer
                 .ToListAsync(ct))
             .ToHashSet();
 
-        Guid? serviceProgramId = session.ProgramServiceId is { } serviceId
-            ? await db.ProgramServices.AsNoTracking()
-                .Where(ps => ps.Id == serviceId)
-                .Select(ps => (Guid?)ps.ProgramId)
-                .FirstOrDefaultAsync(ct)
-            : null;
-
-        var studentProgramIds = participants
-            .Where(p => p.StudentProgramId.HasValue)
-            .Select(p => p.StudentProgramId!.Value)
-            .ToList();
-        var studentProgramMap = await db.StudentPrograms.AsNoTracking()
-            .Where(sp => studentProgramIds.Contains(sp.Id))
-            .ToDictionaryAsync(sp => sp.Id, sp => sp.ProgramId, ct);
-
         var sessionDate = DateOnly.FromDateTime(session.StartsAt.UtcDateTime);
+        decimal needed = session.UnitCount;
 
-        foreach (var participant in participants)
+        foreach (var studentId in participants.Distinct())
         {
-            if (!attended.Contains(participant.StudentId)) continue;
-            if (alreadyConsumed.Contains(participant.StudentId)) continue;
-
-            Guid? programId =
-                participant.StudentProgramId is { } spId && studentProgramMap.TryGetValue(spId, out var pid)
-                    ? pid
-                    : serviceProgramId;
-            if (programId is null) continue;
+            if (!attended.Contains(studentId)) continue;
+            if (alreadyConsumed.Contains(studentId)) continue;
 
             var candidates = await db.StudentPackages
                 .Include(p => p.CreditLedgerEntries)
-                .Where(p => p.StudentId == participant.StudentId
+                .Where(p => p.StudentId == studentId
                          && p.Status == "active"
                          && p.PackageDefinition != null
                          && p.PackageDefinition.ProgramId == programId
+                         && (p.PackageDefinition.ProgramServiceId == serviceId
+                             || p.PackageDefinition.ProgramServiceId == null)
                          && (p.ExpiresOn == null || p.ExpiresOn >= sessionDate))
-                .OrderBy(p => p.ExpiresOn == null)
+                .OrderBy(p => p.PackageDefinition!.ProgramServiceId == null)
+                .ThenBy(p => p.ExpiresOn == null)
                 .ThenBy(p => p.ExpiresOn)
                 .ThenBy(p => p.PurchasedOn)
                 .ToListAsync(ct);
 
-            var package = candidates.FirstOrDefault(
-                p => p.CreditLedgerEntries.Sum(e => e.Delta) >= CreditsPerSession);
-            if (package is null) continue;
+            var left = needed;
+            foreach (var package in candidates)
+            {
+                if (left <= 0) break;
+                var remaining = package.CreditLedgerEntries.Sum(e => e.Delta);
+                if (remaining <= 0) continue;
 
-            var remaining = package.CreditLedgerEntries.Sum(e => e.Delta);
-            var entry = package.ConsumeCredits(
-                CreditsPerSession, session.Id, "Session completed", userId);
-            db.CreditLedgerEntries.Add(entry);
+                var take = Math.Min(remaining, left);
+                var entry = package.ConsumeCredits(take, session.Id, "Session completed", userId);
+                db.CreditLedgerEntries.Add(entry);
+                left -= take;
 
-            if (remaining - CreditsPerSession <= 0)
-                package.MarkExhausted();
+                if (remaining - take <= 0)
+                    package.MarkExhausted();
+            }
         }
     }
 

@@ -14,10 +14,14 @@ namespace Aynesil.Application.Features.Scheduling.Commands;
 
 // ── CreateRecurringScheduleCommand ────────────────────────────────────────────
 
+/// <summary>
+/// Hizmete bağlı planda DurationMinutes yok sayılır: süre = UnitCount × hizmetin standart süresi.
+/// Hizmetsiz planda DurationMinutes zorunludur.
+/// </summary>
 public record CreateRecurringScheduleCommand(
     string Frequency,
     TimeOnly StartTime,
-    int DurationMinutes,
+    int? DurationMinutes,
     DateOnly RangeStart,
     Guid? CampusId,
     Guid? StudentProgramId,
@@ -29,7 +33,8 @@ public record CreateRecurringScheduleCommand(
     DateOnly? RangeEnd,
     int? MaxOccurrences,
     Guid? ProgramServiceId = null,
-    IReadOnlyList<EducatorAssignment>? Educators = null) : IRequest<RecurringScheduleDto>;
+    IReadOnlyList<EducatorAssignment>? Educators = null,
+    int UnitCount = 1) : IRequest<RecurringScheduleDto>;
 
 public class CreateRecurringScheduleCommandValidator
     : AbstractValidator<CreateRecurringScheduleCommand>
@@ -41,7 +46,11 @@ public class CreateRecurringScheduleCommandValidator
         RuleFor(x => x.Frequency)
             .Must(f => new[] { "weekly", "biweekly", "monthly" }.Contains(f))
             .WithKey(MsgKeys.Validation.MustBeOneOf, Msg.FieldArg("Frequency"), EnumSets.Frequency);
-        RuleFor(x => x.DurationMinutes).GreaterThan(0);
+        RuleFor(x => x.UnitCount).GreaterThan(0);
+        RuleFor(x => x.DurationMinutes).NotNull()
+            .When(x => !x.ProgramServiceId.HasValue)
+            .WithKey(MsgKeys.Validation.Required, Msg.FieldArg("Duration"));
+        RuleFor(x => x.DurationMinutes).GreaterThan(0).When(x => x.DurationMinutes.HasValue);
         RuleFor(x => x.RangeStart).NotEmpty();
         RuleFor(x => x.RangeEnd).GreaterThan(x => x.RangeStart)
             .When(x => x.RangeEnd.HasValue)
@@ -82,8 +91,21 @@ public sealed class CreateRecurringScheduleCommandHandler
     {
         var corporationId = _tenant.RequireCorporationId();
 
+        // Hizmete bağlı plan: süre hizmetin standardından; hizmetsiz plan tek birimdir.
+        int durationMinutes;
+        int unitCount;
         if (req.ProgramServiceId.HasValue)
+        {
             await EnsureServiceMatchesStudentProgramAsync(req.ProgramServiceId.Value, req.StudentProgramId, ct);
+            var length = await ServiceSessionLength.LoadAsync(_db, req.ProgramServiceId.Value, ct);
+            unitCount = req.UnitCount;
+            durationMinutes = length.TotalMinutes(unitCount);
+        }
+        else
+        {
+            unitCount = 1;
+            durationMinutes = req.DurationMinutes!.Value;
+        }
 
         var educators = req.Educators ?? [];
         if (educators.Count > 0)
@@ -96,11 +118,11 @@ public sealed class CreateRecurringScheduleCommandHandler
         }
 
         var schedule = RecurringSchedule.Create(
-            corporationId, req.Frequency, req.StartTime, req.DurationMinutes,
+            corporationId, req.Frequency, req.StartTime, durationMinutes,
             req.RangeStart, req.CampusId, req.StudentProgramId, req.SessionTypeId,
             req.RoomId, req.IntervalCount, req.ByWeekday, req.ByMonthday,
             req.RangeEnd, req.MaxOccurrences, _currentUser.UserId,
-            programServiceId: req.ProgramServiceId);
+            programServiceId: req.ProgramServiceId, unitCount: unitCount);
 
         foreach (var e in educators)
             schedule.AssignEducator(e.EducatorId, e.Role);
@@ -138,7 +160,8 @@ public sealed class CreateRecurringScheduleCommandHandler
                s.ByWeekday, s.ByMonthday, s.StartTime, s.DurationMinutes,
                s.RangeStart, s.RangeEnd, s.MaxOccurrences, s.IsActive,
                s.CreatedAt, s.RowVersion, s.ProgramServiceId,
-               s.Educators.Select(e => new RecurringScheduleEducatorDto(e.EducatorId, e.Role)).ToList());
+               s.Educators.Select(e => new RecurringScheduleEducatorDto(e.EducatorId, e.Role)).ToList(),
+               s.UnitCount);
 }
 
 // ── DeactivateRecurringScheduleCommand ───────────────────────────────────────
@@ -429,7 +452,7 @@ public sealed class BulkGenerateSessionsCommandHandler
                 startsAt, endsAt,
                 schedule.CampusId, schedule.RoomId, schedule.Id,
                 programServiceId: schedule.ProgramServiceId, title: null, isMakeup: false,
-                createdBy: _currentUser.UserId);
+                createdBy: _currentUser.UserId, unitCount: schedule.UnitCount);
 
             if (participantStudentId.HasValue)
                 session.Participants.Add(SessionParticipant.Create(

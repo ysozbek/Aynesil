@@ -84,7 +84,7 @@ public sealed class GetSessionsQueryHandler
                 x.s.Title, x.s.StartsAt, x.s.EndsAt, x.s.Status, x.s.IsMakeup,
                 x.s.Participants.Count(), x.s.Educators.Count(),
                 _db.Campuses.Where(c => c.Id == x.s.CampusId).Select(c => c.Name).FirstOrDefault(),
-                null))
+                null, x.s.ProgramServiceId, x.s.UnitCount))
             .ToListAsync(ct);
         items = await SchedulingProjection.WithSessionTypeNamesAsync(_db, items, _tenant.Locale, ct);
         return PaginatedResult<SessionListItemDto>.Create(items, total, req.Page, req.PageSize);

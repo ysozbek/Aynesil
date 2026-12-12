@@ -14,10 +14,14 @@ namespace Aynesil.Application.Features.Scheduling.Commands;
 
 // ── ScheduleSessionCommand ────────────────────────────────────────────────────
 
+/// <summary>
+/// Hizmete bağlı seansta EndsAt yok sayılır: bitiş = başlangıç + UnitCount × hizmetin standart süresi.
+/// Hizmetsiz seansta (değerlendirme, görüşme) EndsAt zorunludur; böyle seans kredi düşmez.
+/// </summary>
 public record ScheduleSessionCommand(
     Guid SessionTypeId,
     DateTimeOffset StartsAt,
-    DateTimeOffset EndsAt,
+    DateTimeOffset? EndsAt,
     Guid? CampusId,
     Guid? RoomId,
     Guid? RecurringScheduleId,
@@ -25,7 +29,8 @@ public record ScheduleSessionCommand(
     string? Title,
     bool IsMakeup,
     List<Guid> ParticipantStudentIds,
-    List<EducatorAssignment> EducatorAssignments) : IRequest<SessionDto>;
+    List<EducatorAssignment> EducatorAssignments,
+    int UnitCount = 1) : IRequest<SessionDto>;
 
 public record EducatorAssignment(Guid EducatorId, string Role = "lead");
 
@@ -35,7 +40,12 @@ public class ScheduleSessionCommandValidator : AbstractValidator<ScheduleSession
     {
         RuleFor(x => x.SessionTypeId).NotEmpty();
         RuleFor(x => x.StartsAt).NotEmpty();
-        RuleFor(x => x.EndsAt).GreaterThan(x => x.StartsAt)
+        RuleFor(x => x.UnitCount).GreaterThan(0);
+        RuleFor(x => x.EndsAt).NotNull()
+            .When(x => !x.ProgramServiceId.HasValue)
+            .WithKey(MsgKeys.Validation.Required, Msg.FieldArg("EndTime"));
+        RuleFor(x => x.EndsAt!.Value).GreaterThan(x => x.StartsAt)
+            .When(x => !x.ProgramServiceId.HasValue && x.EndsAt.HasValue)
             .WithKey(MsgKeys.Validation.MustBeAfter, Msg.FieldArg("EndTime"), Msg.FieldArg("StartTime"));
         RuleFor(x => x.Title).MaximumLength(500).When(x => x.Title != null);
     }
@@ -62,11 +72,26 @@ public sealed class ScheduleSessionCommandHandler : IRequestHandler<ScheduleSess
     {
         var corporationId = _tenant.RequireCorporationId();
 
+        // Hizmete bağlı seans: süre hizmetin standardından; hizmetsiz seans tek birimdir.
+        DateTimeOffset endsAt;
+        int unitCount;
+        if (req.ProgramServiceId.HasValue)
+        {
+            var length = await ServiceSessionLength.LoadAsync(_db, req.ProgramServiceId.Value, ct);
+            unitCount = req.UnitCount;
+            endsAt = req.StartsAt.AddMinutes(length.TotalMinutes(unitCount));
+        }
+        else
+        {
+            unitCount = 1;
+            endsAt = req.EndsAt!.Value;
+        }
+
         // Conflict detection
         if (req.RoomId.HasValue)
         {
             var roomConflict = await _sessions.HasRoomConflictAsync(
-                req.RoomId.Value, req.StartsAt, req.EndsAt, null, ct);
+                req.RoomId.Value, req.StartsAt, endsAt, null, ct);
             if (roomConflict)
                 throw new BusinessRuleViolationException(MsgKeys.Rule.RoomBookedSlot, req.RoomId);
         }
@@ -74,17 +99,17 @@ public sealed class ScheduleSessionCommandHandler : IRequestHandler<ScheduleSess
         foreach (var ea in req.EducatorAssignments)
         {
             var educatorConflict = await _sessions.HasEducatorConflictAsync(
-                ea.EducatorId, req.StartsAt, req.EndsAt, null, ct);
+                ea.EducatorId, req.StartsAt, endsAt, null, ct);
             if (educatorConflict)
                 throw new BusinessRuleViolationException(MsgKeys.Rule.EducatorBookedSlot, ea.EducatorId);
         }
 
         var session = Session.Schedule(
             corporationId, req.SessionTypeId,
-            req.StartsAt, req.EndsAt,
+            req.StartsAt, endsAt,
             req.CampusId, req.RoomId, req.RecurringScheduleId,
             req.ProgramServiceId, req.Title, req.IsMakeup,
-            _currentUser.UserId);
+            _currentUser.UserId, unitCount);
 
         foreach (var studentId in req.ParticipantStudentIds)
             session.Participants.Add(
@@ -103,10 +128,13 @@ public sealed class ScheduleSessionCommandHandler : IRequestHandler<ScheduleSess
 
 // ── RescheduleSessionCommand ──────────────────────────────────────────────────
 
+/// <summary>
+/// Hizmete bağlı seans süresini korur (NewEndsAt yok sayılır); hizmetsiz seansta NewEndsAt zorunludur.
+/// </summary>
 public record RescheduleSessionCommand(
     Guid Id,
     DateTimeOffset NewStartsAt,
-    DateTimeOffset NewEndsAt,
+    DateTimeOffset? NewEndsAt,
     Guid? RoomId,
     int RowVersion) : IRequest<SessionDto>;
 
@@ -115,7 +143,8 @@ public class RescheduleSessionCommandValidator : AbstractValidator<RescheduleSes
     public RescheduleSessionCommandValidator()
     {
         RuleFor(x => x.Id).NotEmpty();
-        RuleFor(x => x.NewEndsAt).GreaterThan(x => x.NewStartsAt)
+        RuleFor(x => x.NewEndsAt!.Value).GreaterThan(x => x.NewStartsAt)
+            .When(x => x.NewEndsAt.HasValue)
             .WithKey(MsgKeys.Validation.MustBeAfter, Msg.FieldArg("EndTime"), Msg.FieldArg("StartTime"));
     }
 }
@@ -144,15 +173,21 @@ public sealed class RescheduleSessionCommandHandler : IRequestHandler<Reschedule
         if (session.RowVersion != req.RowVersion)
             throw new BusinessRuleViolationException(MsgKeys.Error.Concurrency);
 
+        // Hizmete bağlı seansın süresi elle değişmez; yalnızca kayar.
+        var newEndsAt = session.ProgramServiceId.HasValue
+            ? req.NewStartsAt.Add(session.EndsAt - session.StartsAt)
+            : req.NewEndsAt
+              ?? throw new InvalidArgumentException(MsgKeys.Validation.Required, MsgArg.Field("EndTime"));
+
         if (req.RoomId.HasValue)
         {
             var conflict = await _sessions.HasRoomConflictAsync(
-                req.RoomId.Value, req.NewStartsAt, req.NewEndsAt, req.Id, ct);
+                req.RoomId.Value, req.NewStartsAt, newEndsAt, req.Id, ct);
             if (conflict)
                 throw new BusinessRuleViolationException(MsgKeys.Rule.RoomBookedNewSlot, req.RoomId);
         }
 
-        session.Reschedule(req.NewStartsAt, req.NewEndsAt, req.RoomId, _currentUser.UserId);
+        session.Reschedule(req.NewStartsAt, newEndsAt, req.RoomId, _currentUser.UserId);
 
         await _db.SaveChangesAsync(ct);
         return (await SchedulingProjection.LoadSessionAsync(_db, session.Id, _tenant.Locale, ct))!;

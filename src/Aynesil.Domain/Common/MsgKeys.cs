@@ -88,9 +88,12 @@ public static class MsgKeys
         public static readonly MsgKey KpiCodeNotFound = new("Rule.KpiCodeNotFound");
         public static readonly MsgKey LeaveBalanceNotFound = new("Rule.LeaveBalanceNotFound");
         public static readonly MsgKey LocaleNotSupported = new("Rule.LocaleNotSupported");
+        public static readonly MsgKey MakeupServiceMismatch = new("Rule.MakeupServiceMismatch");
+        public static readonly MsgKey PackageServiceNotInProgram = new("Rule.PackageServiceNotInProgram");
         public static readonly MsgKey ParentGoalNotFound = new("Rule.ParentGoalNotFound");
         public static readonly MsgKey ParticipantNotInSession = new("Rule.ParticipantNotInSession");
         public static readonly MsgKey PortalAccessNotFound = new("Rule.PortalAccessNotFound");
+        public static readonly MsgKey ServiceDurationMissing = new("Rule.ServiceDurationMissing");
         public static readonly MsgKey StudentGoalNotFoundForStudent = new("Rule.StudentGoalNotFoundForStudent");
         public static readonly MsgKey UserNotInCorporation = new("Rule.UserNotInCorporation");
         public static readonly MsgKey ViewingLogNotFound = new("Rule.ViewingLogNotFound");

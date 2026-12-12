@@ -103,6 +103,7 @@
   <data name="PeriodStart" xml:space="preserve"><value>Dönem başlangıcı</value></data>
   <data name="Phone" xml:space="preserve"><value>Telefon</value></data>
   <data name="Price" xml:space="preserve"><value>Fiyat</value></data>
+  <data name="ProgramId" xml:space="preserve"><value>Program</value></data>
   <data name="PromotionPercentage" xml:space="preserve"><value>Promosyon yüzdesi</value></data>
   <data name="Quantity" xml:space="preserve"><value>Adet</value></data>
   <data name="Question" xml:space="preserve"><value>Soru</value></data>
@@ -137,6 +138,7 @@
   <data name="Trend" xml:space="preserve"><value>Gidişat</value></data>
   <data name="TriggerCode" xml:space="preserve"><value>Tetikleyici kodu</value></data>
   <data name="Unit" xml:space="preserve"><value>Birim</value></data>
+  <data name="UnitCount" xml:space="preserve"><value>Seans sayısı</value></data>
   <data name="UnitPrice" xml:space="preserve"><value>Birim fiyat</value></data>
   <data name="UserId" xml:space="preserve"><value>Kullanıcı</value></data>
   <data name="Username" xml:space="preserve"><value>Kullanıcı adı</value></data>

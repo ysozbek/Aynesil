@@ -20,7 +20,8 @@ public record PackageDefinitionDto(
     bool IsActive,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    int RowVersion);
+    int RowVersion,
+    Guid? ProgramServiceId = null);   // V67: null = all services of the program
 
 public record PackageDefinitionListItemDto(
     Guid Id,
@@ -34,7 +35,8 @@ public record PackageDefinitionListItemDto(
     bool IsActive,
     int? ValidityDays = null,
     string? ProgramName = null,
-    string? PackageTypeName = null);
+    string? PackageTypeName = null,
+    string? ProgramServiceName = null);
 
 // ── Student Package DTOs ──────────────────────────────────────────────────────
 
