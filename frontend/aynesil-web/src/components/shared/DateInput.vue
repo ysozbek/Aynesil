@@ -223,11 +223,12 @@ onBeforeUnmount(() => { open.value = false })
     @blur="() => { if (!open) commitText() }"
     @keydown="onKeydown"
   />
+  <!-- Modallar (FormModal, ConfirmModal) z-[9999]: takvim onların üstünde açılmalı. -->
   <Teleport to="body">
     <div
       v-if="open"
       ref="panelEl"
-      class="fixed z-[1000] w-[17rem] rounded-xl border border-border bg-card shadow-lg p-3 text-sm select-none"
+      class="fixed z-[10000] w-[17rem] rounded-xl border border-border bg-card shadow-lg p-3 text-sm select-none"
       :style="panelStyle"
     >
       <template v-if="hasDate">
