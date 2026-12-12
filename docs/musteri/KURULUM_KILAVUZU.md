@@ -883,7 +883,7 @@ Portal iki adımdır; **ikisi de** gerekir:
 | 1 | **Seans Planlama → Odalar** | Her kampüsün odaları, kapasite, oda türü | Aynı odaya aynı saatte iki seans konamaz; liste eksiksiz olmalı |
 | 2 | **Programlar → Yeni Program** | Kod, ad, program türü, açıklama | |
 | 3 | Program sayfası → **Hizmetler** sekmesi → **Hizmet Ekle** | Her hizmetin adı, varsayılan süresi (dk), haftalık sıklığı | Tekrarlayan planda seçilecek hizmet, öğrencinin programının hizmetlerinden biri olmak zorundadır |
-| 4 | **Finans → Paket Kataloğu** → yeni paket | Kod, ad, liste fiyatı, para birimi, paket türü, **program**, seans hakkı sayısı, geçerlilik süresi (gün) | **Paketi mutlaka bir programa bağlayın.** Seans tamamlanınca hak, seansın programına bağlı paketten düşer; programsız paketten hiç düşmez |
+| 4 | **Finans → Paket Kataloğu** → yeni paket | Kod, ad, liste fiyatı, para birimi, paket türü, **program**, seans hakkı sayısı, geçerlilik süresi (gün) | **Paketi mutlaka bir programa bağlayın.** Seans tamamlanınca hak, seansın hizmetinin programındaki paketten seans sayısı kadar düşer; programsız paketten hiç düşmez. Programda fiyatı farklı hizmetler varsa paketi hizmete de bağlayın |
 | 5 | **Finans → Burslar / Kampanyalar** (isteğe bağlı) | İndirim tanımları | |
 
 ## B.7 Akademik dönem ve "güncel dönem"
@@ -983,7 +983,7 @@ Bu tabloları müşteriye gönderin (Excel'e kopyalanabilir).
 
 **6. Programlar ve hizmetler**
 
-| Program | Hizmet | Süre (dk) | Haftada kaç kez |
+| Program | Hizmet | 1 seans kaç dakika (zorunlu) | Haftada kaç kez |
 |---|---|---|---|
 | | | | |
 
@@ -1025,7 +1025,7 @@ Bu tabloları müşteriye gönderin (Excel'e kopyalanabilir).
 
 **12. Haftalık düzen (2. hafta)**
 
-| Öğrenci | Program / hizmet | Eğitmen | Oda | Gün(ler) | Saat | Süre |
+| Öğrenci | Program / hizmet | Eğitmen | Oda | Gün(ler) | Saat | Seans sayısı |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 

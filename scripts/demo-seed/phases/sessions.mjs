@@ -21,6 +21,9 @@ export async function setupSessions(ctx) {
     })
     if (id) ids.programs.push({ id, code: pc })
   }
+  // Hizmete bağlı seansın süresi hizmetin standart süresinden gelir ve kredi yalnızca hizmetli seansta düşer (V67).
+  ids.serviceOfProgram = {}
+  for (const p of ids.programs) ids.serviceOfProgram[p.id] = (await c.get(`/programs/${p.id}`))?.services?.[0]?.id ?? null
   // ── Kayıt (enrollment) + öğrenci programı ──
   ids.studentPrograms = {}
   const enrolled = await c.list('/enrollments').catch(() => [])
@@ -60,7 +63,8 @@ export async function setupSessions(ctx) {
       const wd = weekdayOf(d)
       if (wd === 0 || wd === 6 || !days.includes(wd - 1)) continue
       const past = d < 0
-      const body = { sessionTypeId: sessionType, startsAt: at(d, hour), endsAt: at(d, hour, 45), campusId: s.campusId, roomId: room?.id ?? null,
+      const body = { sessionTypeId: sessionType, startsAt: at(d, hour), campusId: s.campusId, roomId: room?.id ?? null,
+        programServiceId: ids.serviceOfProgram[ids.programs[s.idx % 2].id], unitCount: 1,
         title: `Demo seans — ${s.name}`, isMakeup: false, participantStudentIds: [s.id], educatorAssignments: [{ educatorId: ed.id, role: 'lead' }] }
       const dto = await step(`seans ${s.no} d${d}`, () => c.post('/scheduling/sessions', body))
       if (!dto?.id) continue
@@ -125,8 +129,9 @@ export async function setupSessions(ctx) {
   const future = (await c.list('/scheduling/sessions?from=' + dayStr(2) + '&to=' + dayStr(13))).filter((x) => x.status === 'scheduled' || !x.status).slice(0, 2)
   for (const f of future) await step('erteleme', async () => {
     const d = await c.get(`/scheduling/sessions/${f.id}`)
-    const ns = new Date(new Date(d.startsAt).getTime() + 7 * 36e5), ne = new Date(new Date(d.endsAt).getTime() + 7 * 36e5)
-    await c.put(`/scheduling/sessions/${f.id}/reschedule`, { newStartsAt: ns.toISOString(), newEndsAt: ne.toISOString(), roomId: d.roomId, rowVersion: d.rowVersion }); made.resched++
+    // Hizmetli seansta bitiş gönderilmez; süre korunur.
+    const ns = new Date(new Date(d.startsAt).getTime() + 7 * 36e5)
+    await c.put(`/scheduling/sessions/${f.id}/reschedule`, { newStartsAt: ns.toISOString(), newEndsAt: null, roomId: d.roomId, rowVersion: d.rowVersion }); made.resched++
   })
   // ── Telafi talebi (kaçırılan seans için) ──
   for (const m of missed.slice(0, 3)) await step('telafi talebi', async () => {
@@ -136,9 +141,9 @@ export async function setupSessions(ctx) {
   // ── Tekrarlayan program: ilk öğrenci, Çarşamba 15:00, 2 hafta ileri üret ──
   const s0 = ids.students[0], sp0 = ids.studentPrograms[s0.id]
   const rr = await step('tekrarlayan program', async () => {
-    const sched = await c.post('/scheduling/recurring-schedules', { frequency: 'weekly', startTime: '15:00:00', durationMinutes: 45, rangeStart: dayStr(1), rangeEnd: dayStr(60),
+    const sched = await c.post('/scheduling/recurring-schedules', { frequency: 'weekly', startTime: '15:00:00', durationMinutes: null, unitCount: 1, rangeStart: dayStr(1), rangeEnd: dayStr(60),
       campusId: s0.campusId, studentProgramId: sp0 ?? null, sessionTypeId: sessionType, roomId: roomsOf(s0.campusId)[0]?.id ?? null, intervalCount: 1, byWeekday: [3], byMonthday: null,
-      maxOccurrences: null, programServiceId: null, educators: [{ educatorId: ids.educators[0].id, role: 'lead' }] })
+      maxOccurrences: null, programServiceId: sp0 ? ids.serviceOfProgram[ids.programs[s0.idx % 2].id] : null, educators: [{ educatorId: ids.educators[0].id, role: 'lead' }] })
     await c.post(`/scheduling/recurring-schedules/${sched.id}/generate`, { windowStart: dayStr(1), windowEnd: dayStr(14) })
     return sched
   })
@@ -175,8 +180,8 @@ async function ensureDemoDaySessions(ctx) {
       const title = `Demo günü seansı — ${s.name} (${day})`
       if (existing.some((x) => x.title === title)) continue
       const dto = await step(`demo günü seansı ${s.no} ${day}`, () => c.post('/scheduling/sessions', {
-        sessionTypeId: sessionType, startsAt: at(d, hour), endsAt: at(d, hour, 45), campusId: s.campusId, roomId: physicalRoom(s.campusId),
-        recurringScheduleId: null, programServiceId: serviceId, title, isMakeup: false,
+        sessionTypeId: sessionType, startsAt: at(d, hour), campusId: s.campusId, roomId: physicalRoom(s.campusId),
+        recurringScheduleId: null, programServiceId: serviceId, unitCount: 1, title, isMakeup: false,
         participantStudentIds: [s.id], educatorAssignments: [{ educatorId: ed.id, role: 'lead' }] }))
       if (dto?.id) made++
     }
