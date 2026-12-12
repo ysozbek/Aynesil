@@ -69,8 +69,7 @@ services:
   # İkinci kez çalıştırma: checksum doğrulaması yapar, değişiklik yoksa "no-op"
   # Yeni migration: db/migrations/V3__*.sql ekle → docker compose run aynesil-flyway
   aynesil-flyway:
-    image: flyway/flyway:10.20-alpine
-    platform: linux/amd64   # alpine sadece amd64; Rosetta 2 ile çalışır (uyarı normal)
+    image: flyway/flyway:10.20   # çok mimarili (amd64 + arm64); alpine etiketi yalnızca amd64'tür
     container_name: aynesil-flyway
     depends_on:
       aynesil-db:

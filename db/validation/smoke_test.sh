@@ -96,7 +96,7 @@ if ! docker run --rm --network "$NETWORK" \
       -v "$REPO_ROOT/docker/flyway.conf:/flyway/conf/flyway.conf:ro" \
       -e FLYWAY_URL=jdbc:postgresql://db:5432/aynesil_flyway \
       -e FLYWAY_USER=postgres -e FLYWAY_PASSWORD=postgres \
-      flyway/flyway:10.20-alpine migrate > /tmp/aynesil_flyway.log 2>&1; then
+      flyway/flyway:10.20 migrate > /tmp/aynesil_flyway.log 2>&1; then
   tail -40 /tmp/aynesil_flyway.log
   echo ""
   echo "❌ FLYWAY MIGRATE FAILED (log above)"

@@ -48,7 +48,7 @@ public sealed class MigratedDatabaseFixture : IAsyncLifetime
         await _postgres.StartAsync();
 
         var flyway = new ContainerBuilder()
-            .WithImage("flyway/flyway:10.20-alpine")
+            .WithImage("flyway/flyway:10.20")
             .WithNetwork(_network)
             .WithBindMount(Path.Combine(root, "db", "migrations"), "/flyway/sql", AccessMode.ReadOnly)
             .WithBindMount(Path.Combine(root, "docker", "flyway.conf"), "/flyway/conf/flyway.conf", AccessMode.ReadOnly)
