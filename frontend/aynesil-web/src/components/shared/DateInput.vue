@@ -131,7 +131,7 @@ function onInput(e: Event) {
  */
 function readText(final: boolean) {
   const digits = text.value.replace(/\D/g, '')
-  if (!digits) { if (final) commit(null); return }
+  if (!digits) { resetEmpty(); return }
   const ref0 = selected.value ?? new Date()
   if (props.type === 'datetime-local' && digits.length === 8) {
     const d = parse(digits, 'ddMMyyyy', ref0)
@@ -152,6 +152,13 @@ function readText(final: boolean) {
     }
   }
   if (final) { pendingDate.value = null; showSelected() }
+}
+
+/** Alan boşaltıldı: değer silinir, takvim ilk açıldığı hale döner (bugünün ayı, saat sütunları başta). */
+function resetEmpty() {
+  commit(null)
+  viewMonth.value = initialMonth()
+  for (const el of [hoursEl.value, minutesEl.value]) if (el) el.scrollTop = 0
 }
 
 // ── Açılır takvim ────────────────────────────────────────────────────────────
@@ -203,6 +210,10 @@ function onScroll(e: Event) {
   position()
 }
 
+function initialMonth() {
+  return startOfMonth(minDay.value ? parse(minDay.value, 'yyyy-MM-dd', new Date()) : new Date())
+}
+
 function position() {
   const el = inputEl.value
   if (!el) return
@@ -217,7 +228,7 @@ function position() {
 
 async function openPanel() {
   if (props.disabled || open.value) return
-  viewMonth.value = startOfMonth(selected.value ?? (minDay.value ? parse(minDay.value, 'yyyy-MM-dd', new Date()) : new Date()))
+  viewMonth.value = selected.value ? startOfMonth(selected.value) : initialMonth()
   open.value = true
   await nextTick()
   position()
@@ -271,7 +282,7 @@ function pickToday() {
 }
 
 function clear() {
-  commit(null)
+  resetEmpty()
   closePanel()
 }
 
