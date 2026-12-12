@@ -167,8 +167,15 @@ async function openAssign(row: MakeupRequestListItemDto) {
       from: startOfDayIso(toLocalDateString(from)),
       to: endOfDayIso(toLocalDateString(to)),
     })
+    // Telafi, kaçırılan seansın hizmetini ve seans sayısını devralır (V67): yalnızca uyan seanslar listelenir.
+    let missedService: { programServiceId?: string; unitCount: number } | null = null
+    if (row.missedSessionId) {
+      const m = await schedulingService.getSession(row.missedSessionId)
+      if (m.success && m.data?.programServiceId) missedService = { programServiceId: m.data.programServiceId, unitCount: m.data.unitCount }
+    }
     if (res.success && res.data) {
       assignSessions.value = res.data
+        .filter((s) => !missedService || (s.programServiceId === missedService.programServiceId && s.unitCount === missedService.unitCount))
         .filter((s) => s.id !== row.missedSessionId && (s.status === 'scheduled' || s.status === 'rescheduled'))
         .sort((a, b) => Number(b.isMakeup) - Number(a.isMakeup) || a.startsAt.localeCompare(b.startsAt))
     }
@@ -366,6 +373,12 @@ async function doReject() {
       <div class="space-y-3">
         <p v-if="assignError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ assignError }}</p>
         <p class="text-xs text-muted-foreground">{{ t('scheduling.makeup.assignHint') }}</p>
+        <button
+          v-if="assignTarget?.missedSessionId"
+          type="button"
+          class="text-sm text-primary hover:underline"
+          @click="router.push({ name: 'session-new', query: { makeupFor: assignTarget.missedSessionId, studentId: assignTarget.studentId } })"
+        >+ {{ t('scheduling.makeup.createMakeupSession') }}</button>
         <p v-if="assignLoadingSessions" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
         <p v-else-if="!assignSessions.length" class="text-sm text-muted-foreground">{{ t('scheduling.makeup.noSessions') }}</p>
         <select

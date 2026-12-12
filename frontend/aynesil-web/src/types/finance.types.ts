@@ -13,6 +13,8 @@ export interface PackageDefinitionDto {
   name: string
   packageTypeId: string
   programId?: string
+  /** V67: paket yalnızca bu hizmetin seanslarında kullanılır; boşsa programın tüm hizmetleri. */
+  programServiceId?: string
   totalCredits: number
   validityDays: number
   listPrice: number
@@ -30,6 +32,7 @@ export interface PackageDefinitionListItemDto {
   packageTypeId?: string
   packageTypeName?: string
   programName?: string
+  programServiceName?: string
   totalCredits?: number
   validityDays?: number
   listPrice: number
@@ -48,6 +51,7 @@ export interface CreatePackageDefinitionPayload {
   name: string
   packageTypeId: string
   programId?: string
+  programServiceId?: string
   totalCredits: number
   validityDays: number
   listPrice: number
@@ -59,6 +63,7 @@ export interface UpdatePackageDefinitionPayload {
   name: string
   packageTypeId: string
   programId?: string
+  programServiceId?: string
   totalCredits: number
   validityDays: number
   listPrice: number

@@ -117,6 +117,8 @@ export interface RecurringScheduleDto {
   rowVersion: number
   programServiceId?: string
   educators: RecurringScheduleEducator[]
+  /** Üretilen her seansın seans sayısı (V67). */
+  unitCount: number
 }
 
 /** Mirrors RecurringScheduleListItemDto on the API. */
@@ -142,6 +144,7 @@ export interface RecurringScheduleListItemDto {
   generatedCount: number
   /** 0 = Sunday … 6 = Saturday. */
   byWeekday?: number[]
+  unitCount: number
 }
 
 export interface RecurringScheduleListQuery extends SortedPageQuery {
@@ -163,7 +166,10 @@ export interface CreateRecurringSchedulePayload {
   byMonthday?: number[]
   /** HH:mm:ss */
   startTime: string
-  durationMinutes: number
+  /** Yalnızca hizmetsiz planda; hizmetli planda süre = unitCount × hizmetin standart süresi. */
+  durationMinutes?: number
+  /** Hizmetli planda üretilen her seansın seans sayısı. */
+  unitCount?: number
   rangeStart: string
   rangeEnd?: string
   maxOccurrences?: number
@@ -268,6 +274,10 @@ export interface SessionDto {
   sessionTypeId: string
   sessionTypeName?: string
   recurringScheduleId?: string
+  programServiceId?: string
+  programServiceName?: string
+  /** Seans sayısı: kredi bu kadar düşer (V67). */
+  unitCount: number
   title: string | null
   startsAt: string
   endsAt: string
@@ -295,6 +305,8 @@ export interface SessionListItemDto {
   isMakeup: boolean
   participantCount: number
   educatorCount: number
+  programServiceId?: string
+  unitCount: number
 }
 
 export interface SessionListQuery extends PagedQuery {
@@ -313,7 +325,10 @@ export interface SessionListQuery extends PagedQuery {
 export interface CreateSessionPayload {
   sessionTypeId: string
   startsAt: string
-  endsAt: string
+  /** Yalnızca hizmetsiz seansta; hizmetli seansta bitiş = başlangıç + unitCount × hizmetin standart süresi. */
+  endsAt?: string
+  /** Hizmetli seansın seans sayısı (varsayılan 1). */
+  unitCount?: number
   campusId?: string
   roomId?: string
   recurringScheduleId?: string
@@ -326,7 +341,8 @@ export interface CreateSessionPayload {
 
 export interface RescheduleSessionPayload {
   newStartsAt: string
-  newEndsAt: string
+  /** Hizmetli seansta gönderilmez: süre korunur. */
+  newEndsAt?: string
   roomId?: string
   rowVersion: number
 }

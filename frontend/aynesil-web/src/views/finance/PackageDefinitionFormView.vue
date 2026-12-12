@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePackageStore } from '@/stores/package.store'
 import { useRefDataStore } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
+import { programService } from '@/services/program.service'
 import type { RefValueItem } from '@/stores/refdata.store'
+import type { ProgramListItemDto, ProgramServiceDto } from '@/types/program.types'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -17,12 +19,15 @@ const packageId = route.params.id as string | undefined
 const isEdit = !!packageId
 
 const packageTypes = ref<RefValueItem[]>([])
+const programs = ref<ProgramListItemDto[]>([])
+const services = ref<ProgramServiceDto[]>([])
 
 const form = reactive({
   code: '',
   name: '',
   packageTypeId: '',
   programId: '',
+  programServiceId: '',
   totalCredits: 10,
   validityDays: 365,
   listPrice: 0,
@@ -31,8 +36,26 @@ const form = reactive({
 
 const errors = reactive<Record<string, string>>({})
 
+// Kredi, seansın hizmetinin programındaki paketten düşer; hizmet seçilirse yalnızca o hizmetin seanslarından.
+async function loadServices(programId: string) {
+  services.value = []
+  if (!programId) return
+  const res = await programService.getProgram(programId)
+  if (res.success && res.data) services.value = [...res.data.services].sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+watch(() => form.programId, async (programId, previous) => {
+  if (previous !== undefined) form.programServiceId = ''
+  await loadServices(programId)
+})
+
 onMounted(async () => {
-  await refData.getValues('PACKAGE_TYPE').then(v => { packageTypes.value = v })
+  await Promise.all([
+    refData.getValues('PACKAGE_TYPE').then(v => { packageTypes.value = v }),
+    programService.listPrograms({ page: 1, pageSize: 200, isActive: true }).then((res) => {
+      if (res.success && res.data) programs.value = res.data.items
+    }),
+  ])
   if (isEdit && packageId) {
     await store.fetchDefinition(packageId)
     const d = store.currentDefinition
@@ -41,6 +64,8 @@ onMounted(async () => {
       form.name = d.name
       form.packageTypeId = d.packageTypeId
       form.programId = d.programId ?? ''
+      await loadServices(form.programId)
+      form.programServiceId = d.programServiceId ?? ''
       form.totalCredits = d.totalCredits
       form.validityDays = d.validityDays
       form.listPrice = d.listPrice
@@ -67,6 +92,7 @@ async function submit() {
         name: form.name,
         packageTypeId: form.packageTypeId,
         programId: form.programId || undefined,
+        programServiceId: form.programServiceId || undefined,
         totalCredits: form.totalCredits,
         validityDays: form.validityDays,
         listPrice: form.listPrice,
@@ -80,6 +106,7 @@ async function submit() {
         name: form.name,
         packageTypeId: form.packageTypeId,
         programId: form.programId || undefined,
+        programServiceId: form.programServiceId || undefined,
         totalCredits: form.totalCredits,
         validityDays: form.validityDays,
         listPrice: form.listPrice,
@@ -125,6 +152,30 @@ async function submit() {
             <option v-for="pt in packageTypes" :key="pt.id" :value="pt.id">{{ pt.label }}</option>
           </select>
           <p v-if="errors.packageTypeId" class="text-xs text-red-500 mt-1">{{ errors.packageTypeId }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('finance.package.program') }}</label>
+            <select v-model="form.programId" class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary">
+              <option value="">{{ t('common.none') }}</option>
+              <option v-for="p in programs" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('finance.package.service') }}</label>
+            <select
+              v-model="form.programServiceId"
+              :disabled="!form.programId"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+            >
+              <option value="">{{ t('finance.package.allServices') }}</option>
+              <option v-for="sv in services" :key="sv.id" :value="sv.id">{{ sv.name }}</option>
+            </select>
+          </div>
+          <p class="col-span-2 text-xs text-muted-foreground -mt-2">
+            {{ form.programId ? t('finance.package.serviceHint') : t('finance.package.programHint') }}
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-4">

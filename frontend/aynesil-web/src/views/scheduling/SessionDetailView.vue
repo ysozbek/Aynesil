@@ -305,6 +305,7 @@ async function doBulkPresent() {
             <div class="flex gap-2"><dt class="text-muted-foreground w-32 shrink-0">{{ t('scheduling.session.campus') }}:</dt><dd>{{ session.campusName ?? '—' }}</dd></div>
             <div class="flex gap-2"><dt class="text-muted-foreground w-32 shrink-0">{{ t('scheduling.session.startsAt') }}:</dt><dd>{{ formatDateTime(session.startsAt) }}</dd></div>
             <div class="flex gap-2"><dt class="text-muted-foreground w-32 shrink-0">{{ t('scheduling.session.endsAt') }}:</dt><dd>{{ formatDateTime(session.endsAt) }}</dd></div>
+            <div v-if="session.programServiceName" class="flex gap-2"><dt class="text-muted-foreground w-32 shrink-0">{{ t('scheduling.session.service') }}:</dt><dd>{{ session.programServiceName }} · {{ t('scheduling.session.unitCountValue', { n: session.unitCount }) }}</dd></div>
             <div class="flex gap-2">
               <dt class="text-muted-foreground w-32 shrink-0">{{ t('scheduling.session.isMakeup') }}:</dt>
               <dd>
@@ -321,7 +322,14 @@ async function doBulkPresent() {
           <ul v-else class="space-y-1">
             <li v-for="p in session.participants" :key="p.studentId" class="flex items-center justify-between text-sm">
               <span>{{ p.studentFullName }}</span>
-              <span v-if="session.status === SessionStatus.Completed && p.creditsConsumed > 0" class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+              <span
+                v-if="session.status === SessionStatus.Completed && p.creditsConsumed > 0 && p.creditsConsumed < (session.unitCount ?? 1)"
+                class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 cursor-help"
+                :title="t('scheduling.session.creditPartialHint')"
+              >
+                {{ t('scheduling.session.creditPartial', { n: p.creditsConsumed, total: session.unitCount }) }}
+              </span>
+              <span v-else-if="session.status === SessionStatus.Completed && p.creditsConsumed > 0" class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">
                 {{ t('scheduling.session.creditConsumed', { n: p.creditsConsumed }) }}
               </span>
               <span

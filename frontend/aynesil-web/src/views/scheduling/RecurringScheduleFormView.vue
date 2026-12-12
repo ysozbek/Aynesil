@@ -69,6 +69,7 @@ const form = reactive({
   byWeekday: [] as number[],
   startTime: '09:00',
   durationMinutes: 45,
+  unitCount: 1,
   rangeStart: toLocalDateString(),
   rangeEnd: '',
   maxOccurrences: '' as string | number,
@@ -121,10 +122,9 @@ watch(() => form.studentProgramId, async (spId) => {
   if (programServices.value.length === 1) form.programServiceId = programServices.value[0].id
 })
 
-watch(() => form.programServiceId, (serviceId) => {
-  const service = programServices.value.find((s) => s.id === serviceId)
-  if (service?.defaultDurationMinutes) form.durationMinutes = service.defaultDurationMinutes
-})
+// Hizmetli planda süre elle girilmez: seans sayısı × hizmetin standart süresi (V67).
+const selectedService = computed(() => programServices.value.find((s) => s.id === form.programServiceId) ?? null)
+const serviceMinutes = computed(() => (selectedService.value?.defaultDurationMinutes ?? 0) * form.unitCount)
 
 // Bakım ekibi önerisi (zorunlu değil): sorumlu eğitimci öğrencinin ekibinde değilse eklemeyi öner.
 const teamEducatorIds = ref<string[] | null>(null)
@@ -209,6 +209,12 @@ function validate(): boolean {
   }
   if (!form.sessionTypeId) errors.sessionTypeId = t('validation.required', { field: t('scheduling.session.type') })
   if (!form.startTime) errors.startTime = t('validation.required', { field: t('scheduling.recurring.startTime') })
+  if (selectedService.value && !selectedService.value.defaultDurationMinutes) {
+    errors.programServiceId = t('scheduling.session.serviceDurationMissing')
+  }
+  if (!Number.isInteger(form.unitCount) || form.unitCount < 1) {
+    errors.unitCount = t('validation.required', { field: t('scheduling.session.unitCount') })
+  }
   if (!form.rangeStart) errors.rangeStart = t('validation.required', { field: t('scheduling.recurring.from') })
   if (form.rangeEnd && form.rangeStart && form.rangeEnd <= form.rangeStart) {
     errors.rangeEnd = t('scheduling.recurring.rangeEndAfterStart')
@@ -233,7 +239,8 @@ async function submit() {
       intervalCount: form.frequency === 'weekly' ? form.intervalCount : 1,
       byWeekday: usesWeekdays.value ? [...form.byWeekday].sort() : undefined,
       startTime: form.startTime.length === 5 ? `${form.startTime}:00` : form.startTime,
-      durationMinutes: form.durationMinutes,
+      durationMinutes: form.programServiceId ? undefined : form.durationMinutes,
+      unitCount: form.programServiceId ? form.unitCount : undefined,
       rangeStart: form.rangeStart,
       rangeEnd: form.rangeEnd || undefined,
       maxOccurrences: form.maxOccurrences ? Number(form.maxOccurrences) : undefined,
@@ -296,12 +303,14 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
 
         <div v-if="form.studentProgramId">
           <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.programService') }}</label>
-          <select v-model="form.programServiceId" :class="[inputClass, 'border-border']">
+          <select v-model="form.programServiceId" :class="[inputClass, errors.programServiceId ? 'border-red-400' : 'border-border']">
             <option value="">{{ t('common.none') }}</option>
             <option v-for="s in programServices" :key="s.id" :value="s.id">
-              {{ s.name }}<template v-if="s.defaultDurationMinutes"> · {{ s.defaultDurationMinutes }} dk</template>
+              {{ s.name }}<template v-if="s.defaultDurationMinutes"> · {{ t('scheduling.session.minutesPerSession', { n: s.defaultDurationMinutes }) }}</template>
             </option>
           </select>
+          <p v-if="errors.programServiceId" class="text-xs text-red-500 mt-1">{{ errors.programServiceId }}</p>
+          <p v-else-if="!form.programServiceId && programServices.length > 0" class="text-xs text-amber-600 mt-1">{{ t('scheduling.session.noServiceNoCredit') }}</p>
           <p v-if="programServices.length === 0" class="text-xs text-muted-foreground mt-1">
             {{ t('scheduling.recurring.noProgramServices') }}
           </p>
@@ -449,7 +458,12 @@ const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border bg-transparent fo
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.startTime') }} <span class="text-red-500">*</span></label>
             <input v-model="form.startTime" type="time" :class="[inputClass, errors.startTime ? 'border-red-400' : 'border-border']" />
           </div>
-          <div>
+          <div v-if="form.programServiceId">
+            <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.session.unitCount') }} <span class="text-red-500">*</span></label>
+            <input v-model.number="form.unitCount" type="number" min="1" step="1" :class="[inputClass, errors.unitCount ? 'border-red-400' : 'border-border']" />
+            <p v-if="serviceMinutes" class="text-xs text-muted-foreground mt-1">{{ t('scheduling.session.computedDuration', { n: serviceMinutes }) }}</p>
+          </div>
+          <div v-else>
             <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('scheduling.recurring.duration') }}</label>
             <input v-model.number="form.durationMinutes" type="number" min="15" step="15" :class="[inputClass, 'border-border']" />
           </div>

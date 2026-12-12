@@ -74,6 +74,9 @@ function openEditService(svc: ProgramServiceDto) {
 
 async function submitService() {
   if (!serviceForm.name.trim()) { serviceError.value = t('validation.required', { field: t('program.service.name') }); return }
+  if (!serviceForm.defaultDurationMinutes || serviceForm.defaultDurationMinutes < 1) {
+    serviceError.value = t('validation.required', { field: t('program.service.duration') }); return
+  }
   serviceError.value = ''
   try {
     if (serviceTarget.value) {
@@ -269,6 +272,7 @@ async function submitTranslation() {
                 <p class="text-xs text-muted-foreground">{{ svc.serviceTypeLabel ?? '—' }}</p>
                 <div class="flex gap-4 text-xs text-muted-foreground">
                   <span v-if="svc.defaultDurationMinutes">{{ t('program.service.duration') }}: {{ svc.defaultDurationMinutes }}</span>
+                  <span v-else class="text-amber-600">{{ t('program.service.durationMissing') }}</span>
                   <span v-if="svc.defaultSessionsPerWeek">{{ t('program.service.sessionsPerWeek') }}: {{ svc.defaultSessionsPerWeek }}</span>
                   <span>{{ t('program.service.sortOrder') }}: {{ svc.sortOrder }}</span>
                 </div>
@@ -347,7 +351,7 @@ async function submitTranslation() {
         </div>
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1">{{ t('program.service.duration') }}</label>
+            <label class="block text-sm font-medium text-foreground mb-1">{{ t('program.service.duration') }} *</label>
             <input v-model.number="serviceForm.defaultDurationMinutes" type="number" min="1" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
           <div>
@@ -359,6 +363,7 @@ async function submitTranslation() {
             <input v-model.number="serviceForm.sortOrder" type="number" min="0" class="w-full px-3 py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-primary" />
           </div>
         </div>
+        <p class="text-xs text-muted-foreground">{{ t('program.service.durationHint') }}</p>
       </div>
     </FormModal>
 

@@ -132,8 +132,8 @@ async function doDelete() {
       <template #cell-packageTypeName="{ value }">
         <span class="text-muted-foreground">{{ value ?? '—' }}</span>
       </template>
-      <template #cell-programName="{ value }">
-        <span class="text-muted-foreground">{{ value ?? '—' }}</span>
+      <template #cell-programName="{ row }">
+        <span class="text-muted-foreground">{{ row.programName ?? '—' }}<template v-if="row.programServiceName"> · {{ row.programServiceName }}</template></span>
       </template>
       <template #cell-listPrice="{ row }">
         <span class="font-mono font-medium">{{ formatCurrency(row.listPrice, row.currency) }}</span>
