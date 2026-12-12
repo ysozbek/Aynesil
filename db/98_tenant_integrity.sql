@@ -41,6 +41,7 @@ create unique index if not exists uq_education_plan_corp_id on education.educati
 create unique index if not exists uq_enrollment_corp_id on education.enrollment (corporation_id, id);
 create unique index if not exists uq_program_corp_id on education.program (corporation_id, id);
 create unique index if not exists uq_program_service_corp_id on education.program_service (corporation_id, id);
+create unique index if not exists uq_program_service_corp_program_id on education.program_service (corporation_id, program_id, id);  -- V67
 create unique index if not exists uq_student_goal_corp_id on education.student_goal (corporation_id, id);
 create unique index if not exists uq_student_program_corp_id on education.student_program (corporation_id, id);
 
@@ -222,6 +223,14 @@ select pg_temp.to_tenant_fk('finance.invoice', 'student_id', 'students.student',
 select pg_temp.to_tenant_fk('finance.invoice_line', 'invoice_id', 'finance.invoice', 'invoice_line_invoice_id_fkey', 'fk_invoice_line_invoice_id_tnt', 'c', 'CASCADE', false);
 select pg_temp.to_tenant_fk('finance.invoice_line', 'student_package_id', 'finance.student_package', 'invoice_line_student_package_id_fkey', 'fk_invoice_line_student_package_id_tnt', 'a', 'NO ACTION', false);
 select pg_temp.to_tenant_fk('finance.package_definition', 'program_id', 'education.program', 'package_definition_program_id_fkey', 'fk_package_definition_program_id_tnt', 'a', 'NO ACTION', false);
+-- V67: package → service, the service must belong to the package's program.
+alter table finance.package_definition
+  add constraint fk_package_definition_program_service_tnt
+  foreign key (corporation_id, program_id, program_service_id)
+  references education.program_service (corporation_id, program_id, id) on delete no action;
+alter table finance.package_definition
+  add constraint chk_package_definition_service_needs_program
+  check (program_service_id is null or program_id is not null);
 select pg_temp.to_tenant_fk('finance.payment', 'gateway_provider_id', 'core.integration_connection', 'payment_gateway_provider_id_fkey', 'fk_payment_gateway_provider_id_tnt', 'a', 'NO ACTION', false);
 select pg_temp.to_tenant_fk('finance.payment', 'invoice_id', 'finance.invoice', 'payment_invoice_id_fkey', 'fk_payment_invoice_id_tnt', 'a', 'NO ACTION', false);
 select pg_temp.to_tenant_fk('finance.payment', 'student_id', 'students.student', 'payment_student_id_fkey', 'fk_payment_student_id_tnt', 'a', 'NO ACTION', false);

@@ -58,6 +58,7 @@ create table scheduling.recurring_schedule (
   by_monthday     smallint[],
   start_time      time not null,
   duration_minutes integer not null check (duration_minutes > 0),
+  unit_count      integer not null default 1 check (unit_count > 0),  -- V67: copied to session.unit_count
   range_start     date not null,
   range_end       date,
   max_occurrences integer,
@@ -110,6 +111,7 @@ create table scheduling.session (
   status                text not null default 'scheduled'
                           check (status in ('scheduled','completed','cancelled','no_show','rescheduled')),
   is_makeup             boolean not null default false,
+  unit_count            integer not null default 1 check (unit_count > 0),  -- V67: seans birimi; kredi bu kadar düşer
   cancel_reason         text,
   created_at  timestamptz not null default now(),
   created_by  uuid,

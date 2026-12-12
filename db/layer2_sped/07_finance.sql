@@ -12,6 +12,7 @@ create table finance.package_definition (
   name           text not null,
   package_type_id uuid references ref.ref_value(id),            -- ref_type 'package_type' (session_package/program_package)
   program_id     uuid references education.program(id),
+  program_service_id uuid,                                      -- V67: NULL = all services of the program (FK in 98_tenant_integrity.sql)
   total_credits  numeric(10,2),                                 -- e.g. number of sessions
   validity_days  integer,                                       -- expiration window after purchase
   list_price     numeric(14,2) not null default 0,
