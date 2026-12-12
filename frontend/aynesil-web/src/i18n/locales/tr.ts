@@ -38,6 +38,10 @@ const tr = {
     noResults: 'Sonuç bulunamadı',
     clear: 'Temizle',
     datePicker: {
+      placeholderDate: 'Tarih seçin',
+      placeholderDateTime: 'Tarih ve saat seçin',
+      placeholderTime: 'Saat seçin',
+      chooseTime: 'Şimdi saati seçin.',
       today: 'Bugün',
       time: 'Saat',
       hour: 'Saat',

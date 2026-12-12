@@ -39,7 +39,17 @@ const { t } = useI18n()
 
 const MODEL_FORMAT = { date: 'yyyy-MM-dd', 'datetime-local': "yyyy-MM-dd'T'HH:mm", time: 'HH:mm' } as const
 const DISPLAY_FORMAT = { date: 'dd.MM.yyyy', 'datetime-local': 'dd.MM.yyyy HH:mm', time: 'HH:mm' } as const
-const PLACEHOLDER = { date: 'GG.AA.YYYY', 'datetime-local': 'GG.AA.YYYY SS:dd', time: 'SS:dd' } as const
+const PLACEHOLDER_KEY = {
+  date: 'common.datePicker.placeholderDate',
+  'datetime-local': 'common.datePicker.placeholderDateTime',
+  time: 'common.datePicker.placeholderTime',
+} as const
+
+// Sağdaki simge (takvim / saat): sarmalayıcı eleman eklemeden, çağıranın yerleşimini bozmamak için arka plan.
+const svg = (body: string) => `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#9ca3af' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`)}")`
+const CALENDAR_ICON = svg("<rect x='3' y='4.5' width='18' height='16' rx='2'/><path d='M3 9.5h18M8 2.5v4M16 2.5v4'/>")
+const CLOCK_ICON = svg("<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>")
 
 const hasDate = computed(() => props.type !== 'time')
 const hasTime = computed(() => props.type !== 'date')
@@ -54,11 +64,21 @@ function parseModel(value?: string | null): Date | null {
 
 const selected = computed(() => parseModel(props.modelValue))
 const text = ref('')
-watch([() => props.modelValue, () => props.type], () => {
+/**
+ * Tarih-saat alanında değeri olmayan kullanıcı önce günü seçer: saat kendiliğinden konmaz, değer
+ * saat de seçilince oluşur. Bu arada seçilen gün burada bekler (değer yayılmaz).
+ */
+const pendingDate = ref<Date | null>(null)
+function showSelected() {
   text.value = selected.value ? format(selected.value, DISPLAY_FORMAT[props.type]) : ''
+}
+watch([() => props.modelValue, () => props.type], () => {
+  pendingDate.value = null
+  showSelected()
 }, { immediate: true })
 
 function commit(d: Date | null) {
+  pendingDate.value = null
   const value = d ? format(d, MODEL_FORMAT[props.type]) : ''
   text.value = d ? format(d, DISPLAY_FORMAT[props.type]) : ''
   if (value === (props.modelValue ?? '')) return
@@ -75,13 +95,15 @@ function commitText() {
     ? ['HH:mm', 'H:mm', 'HHmm', 'H']
     : props.type === 'date'
       ? ['dd.MM.yyyy', 'd.M.yyyy', 'dd.MM.yy', 'd.M.yy', 'ddMMyyyy']
-      : ['dd.MM.yyyy HH:mm', 'd.M.yyyy H:mm', 'dd.MM.yyyy', 'd.M.yyyy', 'dd.MM.yy HH:mm', 'd.M.yy H:mm']
+      : ['dd.MM.yyyy HH:mm', 'd.M.yyyy H:mm', 'dd.MM.yy HH:mm', 'd.M.yy H:mm']
   for (const f of candidates) {
     const d = parse(normalized, f, selected.value ?? new Date())
     if (isValid(d) && withinRange(d)) { commit(d); return }
   }
-  // Okunamadı ya da aralık dışında: önceki değere dön.
-  text.value = selected.value ? format(selected.value, DISPLAY_FORMAT[props.type]) : ''
+  // Okunamadı, aralık dışında ya da tarih-saat alanına saatsiz tarih yazıldı: önceki değere dön
+  // (saat kendiliğinden konmaz).
+  pendingDate.value = null
+  showSelected()
 }
 
 // ── Aralık (min / max) ───────────────────────────────────────────────────────
@@ -112,7 +134,12 @@ const days = computed(() => eachDayOfInterval({
   end: endOfWeek(endOfMonth(viewMonth.value), { weekStartsOn: 1 }),
 }))
 const todayKey = format(new Date(), 'yyyy-MM-dd')
-const selectedKey = computed(() => (selected.value && hasDate.value ? format(selected.value, 'yyyy-MM-dd') : null))
+const selectedKey = computed(() => {
+  const d = pendingDate.value ?? selected.value
+  return d && hasDate.value ? format(d, 'yyyy-MM-dd') : null
+})
+/** Saat seçilebilir mi: tarih-saatte önce gün seçilmeli. */
+const timeEnabled = computed(() => props.type === 'time' || !!selected.value || !!pendingDate.value)
 
 const hours = Array.from({ length: 24 }, (_, i) => i)
 const minutes = computed(() => {
@@ -142,22 +169,33 @@ async function openPanel() {
 }
 function closePanel() {
   open.value = false
+  // Saati seçilmemiş gün değer değildir: alan önceki değerine döner.
+  if (pendingDate.value) { pendingDate.value = null; showSelected() }
+}
+
+/** Gün seçimi. Tarih-saatte mevcut saat korunur; değer yoksa saat seçilene kadar gün bekler. */
+function chooseDay(d: Date) {
+  if (!hasTime.value) { commit(d); closePanel(); return }
+  if (selected.value) {
+    const next = new Date(d)
+    next.setHours(selected.value.getHours(), selected.value.getMinutes(), 0, 0)
+    commit(next)
+    return
+  }
+  pendingDate.value = d
+  text.value = format(d, DISPLAY_FORMAT.date)
 }
 
 function pickDay(d: Date) {
   if (!dayAllowed(d)) return
-  const next = new Date(d)
-  if (hasTime.value) {
-    const base = selected.value
-    next.setHours(base ? base.getHours() : 9, base ? base.getMinutes() : 0, 0, 0)
-  }
-  commit(next)
-  if (!hasTime.value) closePanel()
+  chooseDay(new Date(d))
 }
 
 function setTime(part: 'h' | 'm', value: number) {
-  const base = selected.value ? new Date(selected.value) : new Date()
-  if (!selected.value) base.setHours(9, 0, 0, 0)
+  if (!timeEnabled.value) return
+  const source = selected.value ?? pendingDate.value
+  const base = source ? new Date(source) : new Date()
+  if (!selected.value) base.setHours(0, 0, 0, 0)   // ilk saat seçimi: dakika :00
   if (part === 'h') base.setHours(value)
   else base.setMinutes(value)
   base.setSeconds(0, 0)
@@ -166,13 +204,10 @@ function setTime(part: 'h' | 'm', value: number) {
 }
 
 function pickToday() {
-  const now = new Date()
-  if (hasTime.value && selected.value) now.setHours(selected.value.getHours(), selected.value.getMinutes(), 0, 0)
-  else if (hasTime.value) now.setMinutes(Math.ceil(now.getMinutes() / 5) * 5 % 60, 0, 0)
-  if (!withinRange(now)) return
-  viewMonth.value = startOfMonth(now)
-  commit(now)
-  if (!hasTime.value) closePanel()
+  const today = new Date()
+  if (!dayAllowed(today)) return
+  viewMonth.value = startOfMonth(today)
+  chooseDay(today)
 }
 
 function clear() {
@@ -183,12 +218,12 @@ function clear() {
 function onDocumentPointer(e: Event) {
   const target = e.target as Node
   if (inputEl.value?.contains(target) || panelEl.value?.contains(target)) return
-  commitText()
+  if (!pendingDate.value) commitText()
   closePanel()
 }
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter') { e.preventDefault(); commitText(); closePanel() }
-  else if (e.key === 'Tab') { commitText(); closePanel() }
+  if (e.key === 'Enter') { e.preventDefault(); if (!pendingDate.value) commitText(); closePanel() }
+  else if (e.key === 'Tab') { if (!pendingDate.value) commitText(); closePanel() }
   else if (e.key === 'Escape') closePanel()
   else if (e.key === 'ArrowDown' && !open.value) openPanel()
 }
@@ -215,12 +250,19 @@ onBeforeUnmount(() => { open.value = false })
     type="text"
     inputmode="numeric"
     autocomplete="off"
-    :placeholder="placeholder ?? PLACEHOLDER[type]"
+    :placeholder="placeholder ?? t(PLACEHOLDER_KEY[type])"
+    :style="{
+      backgroundImage: type === 'time' ? CLOCK_ICON : CALENDAR_ICON,
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'right 0.75rem center',
+      backgroundSize: '1rem',
+      paddingRight: '2.25rem',
+    }"
     :disabled="disabled"
     :required="required"
     @focus="openPanel"
     @click="openPanel"
-    @blur="() => { if (!open) commitText() }"
+    @blur="() => { if (!open && !pendingDate) commitText() }"
     @keydown="onKeydown"
   />
   <!-- Modallar (FormModal, ConfirmModal) z-[9999]: takvim onların üstünde açılmalı. -->
@@ -262,25 +304,30 @@ onBeforeUnmount(() => { open.value = false })
       <div v-if="hasTime" class="flex items-center gap-2" :class="hasDate ? 'mt-3 pt-3 border-t border-border' : ''">
         <span class="text-xs text-muted-foreground">{{ t('common.datePicker.time') }}</span>
         <select
-          class="flex-1 px-2 py-1 rounded-md border border-border bg-transparent"
+          class="flex-1 px-2 py-1 rounded-md border bg-transparent disabled:opacity-40"
+          :class="pendingDate ? 'border-primary ring-1 ring-primary/40' : 'border-border'"
+          :disabled="!timeEnabled"
           :aria-label="t('common.datePicker.hour')"
           :value="selected ? selected.getHours() : ''"
           @change="setTime('h', Number(($event.target as HTMLSelectElement).value))"
         >
-          <option value="" disabled>SS</option>
+          <option value="" disabled>--</option>
           <option v-for="h in hours" :key="h" :value="h">{{ pad(h) }}</option>
         </select>
         <span>:</span>
         <select
-          class="flex-1 px-2 py-1 rounded-md border border-border bg-transparent"
+          class="flex-1 px-2 py-1 rounded-md border border-border bg-transparent disabled:opacity-40"
+          :disabled="!selected"
           :aria-label="t('common.datePicker.minute')"
           :value="selected ? selected.getMinutes() : ''"
           @change="setTime('m', Number(($event.target as HTMLSelectElement).value))"
         >
-          <option value="" disabled>dd</option>
+          <option value="" disabled>--</option>
           <option v-for="m in minutes" :key="m" :value="m">{{ pad(m) }}</option>
         </select>
       </div>
+
+      <p v-if="pendingDate" class="mt-2 text-xs text-primary">{{ t('common.datePicker.chooseTime') }}</p>
 
       <div class="flex items-center justify-between mt-3 pt-2 border-t border-border text-xs">
         <button v-if="hasDate" type="button" class="text-primary hover:underline" @click="pickToday">{{ t('common.datePicker.today') }}</button>
