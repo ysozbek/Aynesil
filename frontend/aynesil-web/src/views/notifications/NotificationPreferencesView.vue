@@ -2,39 +2,49 @@
   <div>
     <PageHeader :title="t('notification.preferences.title')" :description="t('notification.preferences.subtitle')" />
 
-    <div v-if="prefStore.loading" class="max-w-3xl py-16 text-center text-sm text-muted-foreground">
+    <div v-if="loading" class="max-w-4xl py-16 text-center text-sm text-muted-foreground">
       {{ t('common.loading') }}
     </div>
 
     <div
-      v-else-if="!prefStore.preferences.length"
-      class="max-w-3xl rounded-xl border border-border bg-card shadow-sm py-10 text-center text-sm text-muted-foreground"
+      v-else-if="!categories.length || !channels.length"
+      class="max-w-4xl rounded-xl border border-border bg-card shadow-sm py-10 text-center text-sm text-muted-foreground"
     >
       {{ t('notification.preferences.noPreferences') }}
     </div>
 
-    <form v-else class="max-w-3xl space-y-4" @submit.prevent="save">
-      <div
-        v-for="(group, category) in groupedPreferences"
-        :key="category"
-        class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
-      >
-        <h3 class="px-5 py-3 border-b border-border font-semibold text-foreground">
-          {{ category ? refLabel('NOTIFICATION_CATEGORY', category) : t('notification.preferences.defaultCategory') }}
-        </h3>
-        <div class="divide-y divide-border">
-          <label
-            v-for="pref in group"
-            :key="pref.id"
-            class="flex items-center justify-between px-5 py-3 cursor-pointer hover:bg-accent/30"
-          >
-            <span class="text-sm text-foreground">
-              {{ pref.channelCode ? refLabel('NOTIFICATION_CHANNEL', pref.channelCode) : t('notification.preferences.allChannels') }}
-            </span>
-            <input v-model="localPrefs[pref.id]" type="checkbox" class="w-4 h-4 accent-primary" />
-          </label>
-        </div>
+    <form v-else class="max-w-4xl space-y-4" @submit.prevent="save">
+      <div class="rounded-xl border border-border bg-card shadow-sm overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border">
+              <th class="px-5 py-3 text-left font-semibold text-foreground">{{ t('notification.preferences.category') }}</th>
+              <th
+                v-for="ch in channels"
+                :key="ch.id"
+                class="px-4 py-3 text-center font-semibold text-foreground whitespace-nowrap"
+              >
+                {{ ch.label }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-for="cat in categories" :key="cat.id" class="hover:bg-accent/30">
+              <td class="px-5 py-3 text-foreground">{{ cat.label }}</td>
+              <td v-for="ch in channels" :key="ch.id" class="px-4 py-3 text-center">
+                <input
+                  v-model="matrix[cellKey(cat.id, ch.id)]"
+                  type="checkbox"
+                  class="w-4 h-4 accent-primary cursor-pointer"
+                  :aria-label="`${cat.label} – ${ch.label}`"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <p class="text-xs text-muted-foreground">{{ t('notification.preferences.deliveryNote') }}</p>
 
       <p v-if="saveError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ saveError }}</p>
       <p v-else-if="saved" class="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">{{ t('notification.preferences.saved') }}</p>
@@ -53,41 +63,57 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useNotificationPreferenceStore } from '@/stores/notificationPreference.store'
+import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRefLabels } from '@/composables/useRefLabels'
+import { useNotificationPreferenceStore } from '@/stores/notificationPreference.store'
+import { useRefDataStore, type RefValueItem } from '@/stores/refdata.store'
 import PageHeader from '@/components/shared/PageHeader.vue'
 
 const { t } = useI18n()
-const { refLabel } = useRefLabels(['NOTIFICATION_CHANNEL', 'NOTIFICATION_CATEGORY'])
-const saved = ref(false)
-
 const prefStore = useNotificationPreferenceStore()
-const localPrefs = ref<Record<string, boolean>>({})
+const refData = useRefDataStore()
+
+const categories = ref<RefValueItem[]>([])
+const channels = ref<RefValueItem[]>([])
+// Konu × kanal hücreleri. Kaydı olmayan hücre açık sayılır (tablodaki varsayılan is_enabled = true).
+const matrix = ref<Record<string, boolean>>({})
+const loading = ref(true)
+const saved = ref(false)
 const saveError = ref<string | null>(null)
 
-const groupedPreferences = computed(() => {
-  const groups: Record<string, typeof prefStore.preferences> = {}
+function cellKey(categoryId: string, channelId: string) {
+  return `${categoryId}|${channelId}`
+}
+
+function buildMatrix() {
+  const stored = new Map<string, boolean>()
   for (const p of prefStore.preferences) {
-    const key = p.categoryCode ?? ''
-    if (!groups[key]) groups[key] = []
-    groups[key].push(p)
+    if (p.categoryId && p.channelId) stored.set(cellKey(p.categoryId, p.channelId), p.isEnabled)
   }
-  return groups
-})
+  const next: Record<string, boolean> = {}
+  for (const cat of categories.value) {
+    for (const ch of channels.value) {
+      const key = cellKey(cat.id, ch.id)
+      next[key] = stored.get(key) ?? true
+    }
+  }
+  matrix.value = next
+}
 
 async function save() {
   saveError.value = null
   saved.value = false
   try {
     await prefStore.savePreferences({
-      preferences: prefStore.preferences.map(p => ({
-        categoryId: p.categoryId,
-        channelId: p.channelId,
-        isEnabled: localPrefs.value[p.id] ?? p.isEnabled,
-      })),
+      preferences: categories.value.flatMap(cat =>
+        channels.value.map(ch => ({
+          categoryId: cat.id,
+          channelId: ch.id,
+          isEnabled: matrix.value[cellKey(cat.id, ch.id)] ?? true,
+        })),
+      ),
     })
+    buildMatrix()
     saved.value = true
   } catch (e: unknown) {
     saveError.value = (e as Error).message
@@ -95,9 +121,18 @@ async function save() {
 }
 
 onMounted(async () => {
-  await prefStore.fetchPreferences()
-  for (const p of prefStore.preferences) {
-    localPrefs.value[p.id] = p.isEnabled
+  try {
+    const [cats, chs] = await Promise.all([
+      refData.getValues('NOTIFICATION_CATEGORY'),
+      refData.getValues('NOTIFICATION_CHANNEL'),
+      prefStore.fetchPreferences(),
+    ])
+    const bySort = (a: RefValueItem, b: RefValueItem) => a.sortOrder - b.sortOrder
+    categories.value = [...cats].sort(bySort)
+    channels.value = [...chs].sort(bySort)
+    buildMatrix()
+  } finally {
+    loading.value = false
   }
 })
 </script>

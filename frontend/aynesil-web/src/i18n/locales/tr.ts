@@ -122,6 +122,27 @@ const tr = {
     dashboard: 'Kontrol Paneli',
     settings: 'Ayarlar',
   },
+  settings: {
+    subtitle: 'Kurum ve hesap ayarlarına buradan ulaşın.',
+    links: {
+      corporation: {
+        title: 'Kurum Ayarları',
+        description: 'Dil, para birimi, saat dilimi, vergi bilgileri ve açık modüller.',
+      },
+      notificationTemplates: {
+        title: 'Bildirim Şablonları',
+        description: 'Kurumun gönderdiği bildirimlerin içerikleri.',
+      },
+      notificationPreferences: {
+        title: 'Bildirim Tercihlerim',
+        description: 'Hangi konularda hangi kanaldan bildirim almak istediğiniz.',
+      },
+      referenceData: {
+        title: 'Referans Verileri',
+        description: 'Seans türleri, durumlar, ödeme yöntemleri gibi listeler.',
+      },
+    },
+  },
   refData: {
     title: 'Referans Veri Yönetimi',
     description: 'İş listelerini kod değişikliği yapmadan yapılandırın.',
@@ -1870,9 +1891,9 @@ const tr = {
     preferences: {
       title: 'Bildirim Tercihleri',
       subtitle: 'Hangi bildirimleri almak istediğinizi ayarlayın.',
-      noPreferences: 'Yapılandırılmış tercih bulunmuyor.',
-      defaultCategory: 'Genel',
-      allChannels: 'Tüm Kanallar',
+      noPreferences: 'Bildirim konusu ya da kanalı tanımlı değil.',
+      category: 'Konu',
+      deliveryNote: 'Tercihleriniz kaydedilir, ancak bildirim gönderimi bunları henüz dikkate almıyor; e-posta ve SMS gönderimi de henüz bağlı değil.',
       saved: 'Tercihleriniz kaydedildi.',
     },
   },
