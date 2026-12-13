@@ -91,8 +91,8 @@ public sealed class UpsertNotificationTriggerConfigCommandHandler
 
 // ── SetNotificationTriggerActiveCommand ───────────────────────────────────────
 // Pause / resume one of the tenant's own triggers without touching template, timing or channels.
-// A paused trigger sends nothing (e.g. SessionReminderJob skips the tenant); resuming picks up again,
-// reminders whose time passed within SessionReminderJob.Lookback are still sent.
+// A paused trigger sends nothing (the reminder jobs skip the tenant); resuming picks up again,
+// reminders whose time passed within ReminderJobBase.Lookback are still sent.
 
 public record SetNotificationTriggerActiveCommand(Guid Id, bool IsActive) : IRequest<NotificationTriggerConfigListItemDto>;
 

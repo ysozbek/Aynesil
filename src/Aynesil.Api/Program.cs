@@ -42,7 +42,7 @@ try
     // ── Build ─────────────────────────────────────────────────────────────────
     var app = builder.Build();
 
-    // Zamanlanmış işler (seans hatırlatması, 15 dk'da bir).
+    // Zamanlanmış işler (seans ve toplantı hatırlatması, 15 dk'da bir).
     app.Services.UseAynesilRecurringJobs();
 
     // ── Middleware pipeline ───────────────────────────────────────────────────
