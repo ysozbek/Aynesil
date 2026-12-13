@@ -1,48 +1,32 @@
 <template>
   <div class="space-y-4">
-    <div v-if="store.loading" class="flex justify-center py-8">
-      <span class="loading loading-spinner text-primary"></span>
+    <div v-if="store.loading" class="space-y-2">
+      <div v-for="i in 3" :key="i" class="h-16 rounded-xl bg-accent animate-pulse" />
     </div>
 
-    <div v-else-if="!store.packages.length" class="card bg-base-100 shadow">
-      <div class="card-body items-center text-center py-10">
-        <div class="text-4xl mb-2">📦</div>
-        <p class="text-gray-500">{{ $t('portal.packages.noPackages') }}</p>
-      </div>
+    <div v-else-if="!store.packages.length" class="rounded-xl border border-border bg-card shadow-sm py-10 text-center text-sm text-muted-foreground">
+      {{ t('portal.packages.noPackages') }}
     </div>
 
-    <div v-else class="space-y-4">
-      <div
-        v-for="pkg in store.packages"
-        :key="pkg.id"
-        class="card bg-base-100 shadow"
-      >
-        <div class="card-body p-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <StatusBadge entity="studentPackage" :status="pkg.status" />
-              <p v-if="pkg.expiresOn" class="text-sm text-gray-500 mt-1">
-                {{ $t('portal.packages.expiresOn') }}: {{ formatDate(pkg.expiresOn) }}
-              </p>
-            </div>
-            <div class="text-right">
-              <p class="text-3xl font-bold text-primary">{{ pkg.remainingCredits }}</p>
-              <p class="text-xs text-gray-500">{{ $t('portal.packages.remainingCredits') }} / {{ pkg.totalCredits }}</p>
-            </div>
-          </div>
-
-          <!-- Credits progress -->
-          <div class="mt-3">
-            <div class="w-full bg-base-200 rounded-full h-3">
-              <div
-                class="h-3 rounded-full transition-all bg-primary"
-                :style="{ width: `${Math.min((pkg.remainingCredits / pkg.totalCredits) * 100, 100)}%` }"
-              ></div>
-            </div>
-            <p class="text-xs text-gray-400 mt-1 text-right">
-              {{ Math.round((pkg.remainingCredits / pkg.totalCredits) * 100) }}% {{ $t('portal.packages.remaining') }}
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div v-for="pkg in store.packages" :key="pkg.id" class="rounded-xl border border-border bg-card shadow-sm p-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <StatusBadge entity="studentPackage" :status="pkg.status" />
+            <p v-if="pkg.expiresOn" class="text-xs text-muted-foreground mt-2">
+              {{ t('portal.packages.expiresOn') }}: {{ formatDate(pkg.expiresOn) }}
             </p>
           </div>
+          <div class="text-right">
+            <p class="text-2xl font-bold text-primary">{{ pkg.remainingCredits }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('portal.packages.remainingCredits') }} / {{ pkg.totalCredits }}</p>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="w-full h-2 rounded-full bg-accent overflow-hidden">
+            <div class="h-2 rounded-full bg-primary transition-all" :style="{ width: `${remainingPct(pkg)}%` }" />
+          </div>
+          <p class="text-xs text-muted-foreground mt-1 text-right">%{{ remainingPct(pkg) }} {{ t('portal.packages.remaining') }}</p>
         </div>
       </div>
     </div>
@@ -53,9 +37,16 @@
 import { onMounted } from 'vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ studentId: string }>()
 const store = useParentPortalStore()
+const { t } = useI18n()
+
+function remainingPct(pkg: { remainingCredits: number; totalCredits: number }): number {
+  if (!pkg.totalCredits) return 0
+  return Math.round(Math.min((pkg.remainingCredits / pkg.totalCredits) * 100, 100))
+}
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('tr-TR')

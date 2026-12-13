@@ -126,19 +126,17 @@ function typeIcon(type: TimelineEntry['type']): string {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div>
     <PageHeader
       :title="t('student.timeline')"
       :description="student?.fullName ?? ''"
     >
-      <template #actions>
-        <button
-          class="btn btn-sm btn-light"
-          @click="router.push({ name: 'student-detail', params: { id } })"
-        >
-          ← {{ t('student.backToList') }}
-        </button>
-      </template>
+      <button
+        class="px-4 py-2 text-sm rounded-lg border border-border hover:bg-accent"
+        @click="router.push({ name: 'student-detail', params: { id } })"
+      >
+        {{ t('common.back') }}
+      </button>
     </PageHeader>
 
     <!-- Loading -->
@@ -147,7 +145,7 @@ function typeIcon(type: TimelineEntry['type']): string {
     </div>
 
     <!-- Empty -->
-    <div v-else-if="timeline.length === 0" class="text-center py-16 text-muted-foreground">
+    <div v-else-if="timeline.length === 0" class="rounded-xl border border-border bg-card shadow-sm py-12 text-center text-sm text-muted-foreground">
       {{ t('common.noData') }}
     </div>
 

@@ -1842,6 +1842,7 @@ const tr = {
     read: 'Okundu',
     noSubject: '(Konu Yok)',
     readAt: 'Okunma Zamanı',
+    statuses: { pending: 'Bekliyor', sent: 'Gönderildi', read: 'Okundu', failed: 'Başarısız', cancelled: 'İptal edildi' },
     templates: {
       title: 'Bildirim Şablonları',
       subtitle: 'Şablonları yönetin ve düzenleyin.',
@@ -1872,6 +1873,7 @@ const tr = {
       noPreferences: 'Yapılandırılmış tercih bulunmuyor.',
       defaultCategory: 'Genel',
       allChannels: 'Tüm Kanallar',
+      saved: 'Tercihleriniz kaydedildi.',
     },
   },
 

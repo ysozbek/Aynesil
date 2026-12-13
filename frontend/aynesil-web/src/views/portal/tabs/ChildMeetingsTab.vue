@@ -1,36 +1,36 @@
 <template>
   <div class="space-y-4">
-    <div v-if="store.loading" class="flex justify-center py-8">
-      <span class="loading loading-spinner text-primary"></span>
+    <div v-if="store.loading" class="space-y-2">
+      <div v-for="i in 3" :key="i" class="h-16 rounded-xl bg-accent animate-pulse" />
     </div>
 
-    <div v-else-if="!store.meetingHistory.length" class="card bg-base-100 shadow">
-      <div class="card-body items-center text-center py-10">
-        <div class="text-4xl mb-2">🤝</div>
-        <p class="text-gray-500">{{ $t('portal.meetings.noMeetings') }}</p>
+    <div v-else-if="!store.meetingHistory.length" class="rounded-xl border border-border bg-card shadow-sm py-10 text-center text-sm text-muted-foreground">
+      {{ t('portal.meetings.noMeetings') }}
+    </div>
+
+    <div v-else class="w-full overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+        <table class="w-full">
+          <thead class="border-b border-border bg-accent/40">
+            <tr>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.meetings.title') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.meetings.date') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('common.status') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.meetings.attendance') }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-for="m in store.meetingHistory" :key="m.id" class="hover:bg-accent/30">
+              <td class="px-4 py-3 text-sm text-foreground font-medium">{{ m.title }}</td>
+              <td class="px-4 py-3 text-sm text-foreground text-muted-foreground">{{ m.scheduledAt ? formatDateTime(m.scheduledAt) : '—' }}</td>
+              <td class="px-4 py-3 text-sm text-foreground"><StatusBadge entity="meeting" :status="m.status" /></td>
+              <td class="px-4 py-3 text-sm text-foreground">
+                <StatusBadge v-if="m.guardianAttendance" entity="meetingAttendance" :status="m.guardianAttendance" />
+                <span v-else class="text-muted-foreground">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-
-    <div v-else class="overflow-x-auto">
-      <table class="table table-sm">
-        <thead>
-          <tr>
-            <th>{{ $t('portal.meetings.title') }}</th>
-            <th>{{ $t('portal.meetings.date') }}</th>
-            <th>{{ $t('common.status') }}</th>
-            <th>{{ $t('portal.meetings.attendance') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in store.meetingHistory" :key="m.id">
-            <td>{{ m.title }}</td>
-            <td>{{ m.scheduledAt ? formatDateTime(m.scheduledAt) : '-' }}</td>
-            <td><StatusBadge entity="meeting" :status="m.status" /></td>
-            <td>{{ m.guardianAttendance ?? '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
   </div>
 </template>
 
@@ -38,9 +38,11 @@
 import { onMounted } from 'vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ studentId: string }>()
 const store = useParentPortalStore()
+const { t } = useI18n()
 
 function formatDateTime(d: string): string {
   return new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })

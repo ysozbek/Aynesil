@@ -1,112 +1,77 @@
 <template>
-  <div class="p-6 space-y-6">
-    <!-- Back + Header -->
-    <div class="flex items-center gap-3">
-      <button class="btn btn-ghost btn-sm" @click="$router.back()">
-        ← {{ $t('common.back') }}
+  <div>
+    <PageHeader :title="t('portal.children.title')">
+      <button class="px-4 py-2 text-sm rounded-lg border border-border hover:bg-accent" @click="router.back()">
+        {{ t('common.back') }}
       </button>
-    </div>
+    </PageHeader>
 
-    <div v-if="store.loading && !store.currentStudent" class="flex justify-center py-12">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
-    </div>
+    <div v-if="store.loading && !store.currentStudent" class="h-28 rounded-xl bg-accent animate-pulse" />
 
-    <!-- 403 / Not found -->
-    <div v-else-if="accessDenied" class="card bg-base-100 shadow">
-      <div class="card-body items-center text-center py-12">
-        <div class="text-5xl mb-4">🔒</div>
-        <h2 class="card-title">{{ $t('errors.forbidden') }}</h2>
-        <p class="text-gray-500">{{ $t('portal.errors.noAccess') }}</p>
-      </div>
+    <div v-else-if="accessDenied" class="rounded-xl border border-border bg-card shadow-sm py-12 text-center">
+      <h2 class="text-base font-semibold text-foreground">{{ t('errors.forbidden') }}</h2>
+      <p class="text-sm text-muted-foreground mt-1">{{ t('portal.errors.noAccess') }}</p>
     </div>
 
     <template v-else-if="store.currentStudent">
-      <!-- Student Header Card -->
-      <div class="card bg-base-100 shadow">
-        <div class="card-body">
-          <div class="flex items-center gap-5">
-            <div class="avatar placeholder">
-              <div class="bg-primary text-primary-content rounded-full w-20">
-                <span class="text-2xl font-bold">{{ initials(store.currentStudent.fullName) }}</span>
-              </div>
-            </div>
-            <div>
-              <h1 class="text-2xl font-bold">{{ store.currentStudent.fullName }}</h1>
-              <p v-if="store.currentStudent.birthDate" class="text-gray-500">
-                {{ $t('student.birthDate') }}: {{ formatDate(store.currentStudent.birthDate) }}
-              </p>
-              <p v-if="store.currentStudent.primaryCampusName" class="text-gray-500">
-                {{ store.currentStudent.primaryCampusName }}
-              </p>
-            </div>
+      <div class="rounded-xl border border-border bg-card shadow-sm p-5 mb-6 flex flex-wrap items-center gap-5">
+        <div class="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xl font-bold shrink-0">
+          {{ initials(store.currentStudent.fullName) }}
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-semibold text-foreground">{{ store.currentStudent.fullName }}</p>
+          <p v-if="store.currentStudent.birthDate" class="text-sm text-muted-foreground">
+            {{ t('student.birthDate') }}: {{ formatDate(store.currentStudent.birthDate) }}
+          </p>
+          <p v-if="store.currentStudent.primaryCampusName" class="text-sm text-muted-foreground">
+            {{ store.currentStudent.primaryCampusName }}
+          </p>
+        </div>
 
-            <!-- Dashboard summary -->
-            <div v-if="store.dashboard" class="ml-auto flex gap-6 text-center hidden md:flex">
-              <div>
-                <p class="text-2xl font-bold text-primary">{{ store.dashboard.upcomingSessions ?? 0 }}</p>
-                <p class="text-xs text-gray-500">{{ $t('portal.dashboard.upcomingSessions') }}</p>
-              </div>
-              <div>
-                <p class="text-2xl font-bold text-success">{{ store.dashboard.packageBalance ?? 0 }}</p>
-                <p class="text-xs text-gray-500">{{ $t('portal.dashboard.packageBalance') }}</p>
-              </div>
-              <div>
-                <p class="text-2xl font-bold text-info">{{ store.dashboard.activeGoals ?? 0 }}</p>
-                <p class="text-xs text-gray-500">{{ $t('portal.dashboard.activeGoals') }}</p>
-              </div>
-            </div>
+        <div v-if="store.dashboard" class="ml-auto hidden md:flex gap-8 text-center">
+          <div>
+            <p class="text-2xl font-bold text-primary">{{ store.dashboard.upcomingSessions ?? 0 }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('portal.dashboard.upcomingSessions') }}</p>
+          </div>
+          <div>
+            <p class="text-2xl font-bold text-green-600">{{ store.dashboard.packageBalance ?? 0 }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('portal.dashboard.packageBalance') }}</p>
+          </div>
+          <div>
+            <p class="text-2xl font-bold text-blue-600">{{ store.dashboard.activeGoals ?? 0 }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('portal.dashboard.activeGoals') }}</p>
           </div>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="tabs tabs-boxed bg-base-200">
-        <button
-          v-for="tab in availableTabs"
-          :key="tab.key"
-          :class="['tab tab-lg', activeTab === tab.key ? 'tab-active' : '']"
-          @click="activeTab = tab.key"
-        >
-          {{ tab.icon }} {{ tab.label }}
-        </button>
+      <div class="mb-4 border-b border-border">
+        <nav class="-mb-px flex gap-6 overflow-x-auto">
+          <button
+            v-for="tab in availableTabs"
+            :key="tab.key"
+            :class="['pb-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors',
+                     activeTab === tab.key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground']"
+            @click="activeTab = tab.key"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
       </div>
 
-      <!-- Sessions Tab -->
-      <div v-if="activeTab === 'sessions'">
-        <ChildSessionsTab :student-id="studentId" />
-      </div>
-
-      <!-- Goals Tab -->
-      <div v-if="activeTab === 'goals'">
-        <ChildGoalsTab :student-id="studentId" />
-      </div>
-
-      <!-- BEP Tab -->
-      <div v-if="activeTab === 'bep'">
-        <ChildBepTab :student-id="studentId" />
-      </div>
-
-      <!-- Packages Tab -->
-      <div v-if="activeTab === 'packages'">
-        <ChildPackagesTab :student-id="studentId" />
-      </div>
-
-      <!-- Documents Tab -->
-      <div v-if="activeTab === 'documents'">
-        <ChildDocumentsTab :student-id="studentId" />
-      </div>
-
-      <!-- Meetings Tab -->
-      <div v-if="activeTab === 'meetings'">
-        <ChildMeetingsTab :student-id="studentId" />
-      </div>
+      <ChildSessionsTab v-if="activeTab === 'sessions'" :student-id="studentId" />
+      <ChildGoalsTab v-else-if="activeTab === 'goals'" :student-id="studentId" />
+      <ChildBepTab v-else-if="activeTab === 'bep'" :student-id="studentId" />
+      <ChildPackagesTab v-else-if="activeTab === 'packages'" :student-id="studentId" />
+      <ChildDocumentsTab v-else-if="activeTab === 'documents'" :student-id="studentId" />
+      <ChildMeetingsTab v-else-if="activeTab === 'meetings'" :student-id="studentId" />
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import PageHeader from '@/components/shared/PageHeader.vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
 import { useI18n } from 'vue-i18n'
 import ChildSessionsTab from './tabs/ChildSessionsTab.vue'
@@ -117,25 +82,41 @@ import ChildDocumentsTab from './tabs/ChildDocumentsTab.vue'
 import ChildMeetingsTab from './tabs/ChildMeetingsTab.vue'
 
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const store = useParentPortalStore()
 
 const studentId = computed(() => route.params.studentId as string)
 const activeTab = ref('sessions')
 const accessDenied = ref(false)
+const ROUTE_TABS: Record<string, string> = {
+  'portal-sessions': 'sessions',
+  'portal-goals': 'goals',
+  'portal-packages': 'packages',
+  'portal-documents': 'documents',
+}
 
 const availableTabs = computed(() => {
   const student = store.currentStudent
   if (!student) return []
   const tabs = []
-  if (student.canViewSessions) tabs.push({ key: 'sessions', label: t('portal.nav.sessions'), icon: '📅' })
-  if (student.canViewPlan) tabs.push({ key: 'bep', label: t('portal.nav.bep'), icon: '📋' })
-  if (student.canViewPlan) tabs.push({ key: 'goals', label: t('portal.nav.goals'), icon: '🎯' })
-  if (student.canViewFinance) tabs.push({ key: 'packages', label: t('portal.nav.packages'), icon: '📦' })
-  if (student.canViewReports) tabs.push({ key: 'documents', label: t('portal.nav.documents'), icon: '📄' })
-  tabs.push({ key: 'meetings', label: t('portal.nav.meetings'), icon: '🤝' })
+  if (student.canViewSessions) tabs.push({ key: 'sessions', label: t('portal.nav.sessions') })
+  if (student.canViewPlan) tabs.push({ key: 'bep', label: t('portal.nav.bep') })
+  if (student.canViewPlan) tabs.push({ key: 'goals', label: t('portal.nav.goals') })
+  if (student.canViewFinance) tabs.push({ key: 'packages', label: t('portal.nav.packages') })
+  if (student.canViewReports) tabs.push({ key: 'documents', label: t('portal.nav.documents') })
+  tabs.push({ key: 'meetings', label: t('portal.nav.meetings') })
   return tabs
 })
+
+/** portal-goals / portal-packages … rotaları ilgili sekmeyi açar (bileşen rotalar arasında yeniden kullanılır). */
+function selectTabForRoute() {
+  const wanted = ROUTE_TABS[String(route.name)]
+  const keys = availableTabs.value.map((x) => x.key)
+  if (wanted && keys.includes(wanted)) activeTab.value = wanted
+  else if (!keys.includes(activeTab.value) && keys.length) activeTab.value = keys[0]
+}
+watch(() => route.name, selectTabForRoute)
 
 function initials(name: string): string {
   return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
@@ -149,7 +130,7 @@ onMounted(async () => {
   try {
     await store.fetchStudent(studentId.value)
     await store.fetchDashboard(studentId.value)
-    if (availableTabs.value.length) activeTab.value = availableTabs.value[0].key
+    selectTabForRoute()
   } catch (e: unknown) {
     const err = e as { response?: { status: number } }
     if (err?.response?.status === 403 || err?.response?.status === 404) {

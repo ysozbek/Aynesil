@@ -1,71 +1,53 @@
 <template>
   <div class="space-y-4">
-    <div v-if="store.loading" class="flex justify-center py-8">
-      <span class="loading loading-spinner text-primary"></span>
+    <div v-if="store.loading" class="space-y-2">
+      <div v-for="i in 3" :key="i" class="h-16 rounded-xl bg-accent animate-pulse" />
     </div>
 
-    <template v-else>
-      <!-- Documents list -->
-      <div v-if="store.documentList.length" class="overflow-x-auto">
-        <table class="table table-sm">
-          <thead>
+    <div v-else-if="store.documentList.length" class="w-full overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+        <table class="w-full">
+          <thead class="border-b border-border bg-accent/40">
             <tr>
-              <th>{{ $t('portal.documents.name') }}</th>
-              <th>{{ $t('portal.documents.purpose') }}</th>
-              <th>{{ $t('portal.documents.size') }}</th>
-              <th>{{ $t('common.createdAt') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.documents.name') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.documents.purpose') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('portal.documents.size') }}</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-foreground whitespace-nowrap">{{ t('common.createdAt') }}</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="doc in store.documentList" :key="doc.fileId">
-              <td>
-                <div class="flex items-center gap-2">
-                  <span>{{ fileIcon(doc.mimeType) }}</span>
-                  <span class="truncate max-w-xs">{{ doc.originalName }}</span>
-                </div>
-              </td>
-              <td>{{ doc.purpose ?? '-' }}</td>
-              <td>{{ formatSize(doc.byteSize) }}</td>
-              <td>{{ formatDate(doc.createdAt) }}</td>
+          <tbody class="divide-y divide-border">
+            <tr v-for="doc in store.documentList" :key="doc.fileId" class="hover:bg-accent/30">
+              <td class="px-4 py-3 text-sm text-foreground"><span class="block truncate max-w-xs">{{ doc.originalName }}</span></td>
+              <td class="px-4 py-3 text-sm text-foreground text-muted-foreground">{{ doc.purpose ?? '—' }}</td>
+              <td class="px-4 py-3 text-sm text-foreground text-muted-foreground">{{ formatSize(doc.byteSize) }}</td>
+              <td class="px-4 py-3 text-sm text-foreground text-muted-foreground">{{ formatDate(doc.createdAt) }}</td>
             </tr>
           </tbody>
         </table>
-
       </div>
 
-      <div v-else class="card bg-base-100 shadow">
-        <div class="card-body items-center text-center py-10">
-          <div class="text-4xl mb-2">📄</div>
-          <p class="text-gray-500">{{ $t('portal.documents.noDocuments') }}</p>
-        </div>
-      </div>
-    </template>
+    <div v-else class="rounded-xl border border-border bg-card shadow-sm py-10 text-center text-sm text-muted-foreground">
+      {{ t('portal.documents.noDocuments') }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ studentId: string }>()
 const store = useParentPortalStore()
+const { t } = useI18n()
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('tr-TR')
 }
 function formatSize(bytes?: number): string {
-  if (!bytes) return '-'
+  if (!bytes) return '—'
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / 1048576).toFixed(1)} MB`
-}
-function fileIcon(mime?: string): string {
-  if (!mime) return '📄'
-  if (mime.includes('pdf')) return '📕'
-  if (mime.includes('image')) return '🖼️'
-  if (mime.includes('word') || mime.includes('doc')) return '📝'
-  if (mime.includes('sheet') || mime.includes('excel')) return '📊'
-  return '📄'
 }
 
 onMounted(() => store.fetchDocuments(props.studentId))

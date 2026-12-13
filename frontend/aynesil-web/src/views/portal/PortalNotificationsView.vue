@@ -1,51 +1,57 @@
 <template>
-  <div class="p-6 space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">{{ $t('portal.notifications.title') }}</h1>
-        <p class="text-sm text-gray-500">{{ $t('portal.notifications.subtitle') }}</p>
-      </div>
+  <div>
+    <PageHeader :title="t('portal.notifications.title')" :description="t('portal.notifications.subtitle')" />
+
+    <div v-if="store.loading" class="space-y-2">
+      <div v-for="i in 4" :key="i" class="h-20 rounded-xl bg-accent animate-pulse" />
     </div>
 
-    <div v-if="store.loading" class="flex justify-center py-10">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
+    <div v-else-if="!store.portalNotifications.length" class="rounded-xl border border-border bg-card shadow-sm py-12 text-center text-sm text-muted-foreground">
+      {{ t('portal.notifications.noNotifications') }}
     </div>
 
-    <div v-else-if="!store.portalNotifications.length" class="card bg-base-100 shadow">
-      <div class="card-body items-center text-center py-12">
-        <div class="text-5xl mb-3">🔔</div>
-        <p class="text-gray-500">{{ $t('portal.notifications.noNotifications') }}</p>
-      </div>
-    </div>
-
-    <div v-else class="space-y-3">
-      <div
-        v-for="n in store.portalNotifications"
-        :key="n.id"
-        :class="['card bg-base-100 shadow-sm border-l-4 transition-all', n.isRead ? 'border-base-300 opacity-70' : 'border-primary']"
-      >
-        <div class="card-body p-4">
-          <div class="flex items-start justify-between gap-4">
-            <div class="flex-1">
-              <p v-if="n.subject" class="font-semibold">{{ n.subject }}</p>
-              <p class="text-sm text-gray-600 mt-1">{{ n.body }}</p>
-              <p class="text-xs text-gray-400 mt-2">{{ formatDateTime(n.createdAt) }}</p>
-            </div>
-            <div class="flex flex-col items-end gap-1">
-              <span v-if="!n.isRead" class="badge badge-primary badge-sm">{{ $t('portal.notifications.unread') }}</span>
-              <span v-if="n.categoryCode" class="badge badge-ghost badge-xs">{{ refLabel('NOTIFICATION_CATEGORY', n.categoryCode) }}</span>
-            </div>
+    <template v-else>
+      <div class="rounded-xl border border-border bg-card shadow-sm overflow-hidden divide-y divide-border">
+        <div
+          v-for="n in store.portalNotifications"
+          :key="n.id"
+          :class="['flex items-start gap-3 px-4 py-3 border-l-4', n.isRead ? 'border-l-transparent' : 'border-l-primary']"
+        >
+          <span :class="['w-2 h-2 rounded-full mt-1.5 shrink-0', n.isRead ? 'bg-gray-300' : 'bg-primary']" />
+          <div class="flex-1 min-w-0">
+            <p v-if="n.subject" :class="['text-sm text-foreground', n.isRead ? '' : 'font-semibold']">{{ n.subject }}</p>
+            <p class="text-sm text-muted-foreground mt-0.5 whitespace-pre-line">{{ n.body }}</p>
+            <p class="text-xs text-muted-foreground mt-1">{{ formatDateTime(n.createdAt) }}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span v-if="!n.isRead" class="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
+              {{ t('portal.notifications.unread') }}
+            </span>
+            <span v-if="n.categoryCode" class="px-2 py-0.5 rounded-full text-xs font-medium bg-accent text-muted-foreground">
+              {{ refLabel('NOTIFICATION_CATEGORY', n.categoryCode) }}
+            </span>
           </div>
         </div>
       </div>
 
-      <!-- Pagination -->
-      <div v-if="store.notificationPage > 1 || store.notificationHasNext" class="flex justify-center gap-2 mt-4">
-        <button class="btn btn-sm" :disabled="store.notificationPage <= 1" @click="load(store.notificationPage - 1)">«</button>
-        <span class="btn btn-sm btn-disabled">{{ store.notificationPage }}</span>
-        <button class="btn btn-sm" :disabled="!store.notificationHasNext" @click="load(store.notificationPage + 1)">»</button>
+      <div v-if="store.notificationPage > 1 || store.notificationHasNext" class="flex items-center justify-center gap-2 mt-4">
+        <button
+          class="px-3 py-1.5 text-sm rounded-lg border border-border hover:bg-accent disabled:opacity-40"
+          :disabled="store.notificationPage <= 1"
+          @click="load(store.notificationPage - 1)"
+        >
+          ‹
+        </button>
+        <span class="px-3 text-sm text-muted-foreground">{{ store.notificationPage }}</span>
+        <button
+          class="px-3 py-1.5 text-sm rounded-lg border border-border hover:bg-accent disabled:opacity-40"
+          :disabled="!store.notificationHasNext"
+          @click="load(store.notificationPage + 1)"
+        >
+          ›
+        </button>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -53,10 +59,13 @@
 import { onMounted } from 'vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
 import { useRefLabels } from '@/composables/useRefLabels'
+import { useI18n } from 'vue-i18n'
+import PageHeader from '@/components/shared/PageHeader.vue'
 
 const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY'])
 
 const store = useParentPortalStore()
+const { t } = useI18n()
 
 function formatDateTime(d: string): string {
   return new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
