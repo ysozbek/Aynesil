@@ -1,13 +1,9 @@
-using System.Globalization;
-using System.Text.Json;
 using Aynesil.Application.Common.Interfaces;
+using Aynesil.Application.Features.Notifications;
 using Aynesil.Application.Features.Notifications.Commands;
 using Hangfire;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace Aynesil.Infrastructure.Services.Jobs;
 
@@ -75,81 +71,31 @@ public abstract class ReminderJobBase
         var sent = 0;
         foreach (var corporation in due.GroupBy(r => r.CorporationId))
         {
-            var (timeZone, categoryId) = await LoadCorporationContextAsync(corporation.Key, ct);
+            TimeZoneInfo timeZone;
+            Guid? categoryId;
+            using (var scope = _scopes.CreateScope())
+            {
+                scope.ServiceProvider.GetRequiredService<ISystemTenantScope>().Enter(corporation.Key);
+                (timeZone, categoryId) = await TriggeredNotifications.LoadContextAsync(
+                    scope.ServiceProvider.GetRequiredService<IAppDbContext>(), corporation.Key, CategoryCode, ct);
+            }
+
             foreach (var row in corporation)
             {
                 ct.ThrowIfCancellationRequested();
-                if (await SendAsync(row, timeZone, categoryId, ct)) sent++;
+                var payload = new Dictionary<string, string>(row.Variables)
+                {
+                    ["dedupe_key"] = row.DedupeKey,
+                    [SourceIdKey]  = row.SourceId.ToString(),
+                    ["startsAt"]   = TriggeredNotifications.FormatLocal(row.StartsAt, timeZone),
+                };
+                if (await TriggeredNotifications.TrySendAsync(
+                        _scopes, _logger, row.CorporationId, row.RecipientUserId, TriggerCode, categoryId, payload, ct))
+                    sent++;
             }
         }
 
         _logger.LogInformation("Hatırlatma ({Trigger}): {Sent}/{Due} bildirim yazıldı", TriggerCode, sent, due.Count);
         return sent;
-    }
-
-    /// <summary>Kurumun saat dilimi (mesajdaki saat) ve bildirim konusu (tercih eşlemesi).</summary>
-    private async Task<(TimeZoneInfo TimeZone, Guid? CategoryId)> LoadCorporationContextAsync(Guid corporationId, CancellationToken ct)
-    {
-        using var scope = _scopes.CreateScope();
-        scope.ServiceProvider.GetRequiredService<ISystemTenantScope>().Enter(corporationId);
-        var db = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
-
-        var tzId = await db.Corporations.AsNoTracking()
-            .Where(c => c.Id == corporationId).Select(c => c.Timezone).FirstOrDefaultAsync(ct);
-        var categoryId = await (
-            from v in db.RefValues.AsNoTracking()
-            join t in db.RefTypes.AsNoTracking() on v.RefTypeId equals t.Id
-            where t.Code == "notification_category" && v.Code == CategoryCode
-               && (v.CorporationId == null || v.CorporationId == corporationId)
-            orderby v.CorporationId == null
-            select (Guid?)v.Id
-        ).FirstOrDefaultAsync(ct);
-
-        return (ResolveTimeZone(tzId), categoryId);
-    }
-
-    private async Task<bool> SendAsync(DueReminder row, TimeZoneInfo timeZone, Guid? categoryId, CancellationToken ct)
-    {
-        var localStart = TimeZoneInfo.ConvertTime(row.StartsAt, timeZone);
-        var variables = new Dictionary<string, string>(row.Variables)
-        {
-            ["dedupe_key"] = row.DedupeKey,
-            [SourceIdKey]  = row.SourceId.ToString(),
-            ["startsAt"]   = localStart.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
-        };
-        var payload = JsonSerializer.Serialize(variables);
-
-        // Bildirim başına ayrı kapsam: tekillik çakışmasında DbContext'te başarısız kayıt kalmaz.
-        using var scope = _scopes.CreateScope();
-        scope.ServiceProvider.GetRequiredService<ISystemTenantScope>().Enter(row.CorporationId);
-        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-        try
-        {
-            await sender.Send(new SendNotificationCommand(
-                row.CorporationId, row.RecipientUserId, TriggerCode, payload, CategoryId: categoryId), ct);
-            return true;
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            return false;   // eşzamanlı bir çalışma aynı hatırlatmayı yazdı
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError(ex, "Hatırlatma ({Trigger}) yazılamadı: kaynak {SourceId}, alıcı {UserId}",
-                TriggerCode, row.SourceId, row.RecipientUserId);
-            return false;
-        }
-    }
-
-    private static TimeZoneInfo ResolveTimeZone(string? id)
-    {
-        foreach (var candidate in new[] { id, "Europe/Istanbul" })
-        {
-            if (string.IsNullOrWhiteSpace(candidate)) continue;
-            try { return TimeZoneInfo.FindSystemTimeZoneById(candidate); }
-            catch (TimeZoneNotFoundException) { }
-            catch (InvalidTimeZoneException) { }
-        }
-        return TimeZoneInfo.Utc;
     }
 }

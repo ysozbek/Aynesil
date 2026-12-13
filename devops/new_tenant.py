@@ -224,17 +224,21 @@ begin
   insert into iam.user_role (corporation_id, user_id, role_id, campus_id)
   values (v_corp, v_user, v_role, null);
 
-  -- ── Default notifications: session (V68) and meeting (V70) reminders, 24 h before, in-app ──
+  -- ── Default notifications (in-app, active): session (V68) / meeting (V70) reminders 24 h before,
+  --    session cancellation (V71) at the event ──
   -- The tenant edits the text under Bildirimler → Şablonlar and pauses/resumes them under
   -- Bildirimler → Tetikleyiciler (PATCH notification-triggers/{{id}}/active).
   for c in select * from (values
-      ('seans_hatirlatma',    'sessions', 'session_reminder',
+      ('seans_hatirlatma',    'sessions', 'session_reminder', -1440,
        'Seans hatırlatması',   '{{{{studentName}}}} için seans {{{{startsAt}}}} tarihinde.',
        'Session reminder',     'Session for {{{{studentName}}}} on {{{{startsAt}}}}.'),
-      ('toplanti_hatirlatma', 'meetings', 'meeting_reminder',
+      ('toplanti_hatirlatma', 'meetings', 'meeting_reminder', -1440,
        'Toplantı hatırlatması', '{{{{title}}}} toplantısı {{{{startsAt}}}} tarihinde.',
-       'Meeting reminder',     'Meeting {{{{title}}}} on {{{{startsAt}}}}.')
-    ) as x(code, category, trigger_code, subject_tr, body_tr, subject_en, body_en)
+       'Meeting reminder',     'Meeting {{{{title}}}} on {{{{startsAt}}}}.'),
+      ('seans_iptal',         'sessions', 'session_cancelled', 0,
+       'Seans iptal edildi',   '{{{{studentName}}}} için {{{{startsAt}}}} tarihli seans iptal edildi.',
+       'Session cancelled',    'The session for {{{{studentName}}}} on {{{{startsAt}}}} was cancelled.')
+    ) as x(code, category, trigger_code, offset_minutes, subject_tr, body_tr, subject_en, body_en)
   loop
     insert into core.notification_template (corporation_id, code, category_id, type_id)
     values (v_corp, c.code,
@@ -249,7 +253,7 @@ begin
       (v_template, 'en', c.subject_en, c.body_en);
 
     insert into core.notification_trigger_config (corporation_id, trigger_code, template_id, offset_minutes, is_active)
-    values (v_corp, c.trigger_code, v_template, -1440, true)
+    values (v_corp, c.trigger_code, v_template, c.offset_minutes, true)
     returning id into v_trigger;
 
     insert into core.notification_trigger_channel (trigger_config_id, channel_id)
