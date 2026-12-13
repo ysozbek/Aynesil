@@ -1,138 +1,168 @@
 <template>
-  <div class="p-6 space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">{{ $t('notification.templates.title') }}</h1>
-        <p class="text-sm text-gray-500">{{ $t('notification.templates.subtitle') }}</p>
-      </div>
-      <router-link :to="{ name: 'notification-template-new' }" class="btn btn-primary btn-sm">
-        + {{ $t('notification.templates.create') }}
-      </router-link>
-    </div>
+  <div>
+    <PageHeader :title="t('notification.templates.title')" :description="t('notification.templates.subtitle')">
+      <button
+        v-if="can(Permissions.NotificationTemplates.Create)"
+        class="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90"
+        @click="router.push({ name: 'notification-template-new' })"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        {{ t('notification.templates.create') }}
+      </button>
+    </PageHeader>
 
-    <!-- Filters -->
-    <div class="flex flex-wrap gap-3 items-end">
+    <p v-if="store.error" class="mb-4 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ store.error }}</p>
+
+    <div class="mb-4 flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[160px]">
+        <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.search') }}</label>
+        <input
+          v-model="filters.search"
+          type="text"
+          :placeholder="t('common.search')"
+          class="w-full h-9 px-3 text-sm rounded-lg border border-border bg-transparent focus:outline-none focus:ring-1 focus:ring-primary"
+          @keyup.enter="load(1)"
+        />
+      </div>
       <div>
-        <label class="label label-text text-xs">{{ $t('common.status') }}</label>
-        <select v-model="filters.isActive" class="select select-sm select-bordered" @change="load(1)">
-          <option value="">{{ $t('common.allStatuses') }}</option>
-          <option value="true">{{ $t('common.active') }}</option>
-          <option value="false">{{ $t('common.passive') }}</option>
+        <label class="block text-xs font-medium text-muted-foreground mb-1">{{ t('common.status') }}</label>
+        <select v-model="filters.isActive" class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent" @change="load(1)">
+          <option value="">{{ t('common.allStatuses') }}</option>
+          <option value="true">{{ t('common.active') }}</option>
+          <option value="false">{{ t('common.passive') }}</option>
         </select>
       </div>
-      <div>
-        <label class="label label-text text-xs">{{ $t('common.search') }}</label>
-        <input v-model="filters.search" type="text" class="input input-sm input-bordered" :placeholder="$t('common.search')" @keyup.enter="load(1)" />
-      </div>
-      <button class="btn btn-primary btn-sm mt-5" @click="load(1)">{{ $t('common.filter') }}</button>
+      <button class="h-9 px-3 text-sm rounded-lg border border-border hover:bg-accent" @click="load(1)">
+        {{ t('common.filter') }}
+      </button>
     </div>
 
-    <!-- Table -->
-    <div class="card bg-base-100 shadow overflow-hidden">
-      <div v-if="store.loading" class="flex justify-center py-10">
-        <span class="loading loading-spinner text-primary"></span>
-      </div>
-      <div v-else class="overflow-x-auto">
-        <table class="table table-sm">
-          <thead>
-            <tr>
-              <th>{{ $t('notification.templates.code') }}</th>
-              <th>{{ $t('notification.templates.category') }}</th>
-              <th>{{ $t('notification.templates.type') }}</th>
-              <th>{{ $t('common.status') }}</th>
-              <th>{{ $t('common.updatedAt') }}</th>
-              <th>{{ $t('common.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="!store.templateList.items.length">
-              <td colspan="6" class="text-center py-8 text-gray-400">{{ $t('common.noData') }}</td>
-            </tr>
-            <tr v-for="tpl in store.templateList.items" :key="tpl.id">
-              <td class="font-mono text-sm">{{ tpl.code }}</td>
-              <td>{{ refLabel('NOTIFICATION_CATEGORY', tpl.categoryCode) }}</td>
-              <td>{{ refLabel('NOTIFICATION_TYPE', tpl.typeCode) }}</td>
-              <td>
-                <StatusBadge :value="tpl.isActive" />
-              </td>
-              <td>{{ formatDate(tpl.updatedAt) }}</td>
-              <td>
-                <div class="flex gap-1">
-                  <router-link :to="{ name: 'notification-template-edit', params: { id: tpl.id } }" class="btn btn-ghost btn-xs">
-                    {{ $t('common.edit') }}
-                  </router-link>
-                  <button class="btn btn-ghost btn-xs text-error" @click="confirmDelete(tpl.id)">
-                    {{ $t('common.delete') }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Pagination -->
-    <div v-if="store.templateList.totalPages > 1" class="flex justify-center gap-2">
-      <button class="btn btn-sm" :disabled="!store.templateList.hasPreviousPage" @click="load(store.templateList.page - 1)">«</button>
-      <span class="btn btn-sm btn-disabled">{{ store.templateList.page }} / {{ store.templateList.totalPages }}</span>
-      <button class="btn btn-sm" :disabled="!store.templateList.hasNextPage" @click="load(store.templateList.page + 1)">»</button>
-    </div>
-
-    <!-- Delete confirm modal -->
-    <dialog ref="deleteModal" class="modal">
-      <div class="modal-box">
-        <h3 class="font-bold text-lg">{{ $t('notification.templates.deleteTitle') }}</h3>
-        <p class="py-4">{{ $t('notification.templates.deleteMessage') }}</p>
-        <div class="modal-action">
-          <button class="btn btn-ghost" @click="closeModal">{{ $t('common.cancel') }}</button>
-          <button class="btn btn-error" :disabled="store.saving" @click="doDelete">{{ $t('common.delete') }}</button>
+    <DataTable
+      :columns="columns"
+      :rows="store.templateList.items as unknown as Row[]"
+      :loading="store.loading"
+      :empty-text="t('common.noData')"
+    >
+      <template #cell-code="{ value }">
+        <span class="font-mono text-xs text-foreground">{{ value }}</span>
+      </template>
+      <template #cell-categoryCode="{ value }">
+        <span class="text-muted-foreground">{{ refLabel('NOTIFICATION_CATEGORY', value as string | null) }}</span>
+      </template>
+      <template #cell-typeCode="{ value }">
+        <span class="text-muted-foreground">{{ refLabel('NOTIFICATION_TYPE', value as string | null) }}</span>
+      </template>
+      <template #cell-isActive="{ value }">
+        <StatusBadge :value="Boolean(value)" />
+      </template>
+      <template #cell-updatedAt="{ value }">
+        <span class="text-muted-foreground">{{ formatDate(value as string) }}</span>
+      </template>
+      <template #actions="{ row }">
+        <div class="flex items-center justify-end gap-1" @click.stop>
+          <button
+            v-if="can(Permissions.NotificationTemplates.Update)"
+            class="px-2.5 py-1 text-xs rounded-lg border border-border hover:bg-accent"
+            @click="router.push({ name: 'notification-template-edit', params: { id: row.id as string } })"
+          >
+            {{ t('common.edit') }}
+          </button>
+          <button
+            v-if="can(Permissions.NotificationTemplates.Delete)"
+            class="px-2.5 py-1 text-xs rounded-lg border border-border text-red-600 hover:bg-red-50"
+            @click="deleteId = row.id as string"
+          >
+            {{ t('common.delete') }}
+          </button>
         </div>
-      </div>
-    </dialog>
+      </template>
+    </DataTable>
+
+    <div class="mt-4">
+      <Pagination
+        :page="store.templateList.page"
+        :page-size="store.templateList.pageSize"
+        :total-count="store.templateList.totalCount"
+        :total-pages="store.templateList.totalPages"
+        :has-previous-page="store.templateList.hasPreviousPage"
+        :has-next-page="store.templateList.hasNextPage"
+        @update:page="(p) => load(p)"
+        @update:page-size="(s) => { pageSize = s; load(1) }"
+      />
+    </div>
+
+    <ConfirmModal
+      :open="deleteId !== null"
+      :title="t('notification.templates.deleteTitle')"
+      :message="t('notification.templates.deleteMessage')"
+      :confirm-label="t('common.delete')"
+      :loading="store.saving"
+      @confirm="doDelete"
+      @cancel="deleteId = null"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useNotificationTemplateStore } from '@/stores/notificationTemplate.store'
-import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { usePermission } from '@/composables/usePermission'
 import { useRefLabels } from '@/composables/useRefLabels'
+import { Permissions } from '@/constants/permissions'
+import PageHeader from '@/components/shared/PageHeader.vue'
+import DataTable from '@/components/shared/DataTable.vue'
+import Pagination from '@/components/shared/Pagination.vue'
+import ConfirmModal from '@/components/shared/ConfirmModal.vue'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
+import type { Column } from '@/components/shared/DataTable.vue'
 
+type Row = Record<string, unknown>
+
+const { t } = useI18n()
+const router = useRouter()
+const { can } = usePermission()
 const { refLabel } = useRefLabels(['NOTIFICATION_CATEGORY', 'NOTIFICATION_TYPE'])
-
 const store = useNotificationTemplateStore()
-const deleteModal = ref<HTMLDialogElement | null>(null)
-const deleteId = ref<string | null>(null)
 
 const filters = ref({ isActive: '', search: '' })
+const pageSize = ref(20)
+const deleteId = ref<string | null>(null)
+
+const columns = computed<Column<Row>[]>(() => [
+  { key: 'code', label: t('notification.templates.code') },
+  { key: 'categoryCode', label: t('notification.templates.category'), width: '180px' },
+  { key: 'typeCode', label: t('notification.templates.type'), width: '200px' },
+  { key: 'isActive', label: t('common.status'), width: '110px' },
+  { key: 'updatedAt', label: t('common.updatedAt'), width: '150px' },
+])
 
 function load(page = 1) {
   store.fetchTemplates({
     page,
-    pageSize: 20,
+    pageSize: pageSize.value,
     isActive: filters.value.isActive === '' ? undefined : filters.value.isActive === 'true',
     search: filters.value.search || undefined,
   })
 }
 
-function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('tr-TR')
+function formatDate(d?: string): string {
+  return d ? new Date(d).toLocaleDateString('tr-TR') : '—'
 }
 
-function confirmDelete(id: string) {
-  deleteId.value = id
-  deleteModal.value?.showModal()
-}
-function closeModal() {
-  deleteModal.value?.close()
-  deleteId.value = null
-}
 async function doDelete() {
   if (!deleteId.value) return
-  await store.deleteTemplate(deleteId.value)
-  closeModal()
-  load(store.templateList.page)
+  try {
+    await store.deleteTemplate(deleteId.value)
+    deleteId.value = null
+    load(store.templateList.page)
+  } catch (e: unknown) {
+    store.error = (e as Error).message
+    deleteId.value = null
+  }
 }
 
 onMounted(() => load())
