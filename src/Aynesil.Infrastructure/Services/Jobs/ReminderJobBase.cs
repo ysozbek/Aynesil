@@ -63,6 +63,7 @@ public abstract class ReminderJobBase
     /// <summary>Verilen ana göre çalışır; yazılan bildirim sayısını döner.</summary>
     public async Task<int> RunAsync(DateTimeOffset now, CancellationToken ct)
     {
+        now = now.ToUniversalTime();   // Npgsql timestamptz parametresi yalnızca UTC ofset kabul eder
         List<DueReminder> due;
         using (var scope = _scopes.CreateScope())
             due = await LoadDueAsync(scope.ServiceProvider.GetRequiredService<IAppDbContext>(), now, ct);

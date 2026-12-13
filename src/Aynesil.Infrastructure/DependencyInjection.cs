@@ -139,6 +139,8 @@ public static class DependencyInjection
             SessionReminderJob.JobId, job => job.RunAsync(CancellationToken.None), ReminderJobBase.Cron);
         jobs.AddOrUpdate<MeetingReminderJob>(
             MeetingReminderJob.JobId, job => job.RunAsync(CancellationToken.None), ReminderJobBase.Cron);
+        jobs.AddOrUpdate<PackageExpiryReminderJob>(
+            PackageExpiryReminderJob.JobId, job => job.RunAsync(CancellationToken.None), ReminderJobBase.Cron);
         return services;
     }
 
@@ -162,6 +164,7 @@ public static class DependencyInjection
         services.AddScoped<ISystemTenantScope, SystemTenantScope>();
         services.AddScoped<SessionReminderJob>();
         services.AddScoped<MeetingReminderJob>();
+        services.AddScoped<PackageExpiryReminderJob>();
 
         return services;
     }

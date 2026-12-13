@@ -225,7 +225,7 @@ begin
   values (v_corp, v_user, v_role, null);
 
   -- ── Default notifications (in-app, active): session (V68) / meeting (V70) reminders 24 h before,
-  --    session cancellation (V71) at the event ──
+  --    session cancellation (V71) at the event, package expiry (V72) 7 days before ──
   -- The tenant edits the text under Bildirimler → Şablonlar and pauses/resumes them under
   -- Bildirimler → Tetikleyiciler (PATCH notification-triggers/{{id}}/active).
   for c in select * from (values
@@ -237,7 +237,12 @@ begin
        'Meeting reminder',     'Meeting {{{{title}}}} on {{{{startsAt}}}}.'),
       ('seans_iptal',         'sessions', 'session_cancelled', 0,
        'Seans iptal edildi',   '{{{{studentName}}}} için {{{{startsAt}}}} tarihli seans iptal edildi.',
-       'Session cancelled',    'The session for {{{{studentName}}}} on {{{{startsAt}}}} was cancelled.')
+       'Session cancelled',    'The session for {{{{studentName}}}} on {{{{startsAt}}}} was cancelled.'),
+      ('paket_bitiyor',       'finance',  'package_expiring', -10080,
+       'Paketinizin süresi doluyor',
+       '{{{{studentName}}}} için {{{{packageName}}}} paketi {{{{expiresOn}}}} tarihinde sona eriyor. Kalan kredi: {{{{remainingCredits}}}}.',
+       'Your package is expiring',
+       'The {{{{packageName}}}} package for {{{{studentName}}}} expires on {{{{expiresOn}}}}. Remaining credits: {{{{remainingCredits}}}}.')
     ) as x(code, category, trigger_code, offset_minutes, subject_tr, body_tr, subject_en, body_en)
   loop
     insert into core.notification_template (corporation_id, code, category_id, type_id)
