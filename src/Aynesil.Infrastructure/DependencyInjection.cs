@@ -131,6 +131,14 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>Zamanlanmış işleri Hangfire'a kaydeder (uygulama açılışında; AddOrUpdate idempotenttir).</summary>
+    public static IServiceProvider UseAynesilRecurringJobs(this IServiceProvider services)
+    {
+        services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<SessionReminderJob>(
+            SessionReminderJob.JobId, job => job.RunAsync(CancellationToken.None), SessionReminderJob.Cron);
+        return services;
+    }
+
     private static IServiceCollection AddHangfireJobs(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -148,6 +156,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IBackgroundJobService, HangfireJobService>();
+        services.AddScoped<ISystemTenantScope, SystemTenantScope>();
+        services.AddScoped<SessionReminderJob>();
 
         return services;
     }

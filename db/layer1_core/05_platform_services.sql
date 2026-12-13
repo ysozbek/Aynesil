@@ -197,6 +197,10 @@ create table core.notification (
   read_at        timestamptz
 );
 create index ix_notification_recipient on core.notification(recipient_user_id, status);
+-- V68: a reminder (payload 'dedupe_key') is written at most once per recipient.
+create unique index uq_notification_dedupe_key
+  on core.notification (corporation_id, recipient_user_id, (payload ->> 'dedupe_key'))
+  where payload ? 'dedupe_key';
 
 create table core.notification_delivery (
   id              uuid primary key default core.uuid_generate_v7(),

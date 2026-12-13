@@ -125,7 +125,9 @@ public sealed class SendNotificationCommandHandler
                     .ThenInclude(t => t!.Translations)
                 .Where(c => c.TriggerCode == req.TriggerCode && c.IsActive
                          && (c.CorporationId == null || c.CorporationId == req.CorporationId))
-                .OrderByDescending(c => c.CorporationId)  // tenant override wins over platform default
+                // Tenant override wins over the platform default (NULL). Not ORDER BY corporation_id DESC:
+                // PostgreSQL sorts NULLs first in DESC, which would pick the platform row.
+                .OrderBy(c => c.CorporationId == null)
                 .FirstOrDefaultAsync(ct);
 
             if (triggerConfig?.Template is not null)
@@ -152,6 +154,10 @@ public sealed class SendNotificationCommandHandler
         // Body is required — use override if template resolution produced nothing
         if (string.IsNullOrWhiteSpace(body))
             body = req.BodyOverride ?? throw new BusinessRuleViolationException(MsgKeys.Rule.NotificationBodyUnresolved);
+
+        // Template variables ({{studentName}} …) come from the payload.
+        subject = NotificationTemplateRenderer.Render(subject, req.Payload);
+        body    = NotificationTemplateRenderer.Render(body, req.Payload) ?? body;
 
         // 2. Channels: trigger config, or in_app by default. Each is kept only if the recipient's
         //    preference (core.notification_preference) allows it for this category.

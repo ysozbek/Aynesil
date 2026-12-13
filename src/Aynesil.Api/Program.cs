@@ -42,6 +42,9 @@ try
     // ── Build ─────────────────────────────────────────────────────────────────
     var app = builder.Build();
 
+    // Zamanlanmış işler (seans hatırlatması, 15 dk'da bir).
+    app.Services.UseAynesilRecurringJobs();
+
     // ── Middleware pipeline ───────────────────────────────────────────────────
     // Gerçek istemci IP'si: hız sınırı, etkinlik günlüğü ve giriş kayıtları RemoteIpAddress'e bakar,
     // bu yüzden en başta. Yalnızca ForwardedHeaders:KnownProxies/KnownNetworks'ten gelen başlıklar işlenir.
