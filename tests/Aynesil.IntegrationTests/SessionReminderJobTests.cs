@@ -1,4 +1,5 @@
 using Aynesil.Infrastructure.Services.Jobs;
+using System.Net;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,7 +8,7 @@ namespace Aynesil.IntegrationTests;
 /// <summary>
 /// <see cref="SessionReminderJob"/> gerçek PostgreSQL üzerinde (V68 <c>scheduling.due_session_reminders</c>):
 /// HTTP isteği olmadan çalışır; 24 saat önce hatırlatan tetikleyicisi olan kurumda, zamanı gelmiş seans için
-/// portal erişimli veliye ve eğitmene şablondan doldurulmuş birer bildirim yazar; zamanı gelmemiş seansa ve
+/// portal erişimli veliye ve eğitmene (kurum açılışındaki varsayılan tetikleyici ve şablonla) şablondan doldurulmuş birer bildirim yazar; zamanı gelmemiş seansa ve
 /// portal erişimi iptal edilmiş veliye yazmaz; ikinci çalıştırma aynı hatırlatmayı tekrar yazmaz.
 /// </summary>
 [Collection(MigratedDatabaseCollection.Name)]
@@ -32,6 +33,83 @@ public sealed class SessionReminderJobTests : IDisposable
         var educatorUser = await _h.CreateUserAsync(token, $"egitmen-sr-{_suffix}@example.test", "Egitmen#Sifre12");
 
         var now = DateTimeOffset.UtcNow;
+        var (dueSession, laterSession) = await SeedSessionsAsync(corp, guardianUser, revokedUser, educatorUser, now);
+
+        // Kurum new_tenant.py ile açıldı: varsayılan 'session_reminder' tetikleyicisi (24 saat önce, uygulama içi) hazır.
+        await RunJobAsync(now);
+        (await CountAsync(corp)).Should().Be(2);
+
+        (await _h.ScalarAsync<long>(
+            "select count(*) from core.notification where corporation_id = @c and payload ->> 'sessionId' = @s",
+            ("c", corp), ("s", laterSession.ToString()))).Should().Be(0, "30 saat sonraki seansın hatırlatma anı gelmedi");
+        (await _h.ScalarAsync<long>(
+            "select count(*) from core.notification where recipient_user_id = @u", ("u", revokedUser))).Should().Be(0);
+
+        foreach (var user in new[] { guardianUser, educatorUser })
+        {
+            var body = await _h.ScalarAsync<string>(
+                "select body from core.notification where recipient_user_id = @u and payload ->> 'sessionId' = @s",
+                ("u", user), ("s", dueSession.ToString()));
+            body.Should().StartWith("Ayşe Yılmaz için seans ").And.NotContain("{{");
+            (await _h.ScalarAsync<string>(
+                """
+                select v.code from core.notification n join core.notification_delivery d on d.notification_id = n.id
+                  join ref.ref_value v on v.id = d.channel_id
+                 where n.recipient_user_id = @u and n.payload ->> 'sessionId' = @s
+                """, ("u", user), ("s", dueSession.ToString()))).Should().Be("in_app");
+        }
+
+        await RunJobAsync(now.AddMinutes(15));
+        (await CountAsync(corp)).Should().Be(2, "aynı hatırlatma ikinci kez yazılmaz");
+    }
+
+    [Fact]
+    public async Task Paused_trigger_sends_nothing_until_resumed()
+    {
+        var admin = $"admin-sp-{_suffix}@example.test";
+        var corp = await _h.NewTenantAsync($"sp_{_suffix}", admin);
+        var token = TenantApiHarness.Token(await _h.LoginAsync(admin, TenantApiHarness.AdminPassword));
+        var guardianUser = await _h.CreateUserAsync(token, $"veli-sp-{_suffix}@example.test", "Veli#Sifre12");
+        var revokedUser = await _h.CreateUserAsync(token, $"veli2-sp-{_suffix}@example.test", "Veli#Sifre12");
+        var educatorUser = await _h.CreateUserAsync(token, $"egitmen-sp-{_suffix}@example.test", "Egitmen#Sifre12");
+        var now = DateTimeOffset.UtcNow;
+        await SeedSessionsAsync(corp, guardianUser, revokedUser, educatorUser, now);
+
+        var (ls, list) = await _h.SendAsync(HttpMethod.Get, "/api/notification-triggers", token);
+        ls.Should().Be(HttpStatusCode.OK, list.ToString());
+        var trigger = list.GetProperty("data").GetProperty("items").EnumerateArray()
+            .Single(i => i.GetProperty("triggerCode").GetString() == "session_reminder");
+        trigger.GetProperty("templateCode").GetString().Should().Be("seans_hatirlatma");
+        trigger.GetProperty("offsetMinutes").GetInt32().Should().Be(-1440);
+        trigger.GetProperty("isActive").GetBoolean().Should().BeTrue();
+        var triggerId = trigger.GetProperty("id").GetGuid();
+
+        // Başka bir kurum bu tetikleyiciyi göremez, durduramaz.
+        var other = $"admin-so2-{_suffix}@example.test";
+        await _h.NewTenantAsync($"so2_{_suffix}", other);
+        var otherToken = TenantApiHarness.Token(await _h.LoginAsync(other, TenantApiHarness.AdminPassword));
+        (await _h.SendAsync(HttpMethod.Patch, $"/api/notification-triggers/{triggerId}/active", otherToken, new { isActive = false }))
+            .Status.Should().Be(HttpStatusCode.NotFound);
+
+        var (ps, paused) = await _h.SendAsync(HttpMethod.Patch, $"/api/notification-triggers/{triggerId}/active", token, new { isActive = false });
+        ps.Should().Be(HttpStatusCode.OK, paused.ToString());
+        paused.GetProperty("data").GetProperty("isActive").GetBoolean().Should().BeFalse();
+
+        await RunJobAsync(now);
+        (await CountAsync(corp)).Should().Be(0, "durdurulmuş tetikleyici bildirim yazmaz");
+
+        (await _h.SendAsync(HttpMethod.Patch, $"/api/notification-triggers/{triggerId}/active", token, new { isActive = true }))
+            .Status.Should().Be(HttpStatusCode.OK);
+        await RunJobAsync(now.AddMinutes(15));
+        (await CountAsync(corp)).Should().Be(2, "yeniden başlatınca kaçan hatırlatma telafi süresi içinde gider");
+    }
+
+    private Task<long> CountAsync(Guid corp) =>
+        _h.ScalarAsync<long>("select count(*) from core.notification where corporation_id = @c", ("c", corp));
+
+    private async Task<(Guid Due, Guid Later)> SeedSessionsAsync(
+        Guid corp, Guid guardianUser, Guid revokedUser, Guid educatorUser, DateTimeOffset now)
+    {
         var dueSession = Guid.NewGuid();
         var laterSession = Guid.NewGuid();
         await _h.ExecAsync("""
@@ -61,45 +139,7 @@ public sealed class SessionReminderJobTests : IDisposable
             """,
             ("c", corp), ("gu", guardianUser), ("ru", revokedUser), ("eu", educatorUser),
             ("due", dueSession), ("later", laterSession), ("now", now));
-
-        await _h.ExecAsync("""
-            with t as (
-              insert into core.notification_template (corporation_id, code) values (@c, 'seans_hatirlatma') returning id),
-            tr as (
-              insert into core.notification_template_translation (template_id, locale, subject, body)
-              select t.id, 'tr', 'Seans hatırlatması', '{{studentName}} için seans {{startsAt}} tarihinde.' from t),
-            cfg as (
-              insert into core.notification_trigger_config (corporation_id, trigger_code, template_id, offset_minutes)
-              select @c, 'session_reminder', t.id, -1440 from t returning id)
-            insert into core.notification_trigger_channel (trigger_config_id, channel_id)
-            select cfg.id, (select id from ref.ref_value where ref_type_id = ref.type_id('notification_channel') and code = 'in_app') from cfg
-            """, ("c", corp));
-
-        (await RunJobAsync(now)).Should().Be(2);
-
-        (await _h.ScalarAsync<long>(
-            "select count(*) from core.notification where corporation_id = @c and payload ->> 'sessionId' = @s",
-            ("c", corp), ("s", laterSession.ToString()))).Should().Be(0, "30 saat sonraki seansın hatırlatma anı gelmedi");
-        (await _h.ScalarAsync<long>(
-            "select count(*) from core.notification where recipient_user_id = @u", ("u", revokedUser))).Should().Be(0);
-
-        foreach (var user in new[] { guardianUser, educatorUser })
-        {
-            var body = await _h.ScalarAsync<string>(
-                "select body from core.notification where recipient_user_id = @u and payload ->> 'sessionId' = @s",
-                ("u", user), ("s", dueSession.ToString()));
-            body.Should().StartWith("Ayşe Yılmaz için seans ").And.NotContain("{{");
-            (await _h.ScalarAsync<string>(
-                """
-                select v.code from core.notification n join core.notification_delivery d on d.notification_id = n.id
-                  join ref.ref_value v on v.id = d.channel_id
-                 where n.recipient_user_id = @u and n.payload ->> 'sessionId' = @s
-                """, ("u", user), ("s", dueSession.ToString()))).Should().Be("in_app");
-        }
-
-        (await RunJobAsync(now.AddMinutes(15))).Should().Be(0, "aynı hatırlatma ikinci kez yazılmaz");
-        (await _h.ScalarAsync<long>(
-            "select count(*) from core.notification where corporation_id = @c", ("c", corp))).Should().Be(2);
+        return (dueSession, laterSession);
     }
 
     private async Task<int> RunJobAsync(DateTimeOffset now)

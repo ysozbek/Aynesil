@@ -61,6 +61,7 @@ public sealed class UpsertNotificationTriggerConfigCommandHandler
                 req.TriggerCode, req.TemplateId, req.OffsetMinutes,
                 corporationId, _currentUser.UserId);
             _db.NotificationTriggerConfigs.Add(config);
+            if (!req.IsActive) config.Deactivate();   // Create always starts active
         }
         else
         {
@@ -85,6 +86,49 @@ public sealed class UpsertNotificationTriggerConfigCommandHandler
             config.OffsetMinutes, config.IsActive,
             req.ChannelIds.ToList(),
             config.UpdatedAt, config.RowVersion);
+    }
+}
+
+// ── SetNotificationTriggerActiveCommand ───────────────────────────────────────
+// Pause / resume one of the tenant's own triggers without touching template, timing or channels.
+// A paused trigger sends nothing (e.g. SessionReminderJob skips the tenant); resuming picks up again,
+// reminders whose time passed within SessionReminderJob.Lookback are still sent.
+
+public record SetNotificationTriggerActiveCommand(Guid Id, bool IsActive) : IRequest<NotificationTriggerConfigListItemDto>;
+
+public sealed class SetNotificationTriggerActiveCommandHandler
+    : IRequestHandler<SetNotificationTriggerActiveCommand, NotificationTriggerConfigListItemDto>
+{
+    private readonly IAppDbContext _db;
+    private readonly ITenantContext _tenant;
+
+    public SetNotificationTriggerActiveCommandHandler(IAppDbContext db, ITenantContext tenant)
+    {
+        _db = db;
+        _tenant = tenant;
+    }
+
+    public async Task<NotificationTriggerConfigListItemDto> Handle(SetNotificationTriggerActiveCommand req, CancellationToken ct)
+    {
+        var corporationId = _tenant.RequireCorporationId();
+
+        var config = await _db.NotificationTriggerConfigs
+            .Include(c => c.Template)
+            .Include(c => c.Channels)
+            .FirstOrDefaultAsync(c => c.Id == req.Id, ct)
+            ?? throw new NotFoundException(MsgKeys.Error.NotFound, new EnumValue("Entity", "NotificationTriggerConfig"));
+        // Platform default rows (corporation_id IS NULL) are shared by every tenant and are not paused here.
+        TenantOwnership.EnsureWritable(config.CorporationId, corporationId, "NotificationTriggerConfig");
+
+        if (config.IsActive != req.IsActive)
+        {
+            if (req.IsActive) config.Activate(); else config.Deactivate();
+            await _db.SaveChangesAsync(ct);
+        }
+
+        return new NotificationTriggerConfigListItemDto(
+            config.Id, config.CorporationId, config.TriggerCode, config.Template?.Code,
+            config.OffsetMinutes, config.IsActive, config.Channels.Count);
     }
 }
 

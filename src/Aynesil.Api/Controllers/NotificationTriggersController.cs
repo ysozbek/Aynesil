@@ -37,6 +37,14 @@ public sealed class NotificationTriggersController : BaseController
         [FromBody] UpsertNotificationTriggerConfigCommand command, CancellationToken ct)
         => OkResult(await Sender.Send(command, ct));
 
+    /// <summary>Pause (isActive=false) or resume (isActive=true) one of the tenant's own triggers.</summary>
+    [HttpPatch("{id:guid}/active")]
+    [HasPermission(Permissions.NotificationTriggers.Manage)]
+    [ProducesResponseType(typeof(ApiResponse<NotificationTriggerConfigListItemDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetTriggerActive(Guid id, [FromBody] SetTriggerActiveRequest body, CancellationToken ct)
+        => OkResult(await Sender.Send(new SetNotificationTriggerActiveCommand(id, body.IsActive), ct));
+
     /// <summary>Delete a trigger configuration.</summary>
     [HttpDelete("{id:guid}")]
     [HasPermission(Permissions.NotificationTriggers.Manage)]
@@ -48,3 +56,5 @@ public sealed class NotificationTriggersController : BaseController
         return NoContentResult();
     }
 }
+
+public sealed record SetTriggerActiveRequest(bool IsActive);

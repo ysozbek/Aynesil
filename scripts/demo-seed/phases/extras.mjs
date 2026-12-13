@@ -5,7 +5,10 @@ export async function setupExtras(ctx) {
   const { c, code, t, ids } = ctx
   const pk = code.slice(-1).toLowerCase()
   // ── bildirim şablonları + tetikleyiciler ──
-  if ((await count(c, '/notification-templates')) === 0) {
+  // new_tenant.py her kuruma varsayılan 'seans_hatirlatma' şablonunu açar; demo şablonları kendi kodlarıyla kontrol edilir.
+  const templates = await c.get('/notification-templates?page=1&pageSize=100')
+  const templateCodes = (Array.isArray(templates) ? templates : templates?.items ?? []).map(x => x.code)
+  if (!templateCodes.includes(`seans_hatirlatma_${pk}`)) {
     const mk = (tc, typeCode, cat, subject, body) => step(`bildirim şablonu ${tc}`, async () => c.post('/notification-templates', { code: `${tc}_${pk}`, categoryId: await ctx.ref('notification_category', cat), typeId: await ctx.ref('notification_type', typeCode), translations: [{ locale: 'tr', subject, body }] }))
     const a = await mk('seans_hatirlatma', 'session_reminder', 'sessions', 'Yarınki seansınızı hatırlatırız', '{{studentName}} için seans {{startsAt}} tarihinde. (Demo)')
     await mk('paket_bitiyor', 'package_expiring', 'finance', 'Paketinizin süresi doluyor', '{{studentName}} paketi {{expiresOn}} tarihinde sona eriyor. (Demo)')

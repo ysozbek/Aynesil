@@ -155,6 +155,8 @@ declare
   v_role      uuid;
   v_user      uuid;
   v_perms     int;
+  v_template  uuid;
+  v_trigger   uuid;
   c           record;
 begin
   -- ── Validation ──────────────────────────────────────────────────────────
@@ -221,6 +223,29 @@ begin
 
   insert into iam.user_role (corporation_id, user_id, role_id, campus_id)
   values (v_corp, v_user, v_role, null);
+
+  -- ── Default notification: session reminder 24 h before, in-app (V68 SessionReminderJob) ──
+  -- The tenant edits the text under Bildirimler → Şablonlar and pauses/resumes it under
+  -- Bildirimler → Tetikleyiciler (PATCH notification-triggers/{{id}}/active).
+  insert into core.notification_template (corporation_id, code, category_id, type_id)
+  values (v_corp, 'seans_hatirlatma',
+          (select id from ref.ref_value where ref_type_id = ref.type_id('notification_category')
+              and code = 'sessions' and corporation_id is null),
+          (select id from ref.ref_value where ref_type_id = ref.type_id('notification_type')
+              and code = 'session_reminder' and corporation_id is null))
+  returning id into v_template;
+
+  insert into core.notification_template_translation (template_id, locale, subject, body) values
+    (v_template, 'tr', 'Seans hatırlatması', '{{{{studentName}}}} için seans {{{{startsAt}}}} tarihinde.'),
+    (v_template, 'en', 'Session reminder', 'Session for {{{{studentName}}}} on {{{{startsAt}}}}.');
+
+  insert into core.notification_trigger_config (corporation_id, trigger_code, template_id, offset_minutes, is_active)
+  values (v_corp, 'session_reminder', v_template, -1440, true)
+  returning id into v_trigger;
+
+  insert into core.notification_trigger_channel (trigger_config_id, channel_id)
+  select v_trigger, id from ref.ref_value
+   where ref_type_id = ref.type_id('notification_channel') and code = 'in_app' and corporation_id is null;
 
   raise notice 'Kurum: % (%), kampüs: %, yönetici: %, izin: %',
     current_setting('nt.display_name'), v_code, jsonb_array_length(v_campuses), v_username, v_perms;
