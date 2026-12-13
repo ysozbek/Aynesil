@@ -31,7 +31,7 @@ public sealed class GetMyNotificationsQueryHandler
         GetMyNotificationsQuery req, CancellationToken ct)
     {
         var query =
-            from n in _db.Notifications.AsNoTracking()
+            from n in _db.Notifications.AsNoTracking().VisibleInInbox(_db)
             join cat in _db.RefValues.AsNoTracking()
                 on n.CategoryId equals cat.Id into catGrp
             from cat in catGrp.DefaultIfEmpty()
@@ -99,9 +99,9 @@ public sealed class GetUnreadCountQueryHandler : IRequestHandler<GetUnreadCountQ
     public async Task<UnreadCountDto> Handle(GetUnreadCountQuery req, CancellationToken ct)
     {
         var count = await _db.Notifications.AsNoTracking()
+            .VisibleInInbox(_db)
             .CountAsync(n => n.RecipientUserId == req.RecipientUserId
-                          && n.ReadAt == null
-                          && n.Status != "cancelled", ct);
+                          && n.ReadAt == null, ct);
         return new UnreadCountDto(count);
     }
 }

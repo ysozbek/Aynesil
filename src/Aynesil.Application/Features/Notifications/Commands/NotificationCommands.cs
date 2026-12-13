@@ -69,8 +69,9 @@ public sealed class MarkAllNotificationsReadCommandHandler
 // Workflow:
 //  1. Optionally resolve template by trigger_code (if TriggerCode is provided).
 //  2. Render subject/body using the resolved template (or raw subject/body).
-//  3. Persist core.notification record.
-//  4. Create core.notification_delivery rows for each channel in the trigger config.
+//  3. Keep the channels (trigger config, or in_app by default) the recipient's preferences allow.
+//  4. Persist core.notification + one core.notification_delivery per allowed channel
+//     (none allowed → status 'cancelled', no delivery, no outbox event).
 //  5. Persist outbox_event for reliable async dispatch (Hangfire/background worker picks up).
 
 public record SendNotificationCommand(
@@ -112,7 +113,7 @@ public sealed class SendNotificationCommandHandler
         string body = req.BodyOverride ?? string.Empty;
         Guid? templateId = null;
         Guid? categoryId = req.CategoryId;
-        var deliveryChannelIds = new List<Guid>();
+        var deliveryChannelIds = new List<Guid?>();
 
         // 1. Resolve trigger config and template (if trigger code provided)
         if (!string.IsNullOrWhiteSpace(req.TriggerCode))
@@ -145,14 +146,33 @@ public sealed class SendNotificationCommandHandler
             }
 
             if (triggerConfig is not null)
-                deliveryChannelIds.AddRange(triggerConfig.Channels.Select(ch => ch.ChannelId));
+                deliveryChannelIds.AddRange(triggerConfig.Channels.Select(ch => (Guid?)ch.ChannelId));
         }
 
         // Body is required — use override if template resolution produced nothing
         if (string.IsNullOrWhiteSpace(body))
             body = req.BodyOverride ?? throw new BusinessRuleViolationException(MsgKeys.Rule.NotificationBodyUnresolved);
 
-        // 2. Persist notification
+        // 2. Channels: trigger config, or in_app by default. Each is kept only if the recipient's
+        //    preference (core.notification_preference) allows it for this category.
+        if (!deliveryChannelIds.Any())
+        {
+            var inAppId = await NotificationChannelRules.InAppChannelIds(_db)
+                .OrderBy(id => id)
+                .Select(id => (Guid?)id)
+                .FirstOrDefaultAsync(ct);
+            deliveryChannelIds.Add(inAppId);
+        }
+
+        var prefs = await _db.NotificationPreferences.AsNoTracking()
+            .Where(p => p.UserId == req.RecipientUserId && p.CorporationId == req.CorporationId)
+            .ToListAsync(ct);
+        var allowedChannelIds = deliveryChannelIds
+            .Distinct()
+            .Where(ch => NotificationChannelRules.IsEnabled(prefs, categoryId, ch))
+            .ToList();
+
+        // 3. Persist notification. Every channel turned off → kept as 'cancelled' (not delivered, not in the inbox).
         var notification = new AppNotification
         {
             CorporationId   = req.CorporationId,
@@ -162,31 +182,24 @@ public sealed class SendNotificationCommandHandler
             Subject         = subject,
             Body            = body,
             Payload         = req.Payload,
-            Status          = "pending"
+            Status          = allowedChannelIds.Count == 0 ? "cancelled" : "pending"
         };
         _db.Notifications.Add(notification);
 
-        // 3. Create delivery records for each channel (or default in_app)
-        if (!deliveryChannelIds.Any())
+        if (allowedChannelIds.Count == 0)
         {
-            // Default: in_app delivery when no channels configured
+            await _db.SaveChangesAsync(ct);
+            return notification.Id;
+        }
+
+        foreach (var channelId in allowedChannelIds)
+        {
             _db.NotificationDeliveries.Add(new NotificationDelivery
             {
                 NotificationId = notification.Id,
+                ChannelId      = channelId,
                 Status         = "queued"
             });
-        }
-        else
-        {
-            foreach (var channelId in deliveryChannelIds)
-            {
-                _db.NotificationDeliveries.Add(new NotificationDelivery
-                {
-                    NotificationId = notification.Id,
-                    ChannelId      = channelId,
-                    Status         = "queued"
-                });
-            }
         }
 
         // 4. Outbox event for reliable async dispatch

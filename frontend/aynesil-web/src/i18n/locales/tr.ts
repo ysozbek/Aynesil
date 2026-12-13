@@ -1893,7 +1893,7 @@ const tr = {
       subtitle: 'Hangi bildirimleri almak istediğinizi ayarlayın.',
       noPreferences: 'Bildirim konusu ya da kanalı tanımlı değil.',
       category: 'Konu',
-      deliveryNote: 'Tercihleriniz kaydedilir, ancak bildirim gönderimi bunları henüz dikkate almıyor; e-posta ve SMS gönderimi de henüz bağlı değil.',
+      deliveryNote: 'Uygulama içi bildirimler bu tercihlere uyar. E-posta, SMS ve anlık bildirim gönderimi henüz bağlı değil.',
       saved: 'Tercihleriniz kaydedildi.',
     },
   },

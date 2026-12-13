@@ -1,6 +1,7 @@
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Application.Common.Interfaces;
+using Aynesil.Application.Features.Notifications;
 using Aynesil.Application.Features.Notifications.Dtos;
 using Aynesil.Application.Features.Portal.Dtos;
 using Aynesil.Application.Features.Students.Dtos;
@@ -66,8 +67,8 @@ public sealed class GetPortalDashboardQueryHandler
                 .CountAsync(ct);
 
         int? unreadNotifications = await _db.Notifications.AsNoTracking()
-            .Where(n => n.RecipientUserId == req.GuardianUserId && n.ReadAt == null
-                     && n.Status != "cancelled")
+            .VisibleInInbox(_db)
+            .Where(n => n.RecipientUserId == req.GuardianUserId && n.ReadAt == null)
             .CountAsync(ct);
 
         decimal? packageBalance = null;
@@ -344,12 +345,11 @@ public sealed class GetPortalNotificationsQueryHandler
         GetPortalNotificationsQuery req, CancellationToken ct)
     {
         return await (
-            from n in _db.Notifications.AsNoTracking()
+            from n in _db.Notifications.AsNoTracking().VisibleInInbox(_db)
             join cat in _db.RefValues.AsNoTracking()
                 on n.CategoryId equals cat.Id into catGrp
             from cat in catGrp.DefaultIfEmpty()
             where n.RecipientUserId == req.GuardianUserId
-               && n.Status != "cancelled"
             orderby n.CreatedAt descending
             select new NotificationListItemDto(
                 n.Id, n.CategoryId, cat != null ? cat.Code : null,
