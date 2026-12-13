@@ -287,6 +287,7 @@ internal static class StudentProjection
             : null;
 
         var guardianDtos = await BuildGuardianLinkDtosAsync(db, student.Guardians, ct, locale);
+        var campusDtos = await ToStudentCampusDtosAsync(db, student.Campuses, ct);
 
         return new StudentDto(
             student.Id, student.CorporationId, student.StudentNo,
@@ -299,7 +300,7 @@ internal static class StudentProjection
             student.RowVersion, student.CreatedAt, student.UpdatedAt,
             guardianDtos,
             student.EmergencyContacts.Select(ToEmergencyContactDto).ToList(),
-            student.Campuses.Select(ToStudentCampusDto).ToList(),
+            campusDtos,
             student.Diagnoses.Select(ToDiagnosisDto).ToList(),
             student.DevelopmentalProfiles.Select(ToDevelopmentalProfileDto).ToList());
     }
@@ -410,8 +411,27 @@ internal static class StudentProjection
     public static EmergencyContactDto ToEmergencyContactDto(EmergencyContact ec)
         => new(ec.Id, ec.FullName, ec.Relationship, ec.Phone, ec.Priority);
 
-    public static StudentCampusDto ToStudentCampusDto(StudentCampus sc)
-        => new(sc.Id, sc.CampusId, null, sc.IsPrimary, sc.ActiveFrom, sc.ActiveTo, sc.IsActive);
+    public static StudentCampusDto ToStudentCampusDto(StudentCampus sc, string? campusName = null)
+        => new(sc.Id, sc.CampusId, campusName, sc.IsPrimary, sc.ActiveFrom, sc.ActiveTo, sc.IsActive);
+
+    /// <summary>Kampüs kayıtlarını kampüs adlarıyla birlikte (tek sorguda) DTO'ya çevirir.</summary>
+    public static async Task<List<StudentCampusDto>> ToStudentCampusDtosAsync(
+        IAppDbContext db, IEnumerable<StudentCampus> enrollments, CancellationToken ct)
+    {
+        var list = enrollments.ToList();
+        var ids = list.Select(sc => sc.CampusId).Distinct().ToList();
+        var names = ids.Count == 0
+            ? new Dictionary<Guid, string>()
+            : await db.Campuses
+                .AsNoTracking()
+                .Where(c => ids.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        return list.Select(sc => ToStudentCampusDto(sc, names.GetValueOrDefault(sc.CampusId))).ToList();
+    }
+
+    public static async Task<StudentCampusDto> ToStudentCampusDtoAsync(
+        IAppDbContext db, StudentCampus sc, CancellationToken ct)
+        => (await ToStudentCampusDtosAsync(db, [sc], ct))[0];
 
     public static DevelopmentalProfileDto ToDevelopmentalProfileDto(DevelopmentalProfile p)
         => new(p.Id, p.DevelopmentAreaId, null, p.Summary, p.Strengths, p.Needs,

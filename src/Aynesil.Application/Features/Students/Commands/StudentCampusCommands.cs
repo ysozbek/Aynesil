@@ -66,7 +66,7 @@ public sealed class EnrollStudentAtCampusCommandHandler
             existing.AddDomainEvent(new StudentEnrolledEvent(
                 req.StudentId, student.CorporationId, req.CampusId, req.IsPrimary, _currentUser.UserId));
             await _db.SaveChangesAsync(ct);
-            return StudentProjection.ToStudentCampusDto(existing);
+            return await StudentProjection.ToStudentCampusDtoAsync(_db, existing, ct);
         }
 
         var enrollment = new StudentCampus
@@ -84,7 +84,7 @@ public sealed class EnrollStudentAtCampusCommandHandler
         _db.StudentCampuses.Add(enrollment);
         await _db.SaveChangesAsync(ct);
 
-        return StudentProjection.ToStudentCampusDto(enrollment);
+        return await StudentProjection.ToStudentCampusDtoAsync(_db, enrollment, ct);
     }
 }
 
@@ -196,6 +196,6 @@ public sealed class EndCampusEnrollmentCommandHandler
 
         await _db.SaveChangesAsync(ct);
 
-        return StudentProjection.ToStudentCampusDto(enrollment);
+        return await StudentProjection.ToStudentCampusDtoAsync(_db, enrollment, ct);
     }
 }

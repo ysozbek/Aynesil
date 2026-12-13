@@ -82,6 +82,8 @@ export const useParentPortalStore = defineStore('parentPortal', () => {
   }
 
   async function fetchStudent(studentId: string) {
+    // Başka bir çocuğa geçerken önceki çocuğun bilgisi (istek başarısız olsa bile) ekranda kalmasın.
+    if (currentStudent.value?.studentId !== studentId) currentStudent.value = null
     loading.value = true
     try {
       const res = await portalService.getStudent(studentId)
@@ -94,6 +96,7 @@ export const useParentPortalStore = defineStore('parentPortal', () => {
   }
 
   async function fetchDashboard(studentId: string) {
+    if (dashboard.value?.studentId !== studentId) dashboard.value = null
     loading.value = true
     try {
       const res = await portalService.getDashboard(studentId)

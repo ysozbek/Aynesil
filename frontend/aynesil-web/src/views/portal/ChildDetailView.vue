@@ -58,18 +58,18 @@
         </nav>
       </div>
 
-      <ChildSessionsTab v-if="activeTab === 'sessions'" :student-id="studentId" />
-      <ChildGoalsTab v-else-if="activeTab === 'goals'" :student-id="studentId" />
-      <ChildBepTab v-else-if="activeTab === 'bep'" :student-id="studentId" />
-      <ChildPackagesTab v-else-if="activeTab === 'packages'" :student-id="studentId" />
-      <ChildDocumentsTab v-else-if="activeTab === 'documents'" :student-id="studentId" />
-      <ChildMeetingsTab v-else-if="activeTab === 'meetings'" :student-id="studentId" />
+      <ChildSessionsTab v-if="activeTab === 'sessions'" :key="studentId" :student-id="studentId" />
+      <ChildGoalsTab v-else-if="activeTab === 'goals'" :key="studentId" :student-id="studentId" />
+      <ChildBepTab v-else-if="activeTab === 'bep'" :key="studentId" :student-id="studentId" />
+      <ChildPackagesTab v-else-if="activeTab === 'packages'" :key="studentId" :student-id="studentId" />
+      <ChildDocumentsTab v-else-if="activeTab === 'documents'" :key="studentId" :student-id="studentId" />
+      <ChildMeetingsTab v-else-if="activeTab === 'meetings'" :key="studentId" :student-id="studentId" />
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '@/components/shared/PageHeader.vue'
 import { useParentPortalStore } from '@/stores/parentPortal.store'
@@ -126,16 +126,21 @@ function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('tr-TR')
 }
 
-onMounted(async () => {
+/** Çocuk değişince (aynı bileşen yeniden kullanılır) başlık ve sekmeler yeniden yüklenir; sekmeler :key ile yeniden kurulur. */
+async function load(id: string) {
+  accessDenied.value = false
   try {
-    await store.fetchStudent(studentId.value)
-    await store.fetchDashboard(studentId.value)
+    await store.fetchStudent(id)
+    await store.fetchDashboard(id)
+    if (id !== studentId.value) return
     selectTabForRoute()
   } catch (e: unknown) {
+    if (id !== studentId.value) return
     const err = e as { response?: { status: number } }
     if (err?.response?.status === 403 || err?.response?.status === 404) {
       accessDenied.value = true
     }
   }
-})
+}
+watch(studentId, (id) => { if (id) load(id) }, { immediate: true })
 </script>

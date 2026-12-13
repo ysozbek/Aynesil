@@ -69,22 +69,7 @@ public sealed class GetStudentCampusesQueryHandler
             query = query.Where(sc => sc.ActiveTo == null);
 
         var campuses = await query.ToListAsync(ct);
-
-        var result = new List<StudentCampusDto>();
-        foreach (var sc in campuses)
-        {
-            var campusName = await _db.Campuses
-                .AsNoTracking()
-                .Where(c => c.Id == sc.CampusId)
-                .Select(c => c.Name)
-                .FirstOrDefaultAsync(ct);
-
-            result.Add(new StudentCampusDto(
-                sc.Id, sc.CampusId, campusName, sc.IsPrimary,
-                sc.ActiveFrom, sc.ActiveTo, sc.IsActive));
-        }
-
-        return result;
+        return await StudentProjection.ToStudentCampusDtosAsync(_db, campuses, ct);
     }
 }
 
