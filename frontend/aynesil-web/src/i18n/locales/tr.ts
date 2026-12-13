@@ -2796,6 +2796,7 @@ const tr = {
 
   // ── KPI / Performance ───────────────────────────────────────────────────────
   kpi: {
+    allCategories: 'Tüm Kategoriler',
     dashboard: {
       title: 'Performans & KPI',
       subtitle: 'Eğitmen performans göstergeleri ve analizleri',

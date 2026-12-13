@@ -154,7 +154,7 @@ onMounted(async () => {
           class="h-9 px-3 text-sm rounded-lg border border-border bg-transparent"
           @change="doFetch"
         >
-          <option value="">{{ t('common.allStatuses') }}</option>
+          <option value="">{{ t('kpi.allCategories') }}</option>
           <option v-for="c in kpiStore.categories" :key="c.id" :value="c.id">{{ c.label || c.code }}</option>
         </select>
       </div>

@@ -1,3 +1,4 @@
+using Aynesil.Application.Common.RefData;
 using Aynesil.Application.Common.Exceptions;
 using Aynesil.Domain.Common;
 using Aynesil.Application.Common.Interfaces;
@@ -155,8 +156,11 @@ public sealed class GetKpiCategoriesQueryHandler
             .OrderBy(rv => rv.SortOrder)
             .ToListAsync(ct);
 
+        var labels = await RefLabelLoader.LoadAsync(
+            _db, categories.Select(rv => rv.Id).ToList(), _tenant.Locale, ct);
+
         return categories
-            .Select(rv => new KpiCategoryDto(rv.Id, rv.Code, null))
+            .Select(rv => new KpiCategoryDto(rv.Id, rv.Code, labels.GetValueOrDefault(rv.Id)))
             .ToList();
     }
 }
