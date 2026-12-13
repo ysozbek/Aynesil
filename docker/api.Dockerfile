@@ -26,7 +26,9 @@ WORKDIR /app
 # Globalization: Türkçe kültür (tr-TR: ı/İ büyük-küçük harf, sıralama, tarih biçimi) gerekli;
 # ValidationLocalization `new CultureInfo("tr")` kullanır ve invariant modda açılışta çöker.
 # Alpine'de ICU yok → icu-libs + icu-data-full eklenir. Invariant moda GERİ DÖNME.
-RUN apk add --no-cache icu-libs icu-data-full
+# Saat dilimleri: Alpine'de IANA veritabanı da yok → tzdata. Yoksa TimeZoneInfo.FindSystemTimeZoneById
+# ("Europe/Istanbul") bulamaz: DateTimeService hata verir, bildirimlerdeki saatler UTC görünür.
+RUN apk add --no-cache icu-libs icu-data-full tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 # Security: create non-root user
