@@ -26,6 +26,9 @@ const links = computed<SettingsLink[]>(() => {
   if (can(Permissions.NotificationTemplates.Read)) {
     items.push({ key: 'notificationTemplates', to: { name: 'notification-templates' } })
   }
+  if (can(Permissions.NotificationTriggers.Manage)) {
+    items.push({ key: 'notificationTriggers', to: { name: 'notification-triggers' } })
+  }
   items.push({ key: 'notificationPreferences', to: { name: 'notification-preferences' } })
   if (can(Permissions.RefData.Read)) {
     items.push({ key: 'referenceData', to: { name: 'reference-data' } })

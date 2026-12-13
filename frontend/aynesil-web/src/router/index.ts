@@ -675,6 +675,12 @@ const routes: RouteRecordRaw[] = [
         meta: { permission: Permissions.NotificationTemplates.Update },
       },
       {
+        path: 'notifications/triggers',
+        name: 'notification-triggers',
+        component: () => import('@/views/notifications/NotificationTriggerListView.vue'),
+        meta: { permission: Permissions.NotificationTriggers.Manage },
+      },
+      {
         path: 'notifications/preferences',
         name: 'notification-preferences',
         component: () => import('@/views/notifications/NotificationPreferencesView.vue'),

@@ -84,6 +84,10 @@ export const notificationService = {
   upsertTrigger: (payload: UpsertTriggerConfigPayload) =>
     apiService.put<NotificationTriggerConfigDto>('/notification-triggers', payload),
 
+  /** Kurumun kendi tetikleyicisini durdurur (false) ya da yeniden başlatır (true). */
+  setTriggerActive: (id: string, isActive: boolean) =>
+    apiService.patch<NotificationTriggerConfigListItemDto>(`/notification-triggers/${id}/active`, { isActive }),
+
   deleteTrigger: (id: string) =>
     apiService.delete(`/notification-triggers/${id}`),
 }

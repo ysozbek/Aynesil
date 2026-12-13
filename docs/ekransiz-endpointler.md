@@ -222,11 +222,10 @@ Not: **V62** menüyü düzeltir: "Kamp Raporları" (`camps.reports`) `/camps/per
 |---|---|---|
 | GET | `/api/meetings` | Meetings.Read |
 
-**NotificationTriggers** — 3 uç. Bildirim tetikleyici yönetimi; e-posta/SMS sağlayıcısı bağlanınca anlamlı (şimdilik yalnızca log).
+**NotificationTriggers** — 2 uç. Listeleme (`GET`) ve durdur/başlat (`PATCH {id}/active`) Bildirimler → Tetikleyiciler ekranında (V69). Tetikleyici oluşturma/düzenleme (şablon, süre, kanal) ve silme ekransız: kurumlar varsayılan seans hatırlatmasıyla açılır (`new_tenant.py`), yeni tetikleyici türü olayı işleyen kodla birlikte gelir.
 
 | Metot | Route | İzin |
 |---|---|---|
-| GET | `/api/notification-triggers` | NotificationTriggers.Manage |
 | PUT | `/api/notification-triggers` | NotificationTriggers.Manage |
 | DELETE | `/api/notification-triggers/{id}` | NotificationTriggers.Manage |
 
